@@ -62,6 +62,11 @@ and physical-controller testing left to the user.
 
 ## Controls
 
+The dashboard guide uses equal-size colored PlayStation face-button artwork
+with separate Enter, Backspace, Copy and Paste labels. Each D-pad direction has
+its own highlighted icon and full button name; D-pad right explicitly shows
+one press to minimize and three quick presses to close.
+
 The **Preferences → Dictation** card offers **Press and hold to talk** and
 **Press to start / stop dictation**. Only hold-to-talk exposes the optional
 **Enable double-press for hands-free dictation** checkbox. Custom providers
