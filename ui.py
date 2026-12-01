@@ -7,6 +7,7 @@ from tkinter import ttk
 from controller_art import (FINISHES, MODELS, CACHE, finishes_for,
                             load_photo, selected_finish, save_finish)
 from controller_visual import FACE_COLORS, PhotoControllerRenderer, VisualState, stick_offset
+from dictation_ui import DictationPreferences
 
 BG = '#101820'
 PANEL = '#19252f'
@@ -221,6 +222,9 @@ def build_interface(app):
     style.configure('TCheckbutton', background=PANEL, foreground=TEXT, padding=(0, 7))
     style.map('TCheckbutton', background=[('active', PANEL)],
               indicatorbackground=[('selected', ACCENT), ('!selected', LINE)])
+    style.configure('Card.TRadiobutton',background=PANEL,foreground=TEXT,padding=(0,3))
+    style.map('Card.TRadiobutton',background=[('active',PANEL)],
+              foreground=[('disabled',MUTED)],indicatorbackground=[('selected',ACCENT),('!selected',LINE)])
 
     set_window_icon(app)
 
@@ -333,9 +337,11 @@ def build_interface(app):
                  font=(font, 9, 'bold')).pack(side='left', anchor='n', padx=(0, 12))
         info = ttk.Frame(row, style='Card.TFrame')
         info.pack(side='left', fill='x', expand=True)
-        ttk.Label(info, text=title_text, style='Card.TLabel',
+        title_args = {'textvariable':app.dictation_title} if key == 'R2' else {'text':title_text}
+        detail_args = {'textvariable':app.dictation_hint} if key == 'R2' else {'text':detail}
+        ttk.Label(info, **title_args, style='Card.TLabel',
                   font=(font, 10, 'bold')).pack(anchor='w')
-        ttk.Label(info, text=detail, style='CardMuted.TLabel',
+        ttk.Label(info, **detail_args, style='CardMuted.TLabel',
                   wraplength=round(275 * dpi_scale)).pack(anchor='w')
 
     preferences.columnconfigure(0, weight=1, uniform='settings')
@@ -345,16 +351,31 @@ def build_interface(app):
     voice.grid(row=0, column=0, sticky='nsew', padx=(0, 12))
     motion = ttk.Frame(preferences, style='Card.TFrame', padding=24)
     motion.grid(row=0, column=1, sticky='nsew')
-    ttk.Label(voice, text='Voice & trigger', style='Section.TLabel').pack(anchor='w')
-    ttk.Label(voice, text='Use the same push-to-talk shortcut as Wispr Flow.',
-              style='CardMuted.TLabel', wraplength=round(330 * dpi_scale)).pack(anchor='w', pady=(8, 22))
-    ttk.Label(voice, text='Push-to-talk shortcut', style='Card.TLabel').pack(anchor='w', pady=(0, 8))
-    shortcuts = ['CTRL+ALT', 'CTRL+SHIFT', 'ALT+SHIFT', 'FN'] if sys.platform == 'darwin' else [
-        'CTRL+WIN', 'CTRL+ALT', 'CTRL+SHIFT', 'ALT+SHIFT']
-    app.combo = ttk.Combobox(voice, textvariable=app.shortcut, values=shortcuts, state='readonly')
-    app.combo.pack(fill='x', pady=(0, 20))
-    ttk.Label(voice, text='Disable productivity mode to change the shortcut.',
-              style='CardMuted.TLabel', wraplength=round(330 * dpi_scale)).pack(anchor='w')
+    ttk.Label(voice, text='Dictation', style='Section.TLabel').pack(anchor='w')
+    form = ttk.Frame(voice,style='Card.TFrame')
+    form.pack(fill='both',expand=True,pady=(6,0))
+    form.columnconfigure(0,weight=1)
+    form.rowconfigure(0,weight=1)
+    canvas = tk.Canvas(form,bg=PANEL,highlightthickness=0,width=round(350*dpi_scale),height=410)
+    scrollbar = ttk.Scrollbar(form,orient='vertical',command=canvas.yview)
+    canvas.configure(yscrollcommand=scrollbar.set)
+    canvas.grid(row=0,column=0,sticky='nsew')
+    scrollbar.grid(row=0,column=1,sticky='ns',padx=(8,0))
+    app.dictation_view = DictationPreferences(canvas,app,round(330*dpi_scale))
+    app.combo = app.dictation_view.primary
+    window = canvas.create_window(0,0,anchor='nw',window=app.dictation_view)
+    app.dictation_view.bind('<Configure>',lambda event:canvas.configure(scrollregion=canvas.bbox('all')))
+    canvas.bind('<Configure>',lambda event:canvas.itemconfigure(window,width=event.width))
+    def scroll_form(event):
+        canvas.yview_scroll(-1 if event.delta>0 else 1,'units')
+        return 'break'
+    def bind_scroll(widget):
+        if widget.winfo_class() != 'TCombobox':
+            widget.bind('<MouseWheel>',scroll_form,add='+')
+        for child in widget.winfo_children():
+            bind_scroll(child)
+    bind_scroll(app.dictation_view)
+    canvas.bind('<MouseWheel>',scroll_form)
 
     def slider(parent, title_text, var, lo, hi, suffix=''):
         row = ttk.Frame(parent, style='Card.TFrame')
@@ -465,9 +486,13 @@ def refresh_interface(app, frame=None, force=False):
         'SNIP_DRAGGING': 'Choose the opposite corner',
     }.get(app.engine.mode, app.engine.mode.replace('_', ' ').capitalize())
     if app.engine.trigger:
-        activity = 'Dictating with Wispr Flow'
+        activity = 'Dictating with '+app.provider_name.get()
     elif app.engine.trigger_blocked:
         activity = 'Release R2 and keyboard modifiers'
+    elif app.engine.dictation_toggle_active:
+        activity = 'Press R2 to stop dictation'
+    elif app.engine.pending_dictation_at is not None:
+        activity = 'Hold R2 to begin dictation'
     elif (app.engine.pinch_enabled and app.engine.gesture
           and (app.engine.gesture.get('two') or {}).get('kind') == 'pinch'):
         activity = 'Pinch to zoom'

@@ -57,6 +57,11 @@ class Engine:
         self.scroll_gain = 16
         self.natural_scroll = True
         self.shortcut = ('CTRL','WIN')
+        self.dictation_activation = 'hold'
+        self.hands_free_enabled = True
+        self.hands_free_action = 'primary'
+        self.hands_free_shortcut = ()
+        self.last_dictation_down = None
         self.edit_modifier = 'CTRL'
         self.switch_shortcut = ('ALT', 'TAB')
         self.switch_initial_delay = .65
@@ -74,6 +79,12 @@ class Engine:
         self.trigger = False
         self.trigger_blocked = False
         self.held_keys = set()
+        self.key_order = []
+        self.r2_latched = False
+        self.r2_started_at = None
+        self.pending_dictation_at = None
+        self.dictation_double_at = None
+        self.dictation_toggle_active = False
         self.held_mouse = None
         self.repeat_at = None
         self.gesture = None
@@ -116,6 +127,71 @@ class Engine:
         for key in reversed(keys):
             self.key(key, False)
 
+    def configure_dictation(self, config):
+        self.cleanup()
+        if self.shortcut != config.shortcut:
+            self.last_dictation_down = None
+        self.shortcut = config.shortcut
+        self.dictation_activation = config.activation
+        self.hands_free_enabled = config.hands_free
+        self.hands_free_action = config.hands_free_action
+        self.hands_free_shortcut = config.hands_free_shortcut
+
+    def start_dictation_hold(self, now):
+        self.pending_dictation_at = None
+        self.last_dictation_down = now
+        for key in self.shortcut:
+            self.key(key, True)
+        self.trigger = True
+
+    def dictation(self, frame, now):
+        """R2 activation with provider opt-in for hands-free behavior."""
+        separate = self.hands_free_enabled and self.hands_free_action == 'separate'
+        if frame.r2 <= self.release_threshold:
+            if self.r2_latched:
+                if self.trigger:
+                    for key in reversed(self.shortcut):
+                        self.key(key, False)
+                    self.trigger = False
+                self.dictation_double_at = (self.r2_started_at if separate
+                    and self.pending_dictation_at is not None
+                    and now-self.r2_started_at < .25 else None)
+                self.pending_dictation_at = None
+                self.r2_latched = False
+            self.trigger_blocked = False
+            return
+        if frame.r2 >= self.threshold and not self.r2_latched:
+            self.r2_latched = True
+            self.r2_started_at = now
+            if self.mode != 'IDLE' or not self.modifiers_clear():
+                self.trigger_blocked = True
+                self.pending_dictation_at = self.dictation_double_at = None
+                return
+            if self.dictation_activation == 'toggle':
+                self.shortcut_pulse(self.shortcut)
+                self.dictation_toggle_active = not self.dictation_toggle_active
+                return
+            if separate:
+                double = self.dictation_double_at is not None and now-self.dictation_double_at <= .5
+                self.dictation_double_at = None
+                if double:
+                    self.shortcut_pulse(self.hands_free_shortcut)
+                    return
+                # A short first tap must not send an unrelated push-to-talk cycle.
+                self.pending_dictation_at = now+.25
+            elif (not self.hands_free_enabled and self.last_dictation_down is not None
+                  and now < self.last_dictation_down+.55):
+                # Prevent rapid repeat PTT presses becoming a provider-native double press.
+                self.pending_dictation_at = self.last_dictation_down+.55
+            else:
+                self.start_dictation_hold(now)
+        if self.pending_dictation_at is not None and now >= self.pending_dictation_at:
+            if self.mode == 'IDLE' and not self.trigger_blocked and self.modifiers_clear():
+                self.start_dictation_hold(now)
+            else:
+                self.pending_dictation_at = None
+                self.trigger_blocked = True
+
     def switch_apps(self, frame, now):
         if frame.l2 <= self.release_threshold:
             self.l2_pressed = False
@@ -146,10 +222,12 @@ class Engine:
 
     def cancel(self):
         # Escape reaches the drag/overlay before mouse-up can commit selection.
-        cancel_chat = self.mode == 'IDLE' and not self.trigger and not self.trigger_blocked
+        cancel_chat = (self.mode == 'IDLE' and not self.trigger and not self.trigger_blocked
+                       and not self.dictation_toggle_active and self.pending_dictation_at is None
+                       and self.dictation_double_at is None)
         try:
             if self.mode != 'APP_SWITCHER':
-                for key in reversed(self.shortcut):
+                for key in reversed(self.key_order.copy()):
                     if key in self.held_keys:
                         self.key(key, False)
             self.pulse('ESC')
@@ -192,8 +270,14 @@ class Engine:
 
     def key(self, k, down):
         self.emit('key',k,down)
-        if down: self.held_keys.add(k)
-        else: self.held_keys.discard(k)
+        if down:
+            if k not in self.held_keys:
+                self.key_order.append(k)
+            self.held_keys.add(k)
+        else:
+            self.held_keys.discard(k)
+            if k in self.key_order:
+                self.key_order.remove(k)
 
     def pulse(self,k):
         self.key(k,True); self.key(k,False)
@@ -214,7 +298,7 @@ class Engine:
         if self.held_mouse:
             try: self.mouse(self.held_mouse,False)
             except Exception as e: errors.append(e)
-        for k in list(dict.fromkeys((*reversed(self.shortcut),*reversed(tuple(self.held_keys))))):
+        for k in list(dict.fromkeys((*reversed(self.key_order),*reversed(self.shortcut),*self.held_keys))):
             if k in self.held_keys:
                 try: self.key(k,False)
                 except Exception as e: errors.append(e)
@@ -227,29 +311,26 @@ class Engine:
             self.prev = f
             return
         p = self.prev
+        if self.dictation_double_at is not None and now-self.dictation_double_at > .5:
+            self.dictation_double_at = None
         if f.l3 and not p.l3:
             self.cancel()
             return
         if self.switch_apps(f, now):
             self.window_gesture = None
             self.gesture = None
+            self.pending_dictation_at = self.dictation_double_at = None
+            if f.r2 >= self.threshold:
+                self.r2_latched = True
+            elif f.r2 <= self.release_threshold:
+                self.r2_latched = False
             self.pointer_stick(f, now)
             self.prev = f
             return
-        if f.r2 <= self.release_threshold:
-            self.trigger_blocked = False
-        if (not self.trigger and not self.trigger_blocked and f.r2 >= self.threshold
-                and self.mode == 'IDLE'):
-            if self.modifiers_clear():
-                for k in self.shortcut: self.key(k,True)
-                self.trigger = True
-            else:
-                self.trigger_blocked = True
-        elif self.trigger and f.r2 <= self.release_threshold:
-            for k in reversed(self.shortcut): self.key(k,False)
-            self.trigger = False
+        self.dictation(f, now)
         # Do not send editing shortcuts with Ctrl+Win held.
-        safe_shortcuts = not self.trigger and not self.trigger_blocked and self.modifiers_clear()
+        safe_shortcuts = (not self.trigger and not self.trigger_blocked and not self.r2_latched
+                          and self.modifiers_clear())
         if safe_shortcuts:
             self.selection(f, now)
         if safe_shortcuts and self.mode == 'IDLE':

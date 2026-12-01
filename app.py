@@ -10,6 +10,7 @@ from engine import Engine
 from sdl_backend import SDL
 from shortcuts import Applications, load_settings
 from chat_cancel import ChatCancel
+from dictation_settings import load_preferences, PROVIDERS
 if sys.platform == 'darwin':
     from mac_input import MacInput as DesktopInput
     from mac_shortcuts import MacApplications as DesktopApplications
@@ -45,7 +46,12 @@ class App:
         self.status=tk.StringVar(value='Productivity mode is off. Controller access is closed.');self.diagnostics=tk.StringVar(value='Exit before gaming. Closing RoSense stops all remapping.')
         mac = sys.platform == 'darwin'
         default_shortcut = 'CTRL+ALT' if mac else 'CTRL+WIN'
-        self.shortcut=tk.StringVar(value=default_shortcut);self.threshold=tk.DoubleVar(value=65);self.gain=tk.DoubleVar(value=1600);self.scroll=tk.DoubleVar(value=16);self.tap=tk.BooleanVar(value=True)
+        self.dictation_preferences = load_preferences()
+        profile = self.dictation_preferences['profiles'][self.dictation_preferences['provider']]
+        self.provider_name = tk.StringVar(value=PROVIDERS[self.dictation_preferences['provider']])
+        self.dictation_title = tk.StringVar()
+        self.dictation_hint = tk.StringVar()
+        self.shortcut=tk.StringVar(value=profile['shortcut']);self.threshold=tk.DoubleVar(value=self.dictation_preferences['r2_activation']);self.gain=tk.DoubleVar(value=1600);self.scroll=tk.DoubleVar(value=16);self.tap=tk.BooleanVar(value=True)
         self.engine.shortcut = tuple(default_shortcut.split('+'))
         if mac:
             self.engine.edit_modifier = 'CMD'
@@ -62,9 +68,10 @@ class App:
         if self.enabled:self.disable();return
         try:
             self.engine.cleanup()
+            self.dictation_view.apply()
             if sys.platform == 'darwin':
                 self.output.check_access()
-            self.sdl=SDL();self.engine.shortcut=tuple(self.shortcut.get().split('+'));self.enabled=True;self.combo.config(state='disabled');self.toggle.config(text='Disable productivity mode');self.tick()
+            self.sdl=SDL();self.enabled=True;self.dictation_view.set_locked(True);self.toggle.config(text='Disable productivity mode');self.tick()
         except Exception as e:
             self.disable();messagebox.showerror('RoSense',str(e))
     def tick(self):
@@ -124,7 +131,7 @@ class App:
     def disable(self):
         errors = self.stop()
         self.toggle.config(text='Enable productivity mode')
-        self.combo.config(state='readonly')
+        self.dictation_view.set_locked(False)
         self.status.set('Productivity mode is off. Controller access is closed.')
         self.diagnostics.set('Exit before gaming. Closing RoSense stops all remapping.')
         refresh_interface(self, force=True)

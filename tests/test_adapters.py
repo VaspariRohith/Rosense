@@ -23,6 +23,15 @@ class TestAdapters(unittest.TestCase):
         self.assertEqual(ctypes.sizeof(INPUT), 40)
         self.assertEqual(INPUT.u.offset, 8)
 
+    def test_custom_function_and_navigation_key_events_use_native_codes(self):
+        output = WindowsInput.__new__(WindowsInput)
+        output.send = Mock()
+        output('key','F8',True)
+        output('key','F8',False)
+        output('key','HOME',True)
+        keys = [call.args[0].ki for call in output.send.call_args_list]
+        self.assertEqual([(key.wVk,key.dwFlags) for key in keys],[(0x77,0),(0x77,2),(0x24,1)])
+
     def test_failed_sdl_init_calls_quit(self):
         dll = Mock()
         dll.SDL_GetVersion.return_value = SDL_VERSION
