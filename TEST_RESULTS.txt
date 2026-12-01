@@ -222,3 +222,10 @@ PASS: Windows observer native API read-only binding smoke check.
 NOT PERFORMED: Desktop automation, actual capture shortcut injection, physical
       Bluetooth/controller tests or Mac hardware validation. User will test.
 See INPUT_RCA.md for confirmed defects, inference limits and the full audit.
+
+2026-12-01: Controller shortcut guide presentation
+PASS: 174 existing automated tests; no input mappings changed.
+PASS: Hidden native Tk layout checks at 100/125/150/200 percent scaling,
+      including dynamic provider labels and complete guide at minimum size.
+PASS: Color/vector icon artwork visually inspected from an offscreen image.
+No desktop automation, visible app windows, controller opening or input injection.

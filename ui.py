@@ -8,6 +8,7 @@ from controller_art import (FINISHES, MODELS, CACHE, finishes_for,
                             load_photo, selected_finish, save_finish)
 from controller_visual import FACE_COLORS, PhotoControllerRenderer, VisualState, stick_offset
 from dictation_ui import DictationPreferences
+from shortcut_guide import ShortcutGuide
 
 BG = '#101820'
 PANEL = '#19252f'
@@ -317,32 +318,8 @@ def build_interface(app):
               style='CardMuted.TLabel', wraplength=round(440 * dpi_scale)).pack(anchor='w', pady=(6, 0))
     update_artwork_caption(app)
 
-    guide = ttk.Frame(dashboard, style='Card.TFrame', padding=(20, 18))
+    guide = ShortcutGuide(dashboard, app, font, dpi_scale)
     guide.grid(row=0, column=1, sticky='nsew')
-    ttk.Label(guide, text='At your fingertips', style='Section.TLabel').pack(anchor='w', pady=(0, 14))
-    mappings = [
-        ('R2', 'Dictate with Wispr Flow', 'Hold to speak. Release to finish.'),
-        ('L2', 'Switch apps', 'Hold to cycle. Release to select.'),
-        ('L1 / R1', 'ChatGPT / Claude', 'Open or focus your AI apps.'),
-        ('L3 / R3', 'Cancel / Screenshot', 'R3 again starts and finishes the region.'),
-        ('\u00d7 / \u25cb', 'Enter / Backspace', '\u25a1 Copy    \u25b3 Paste'),
-        ('D-PAD', 'Your app shortcuts', 'Up Browser  /  Down Outlook  /  Left ' +
-         ('Finder' if sys.platform == 'darwin' else 'Explorer')),
-        ('RIGHT', 'Minimize / Close', 'Once minimizes. Three quick presses close.'),
-    ]
-    for key, title_text, detail in mappings:
-        row = ttk.Frame(guide, style='Card.TFrame')
-        row.pack(fill='x', pady=(0, 13))
-        tk.Label(row, text=key, bg=INSET, fg=ACCENT, width=8, pady=5,
-                 font=(font, 9, 'bold')).pack(side='left', anchor='n', padx=(0, 12))
-        info = ttk.Frame(row, style='Card.TFrame')
-        info.pack(side='left', fill='x', expand=True)
-        title_args = {'textvariable':app.dictation_title} if key == 'R2' else {'text':title_text}
-        detail_args = {'textvariable':app.dictation_hint} if key == 'R2' else {'text':detail}
-        ttk.Label(info, **title_args, style='Card.TLabel',
-                  font=(font, 10, 'bold')).pack(anchor='w')
-        ttk.Label(info, **detail_args, style='CardMuted.TLabel',
-                  wraplength=round(275 * dpi_scale)).pack(anchor='w')
 
     preferences.columnconfigure(0, weight=1, uniform='settings')
     preferences.columnconfigure(1, weight=1, uniform='settings')
@@ -408,9 +385,11 @@ def build_interface(app):
     root.protocol('WM_DELETE_WINDOW', app.close)
     root.update_idletasks()
     width, height = root.winfo_reqwidth(), root.winfo_reqheight()
-    # Let the expanding illustration yield vertical space on smaller displays.
-    root.minsize(width, max(600, height - 120))
-    root.geometry(f'{width}x{max(640, height - 80)}')
+    # The illustration can yield space; the complete shortcut guide must fit.
+    chrome = height - dashboard.winfo_reqheight()
+    minimum_height = max(600, chrome + guide.winfo_reqheight())
+    root.minsize(width, minimum_height)
+    root.geometry(f'{width}x{max(640, height - 80, minimum_height)}')
 
 
 def select_model(app, model):
