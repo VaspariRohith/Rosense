@@ -30,7 +30,7 @@ and cycle through running apps. Release L2 to select the highlighted app.
 One R3 press invokes Control+Command+Shift+4 for a rectangular screenshot
 to the clipboard. After the crosshair appears, R3 starts the selection and
 R3 finishes it. Triangle pastes into the focused destination.
-Double-press L3 to cancel or recover from a manually dismissed overlay.
+Press L3 to cancel or recover from a manually dismissed overlay.
 
 L1 and R1 activate installed ChatGPT and Claude apps under /Applications or
 ~/Applications. If absent, they open the corresponding website. Outlook falls

@@ -19,10 +19,9 @@ class TestEngine(unittest.TestCase):
     def test_backspace_repeat(self):
         self.step(.1,circle=True);self.step(.3,circle=True);self.step(.6,circle=True);self.step(.7);self.step(.8)
         self.assertEqual(self.events.count(('key','BACKSPACE',True)),2)
-    def test_legacy_chord_does_not_cancel(self):
+    def test_l3_with_r3_cancels_without_starting_a_screenshot(self):
         self.step(.1,l3=True);self.step(.2,l3=True,r3=True);self.step(.3,l3=True,r3=True)
-        self.assertNotIn(('key','ESC',True), self.events)
-        self.assertIn(('key','S',True), self.events)
+        self.assertEqual(self.events,[('key','ESC',True),('key','ESC',False)])
     def test_cancel_releases_modifiers(self):
         self.step(.1,r2=.8);self.step(.15,r2=.8,l3=True)
         self.step(.2,r2=.8);self.step(.25,r2=.8,l3=True)

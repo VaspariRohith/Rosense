@@ -35,16 +35,17 @@ class Frame:
 
 class Engine:
     def __init__(self, emit, modifiers_clear=lambda: True, activate=lambda name: None,
-                 start_screenshot=None, capture_window=lambda: None, control_window=lambda action, target: None):
+                 start_screenshot=None, capture_window=lambda: None, control_window=lambda action, target: None,
+                 stop_chat=lambda: None):
         self.emit = emit
         self.modifiers_clear = modifiers_clear
         self.activate = activate
+        self.stop_chat = stop_chat
         self.capture_window = capture_window
         self.control_window = control_window
         self.window_press_window = .6
         self.start_screenshot = start_screenshot or (lambda: self.shortcut_pulse(self.snip_shortcut))
         self.application_targets = {'chatgpt', 'claude', 'browser', 'outlook', 'explorer'}
-        self.double_press_window = .25
         self.snip_open_delay = .8
         self.right_deadzone = .15
         self.right_speed = 1400
@@ -78,7 +79,6 @@ class Engine:
         self.stick_scroll_direction = 0
         self.stick_scroll_remainder = 0.
         self.mode = 'IDLE'
-        self.l3_pressed_at = None
         self.snip_ready_at = None
         self.l2_pressed = False
         self.switch_repeat_at = None
@@ -142,6 +142,7 @@ class Engine:
 
     def cancel(self):
         # Escape reaches the drag/overlay before mouse-up can commit selection.
+        cancel_chat = self.mode == 'IDLE' and not self.trigger and not self.trigger_blocked
         try:
             if self.mode != 'APP_SWITCHER':
                 for key in reversed(self.shortcut):
@@ -151,6 +152,8 @@ class Engine:
         finally:
             self.mode = 'IDLE'
             self.cleanup()
+        if cancel_chat:
+            self.stop_chat()
 
     def finish_drag(self):
         if self.held_mouse:
@@ -221,10 +224,8 @@ class Engine:
             return
         p = self.prev
         if f.l3 and not p.l3:
-            if self.l3_pressed_at is not None and now - self.l3_pressed_at <= self.double_press_window:
-                self.cancel()
-                return
-            self.l3_pressed_at = now
+            self.cancel()
+            return
         if self.switch_apps(f, now):
             self.window_gesture = None
             self.gesture = None

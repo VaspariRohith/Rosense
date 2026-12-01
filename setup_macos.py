@@ -49,7 +49,7 @@ def main():
     subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'],
                    cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'py_compile', 'app.py', 'engine.py',
-                    'sdl_backend.py', 'mac_input.py', 'mac_shortcuts.py', 'shortcuts.py'],
+                    'sdl_backend.py', 'mac_input.py', 'mac_shortcuts.py', 'shortcuts.py', 'chat_cancel.py'],
                    cwd=ROOT, check=True)
     (ROOT / '.python-path.macos').write_text(sys.executable, encoding='utf-8')
     print('Setup complete. Open Launch.command. Enable Accessibility for Terminal/Python.')

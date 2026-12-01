@@ -15,7 +15,6 @@ CONFIG = Path(__file__).with_name('local_settings.macos.json' if sys.platform ==
 
 def load_settings():
     defaults = {
-        'double_press_ms': 250,
         'window_triple_press_ms': 600,
         'switch_initial_delay_ms': 650,
         'switch_repeat_interval_ms': 350,
@@ -80,7 +79,7 @@ def load_settings():
     else:
         CONFIG.write_text(json.dumps(defaults, indent=2), encoding='utf-8')
     for name, low, high in (
-        ('double_press_ms', 100, 600), ('snip_open_delay_ms', 200, 3000),
+        ('snip_open_delay_ms', 200, 3000),
         ('window_triple_press_ms', 300, 1200),
         ('switch_initial_delay_ms', 300, 2000), ('switch_repeat_interval_ms', 150, 1500),
         ('right_stick_deadzone', .05, .4), ('right_stick_speed', 100, 4000),
