@@ -51,7 +51,7 @@ def main():
     subprocess.run([sys.executable, 'controller_art.py'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'],
                    cwd=ROOT, check=True)
-    subprocess.run([sys.executable, '-m', 'py_compile', 'app.py', 'ui.py', 'controller_art.py', 'controller_visual.py', 'engine.py',
+    subprocess.run([sys.executable, '-m', 'py_compile', 'app.py', 'dictation_settings.py', 'dictation_ui.py', 'keycodes.py', 'ui.py', 'controller_art.py', 'controller_visual.py', 'engine.py',
                     'sdl_backend.py', 'mac_input.py', 'mac_shortcuts.py', 'shortcuts.py', 'chat_cancel.py'],
                    cwd=ROOT, check=True)
     (ROOT / '.python-path.macos').write_text(sys.executable, encoding='utf-8')

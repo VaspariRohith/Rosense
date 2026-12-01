@@ -1,6 +1,6 @@
 # RoSense
 
-RoSense turns a DualSense or DualSense Edge into a Windows 11 x64 mouse and a Wispr Flow dictation remote. It starts disabled and uses the controller's existing Windows pairing. Wispr Flow uses your configured microphone.
+RoSense turns a DualSense or DualSense Edge into a Windows 11 x64 mouse and a dictation remote. It includes a Wispr Flow preset and custom keyboard-shortcut providers. It starts disabled and uses the controller's existing Windows pairing. Your dictation provider uses its configured microphone.
 
 ## Launch
 
@@ -62,9 +62,18 @@ and physical-controller testing left to the user.
 
 ## Controls
 
+The **Preferences → Dictation** card offers **Press and hold to talk** and
+**Press to start / stop dictation**. Only hold-to-talk exposes the optional
+**Enable double-press for hands-free dictation** checkbox. Custom providers
+start with it unchecked. When enabled, choose native double-press of the primary
+shortcut or a separate hands-free shortcut. Wispr Flow keeps its working hold
+and native double-press defaults. Profiles and shortcuts save automatically and
+are kept independently per provider. See [DICTATION.md](DICTATION.md) for timing,
+compatible provider behavior and cleanup details.
+
 | Input | Action |
 | --- | --- |
-| R2 | Hold Ctrl + Win at 65% travel and release it at 40% by default. Double-press to forward two complete shortcut cycles to Flow. Match the shortcut in RoSense to the configured Flow push-to-talk binding. |
+| R2 | Uses the selected dictation method and configured shortcut. The Wispr Flow preset holds Ctrl+Win at 65% travel and releases at 40%, with native double-press hands-free preserved. Custom hands-free is opt-in. |
 | Cross | Enter once per press. The focused application controls whether Enter sends the prompt. |
 | Circle | Backspace on press, then repeat after 420 ms while held. |
 | L3 press | Stop the active ChatGPT response using its visible Stop button. Escape cancels other active operations. Release controls before rearming. |

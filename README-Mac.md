@@ -22,6 +22,14 @@ Choose Control+Option as Wispr Flow's push-to-talk shortcut to match this
 build's default, or select Fn in RoSense and verify that Flow accepts it.
 Synthetic Fn recognition and native hands-free timing need Mac testing.
 
+The **Preferences → Dictation** card also supports Custom application and two
+activation methods. Hold-to-talk can optionally enable native double-press or
+a separate hands-free shortcut. Custom hands-free starts unchecked. Start/stop
+mode sends one pulse per R2 press using the provider's compatible toggle binding
+and hides the hold-only options. Preferences save per provider in
+`dictation_settings.macos.json`, excluded from Git. Existing Wispr Flow defaults
+are preserved. See [DICTATION.md](DICTATION.md) for behavior and cleanup limits.
+
 ## Interface & appearance
 
 The Mac source includes the same dashboard, live DualSense/Edge view, Preferences

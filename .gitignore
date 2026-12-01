@@ -21,3 +21,5 @@ SDL3.framework/
 .artwork/
 .appearance.json
 .appearance.tmp
+dictation_settings*.json
+dictation_settings*.tmp

@@ -186,3 +186,28 @@ LIMIT: Uses stepped application zoom. It does not emulate an OS Precision
        scrolling. The target app must support the standard zoom shortcuts.
 NOT TESTED: Physical Bluetooth pinch tracking, zoom in the user's live browser,
             and actual MacBook behavior. User testing remains necessary.
+
+Dictation provider preferences
+
+PASS: 150 automated tests on Windows. Added per-provider defaults/persistence,
+      shortcut validation and aliases, relevant-field validation, native function
+      key events, exact Wispr hold/double-cycle compatibility, guarded PTT-only
+      repeats, separate-shortcut double recognition without a stray primary pulse,
+      toggle edge handling, pending-gesture cancellation/expiry, disconnect,
+      partial injection failures and reverse owned-key cleanup.
+PASS: Hidden Tk form checks at 100%, 125% and 150% scaling verified conditional
+      hold/hands-free/separate fields, custom opt-in default, validation, editing
+      locks, independent Wispr restoration, and restart persistence including
+      the selected provider/method/shortcuts and R2 threshold. Output was mocked.
+PASS: Common Mac key positions were compared against the official SDL Darwin
+      table, with F20 confirmed in Apple's USB-to-ADB table. Windows function-key
+      values match Microsoft's virtual-key documentation.
+CHANGED: Two primary methods. Custom hands-free defaults off. A separate hands-free
+         binding introduces a 250 ms hold-recognition delay. PTT-only rapid repeats
+         are guarded for 550 ms from the previous primary key-down. Wispr's enabled
+         native-double path retains its original immediate events and defaults.
+LIMIT: Native provider recording state is not queried. Toggle/hands-free sessions
+       can outlive key release. Stop them in the provider before closing RoSense.
+NOT TESTED: Actual custom-provider recording/transcription, physical controller
+            use after this change, and native MacBook behavior. No desktop capture
+            or control was used for testing.

@@ -15,4 +15,4 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
-      - run: python -m py_compile app.py ui.py controller_art.py controller_visual.py engine.py sdl_backend.py windows_input.py shortcuts.py mac_input.py mac_shortcuts.py setup_macos.py chat_cancel.py
+      - run: python -m py_compile app.py dictation_settings.py dictation_ui.py keycodes.py ui.py controller_art.py controller_visual.py engine.py sdl_backend.py windows_input.py shortcuts.py mac_input.py mac_shortcuts.py setup_macos.py chat_cancel.py

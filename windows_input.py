@@ -2,6 +2,7 @@
 import ctypes as C
 import os
 from ctypes import wintypes as W
+from keycodes import WINDOWS_KEYS, WINDOWS_EXTENDED
 ULONG_PTR=C.c_size_t
 MOUSEEVENTF_WHEEL = 0x0800
 MOUSEEVENTF_HWHEEL = 0x1000
@@ -18,8 +19,7 @@ class INPUT(C.Structure):
     _fields_=[('type',W.DWORD),('u',UNION)]
 
 class WindowsInput:
-    keys={'CTRL':0xA2,'WIN':0x5B,'ALT':0xA4,'SHIFT':0xA0,'ENTER':0x0D,'BACKSPACE':0x08,'ESC':0x1B,'SPACE':0x20,
-          'TAB':0x09,'C':0x43,'V':0x56,'S':0x53}
+    keys = WINDOWS_KEYS
     def __init__(self):
         user32 = C.WinDLL('user32', use_last_error=True)
         self.fn=user32.SendInput
@@ -41,7 +41,7 @@ class WindowsInput:
         item=INPUT();item.type=0;item.mi=MOUSEINPUT(x,y,data&0xffffffff,flags,0,0);self.send(item)
     def __call__(self,kind,a,b):
         if kind=='key':
-            item=INPUT();item.type=1;item.ki=KEYBDINPUT(self.keys[a],0,(1 if a=='WIN' else 0)|(0 if b else 2),0,0);self.send(item)
+            item=INPUT();item.type=1;item.ki=KEYBDINPUT(self.keys[a],0,(1 if a in WINDOWS_EXTENDED else 0)|(0 if b else 2),0,0);self.send(item)
         elif kind=='mouse':self.mouse({('LEFT',True):2,('LEFT',False):4,('RIGHT',True):8,('RIGHT',False):16}[a,b])
         elif kind=='move':self.mouse(1,a,b)
         elif kind=='scroll':
