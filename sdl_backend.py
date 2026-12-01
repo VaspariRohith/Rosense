@@ -17,6 +17,17 @@ SDL_GAMEPAD_BUTTON_TOUCHPAD = 20
 SDL_JOYSTICK_CONNECTION_WIRED = 1
 SDL_JOYSTICK_CONNECTION_WIRELESS = 2
 SDL_VERSION = 3_004_020
+SONY_VENDOR = 0x054C
+DUALSENSE_EDGE_PRODUCT = 0x0DF2
+
+
+def controller_model(vendor, product, name=''):
+    """Identify hardware model, never infer the physical finish from an ID."""
+    if vendor == SONY_VENDOR and product == DUALSENSE_EDGE_PRODUCT:
+        return 'edge'
+    if vendor in (0, SONY_VENDOR) and product == 0 and 'dualsense edge' in name.casefold():
+        return 'edge'
+    return 'dualsense'
 
 class SDL:
     def __init__(self):
@@ -24,6 +35,7 @@ class SDL:
         library = directory / ('SDL3.framework/SDL3' if sys.platform == 'darwin' else 'SDL3.dll')
         self.dll=C.CDLL(str(library))
         self.pad=None
+        self.model = None
         self.pad_ready_at = 0
         self.initialized = False
         self.bind('SDL_GetVersion', C.c_int)
@@ -40,6 +52,8 @@ class SDL:
         self.bind('SDL_CloseGamepad',None,C.c_void_p)
         self.bind('SDL_GamepadConnected',C.c_bool,C.c_void_p)
         self.bind('SDL_GetGamepadName',C.c_char_p,C.c_void_p)
+        self.bind('SDL_GetGamepadVendor', C.c_uint16, C.c_void_p)
+        self.bind('SDL_GetGamepadProduct', C.c_uint16, C.c_void_p)
         self.bind('SDL_GetGamepadButton',C.c_bool,C.c_void_p,C.c_int)
         self.bind('SDL_GetGamepadAxis',C.c_int16,C.c_void_p,C.c_int)
         self.bind('SDL_GetNumGamepadTouchpads',C.c_int,C.c_void_p)
@@ -80,6 +94,9 @@ class SDL:
                         if self.SDL_GetRealGamepadTypeForID(ids[i]) == SDL_GAMEPAD_TYPE_PS5:
                             self.pad=self.SDL_OpenGamepad(ids[i])
                             if self.pad:
+                                name = (self.SDL_GetGamepadName(self.pad) or b'').decode(errors='replace')
+                                self.model = controller_model(self.SDL_GetGamepadVendor(self.pad),
+                                                              self.SDL_GetGamepadProduct(self.pad), name)
                                 # Give Bluetooth time to deliver its first full input report.
                                 self.pad_ready_at = monotonic() + .15
                                 break
@@ -117,6 +134,7 @@ class SDL:
         return f'{name} | {transport} | touchpads: {self.SDL_GetNumGamepadTouchpads(self.pad)}'
     def close_pad(self):
         pad, self.pad = self.pad, None
+        self.model = None
         if pad:
             self.SDL_CloseGamepad(pad)
     def close(self):
