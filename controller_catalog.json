@@ -1,0 +1,452 @@
+[
+  {
+    "name": "Chroma Pearl",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-ChromaPearl01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/chroma-pearl/",
+    "layout": "front",
+    "shell": "#e8e1eb",
+    "asset": "ChromaPearl",
+    "sha256": "e4de4249ace844463eeff87d4e43339fd8f7a79fae50a35601a6b47081b89100"
+  },
+  {
+    "name": "Classic White",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-White01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/",
+    "layout": "front",
+    "shell": "#dce5e9",
+    "asset": "White",
+    "sha256": "fd6e6cac9b1ee75cf6391d15fd32eed2440fb1969baff2120cb5a6f92222f6bc"
+  },
+  {
+    "name": "007 First Light Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualSense-LE-FirstLight-PR-01-16x9-01-7apr26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/007-first-light-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "f542e8e36fb4ba170c36",
+    "sha256": "3d679101ca7a1495a641e8f87d4746e1196eb545b77106016e037c2eeaed7a20"
+  },
+  {
+    "name": "30th Anniversary",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/30th-dualsense-controller-image-block-02-en-11sep24?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/30th-anniversary-collection/",
+    "layout": "preview",
+    "shell": "#bec3cb",
+    "asset": "23b05d1654c51bfa495d",
+    "sha256": "f20e9609a721188ededd90a4a8e8e03e22a198414be5ddefc46768bf60fc6e08"
+  },
+  {
+    "name": "ASTRO BOT Joyful Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/astro-bot-controller-image-block-01-en-02set25?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/games/astro-bot/",
+    "layout": "front",
+    "shell": "#dce5e9",
+    "asset": "12b326482e4c58f1e31c",
+    "sha256": "fada75683b5f5525e49a91f8b4c8b2ecacea3569b15cb207115caa8908deeaa9"
+  },
+  {
+    "name": "ASTRO BOT Limited Edition",
+    "model": "dualsense",
+    "url": "https://blog.playstation.com/tachyon/2024/07/a1b0ecbf0c9e33cfaf1fe1206b1e544ad6e1428c.jpeg?resize=1088%2C612&crop_strategy=smart",
+    "source": "https://blog.playstation.com/2024/07/29/first-look-astro-bot-limited-edition-dualsense-wireless-controller/",
+    "layout": "preview",
+    "shell": "#dce5e9",
+    "asset": "6361f8e89500084a9039",
+    "sha256": "0c2b5091979cc49e5b9b41e579db770d74dac5a40d29c2184d291ed15b79ca2b"
+  },
+  {
+    "name": "Chroma Indigo",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-ChromaIndigo01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/chroma-indigo/",
+    "layout": "front",
+    "shell": "#635aa9",
+    "asset": "35d80457219f0d5461e6",
+    "sha256": "1c0495190f79f99fd8e1d23e576bb4579cd480fd70271081682236d94b0c23cb"
+  },
+  {
+    "name": "Chroma Teal",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-ChromaTeal01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/chroma-teal/",
+    "layout": "front",
+    "shell": "#65a99f",
+    "asset": "7d6de86292a1ad43a58b",
+    "sha256": "7520df9bf30b512c0d70c17f96e621e3e9d078aafdffc6c9bb5ecc9c3eeee4e5"
+  },
+  {
+    "name": "Cobalt Blue",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-CobaltBlue01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-cobalt-blue",
+    "layout": "front",
+    "shell": "#325cac",
+    "asset": "06db557e5ab96cc42703",
+    "sha256": "0612341b99842c450d4b157ddd27c60fe8e52436f418e33d00b18239f58ac98b"
+  },
+  {
+    "name": "Cosmic Red",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-CosmicRed01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/cosmic-red/",
+    "layout": "front",
+    "shell": "#92244e",
+    "asset": "c1df7e6b1362970162c5",
+    "sha256": "7e15392a938feef454bc36acfb92eb13e173836dabb24c623a563421150e8890"
+  },
+  {
+    "name": "Death Stranding 2",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-DeathStranding2-01-1x1-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/astro-bot-joyful-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "61825003102aad35d87f",
+    "sha256": "4738275d528edf4088fa7c623528c25437033faa5f655f5f00a227e0ffe8eb0b"
+  },
+  {
+    "name": "Emerald Green",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-EMERALD-GREEN-PR-01-16x9-01-09jul26-_en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/emerald-green/",
+    "layout": "front",
+    "shell": "#248884",
+    "asset": "fd62420814a4f997bc8f",
+    "sha256": "3e145bc7c800bfce1c1bbcbbe24bb821188eb38332b8075f121af01e2593456e"
+  },
+  {
+    "name": "Final Fantasy XVI",
+    "model": "dualsense",
+    "url": "https://blog.ja.playstation.com/tachyon/sites/7/2023/04/42f907548017a0b490f746d563fb7463bb9d728b.jpg",
+    "source": "https://blog.ja.playstation.com/2023/04/27/20230427-ff16/",
+    "layout": "preview",
+    "shell": "#dce5e9",
+    "asset": "27d77452051338769d71",
+    "sha256": "265a69ee67caa4464912b2954bf120a8db19cca18299a1bdbde9837bc58add5d"
+  },
+  {
+    "name": "Flare Orange",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-FLARE-ORANGE-PR-01-16x9-01-09jul26-_en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/flare-orange/",
+    "layout": "front",
+    "shell": "#f34335",
+    "asset": "d9973fbf44d99d00228b",
+    "sha256": "fa24a080eaaa5245babba281ede1de68c4321eccb8efcee6350ebd40757c919f"
+  },
+  {
+    "name": "Fortnite",
+    "model": "dualsense",
+    "url": "https://blog.playstation.com/tachyon/2024/09/968c128fe986ec4daf80c3c4e00d9ba9e5368a61.jpg?resize=1088%2C612&crop_strategy=smart",
+    "source": "https://blog.playstation.com/2024/09/24/introducing-dualsense-wireless-controller-fortnite-limited-edition/",
+    "layout": "preview",
+    "shell": "#dce5e9",
+    "asset": "544bc5b0589b65b64102",
+    "sha256": "11a05537fa9cc2c9d4818ce4403c0364b1c8eb4a2967659465cd94fdda01a79f"
+  },
+  {
+    "name": "Galactic Purple",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-GalaticPurple01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/galactic-purple/",
+    "layout": "front",
+    "shell": "#6046aa",
+    "asset": "39a9f09ffc5664c40f9d",
+    "sha256": "2da4815ef5bbffa2a8899e76698b2e184101d3e3ea4a2c22f5257b961d9602c3"
+  },
+  {
+    "name": "Ghost of Yōtei Black",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualSense-GoY01_Black-1x1-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/astro-bot-joyful-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "47cbc4792128450afd01",
+    "sha256": "5898a956954496fab77e80a8b42d891c5588ce97740d2aee061674ff7866a5fb"
+  },
+  {
+    "name": "Ghost of Yōtei Gold",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/ghost-of-yotei-controllers-dualsense-gold-image-02-en-08sep25?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/",
+    "layout": "preview",
+    "shell": "#bec3cb",
+    "asset": "8f028c9f6e7902477f33",
+    "sha256": "9861301d79873a38080a86f76514a48ae7c2444bf75af67f189b92cd30751142"
+  },
+  {
+    "name": "God of War 20th Anniversary Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-GOW20-01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-god-of-war-20th-anniversary-limited-edition",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "e507a991df95e71ac2c3",
+    "sha256": "78536f5523956e17f60073951a086720245f7c1b1f9af292e4c7fbd99e5fa4d3"
+  },
+  {
+    "name": "God of War Ragnarök",
+    "model": "dualsense",
+    "url": "https://i.ytimg.com/vi/uvZZvTRFbTs/maxresdefault.jpg",
+    "source": "https://www.youtube.com/watch?v=uvZZvTRFbTs",
+    "layout": "preview",
+    "shell": "#dce5e9",
+    "asset": "5d4310de8be1e1b8288b",
+    "sha256": "6e7e595a3983a14df3e3be6b53a7a3ad0beb712f605288eb2d19b4f7468508b2"
+  },
+  {
+    "name": "Gran Turismo Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualSense-LE-GT-PR1-16x9-03-06jul26-_en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/gran-turismo-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "2328c12c1b0c2cc33ad7",
+    "sha256": "69ee77cf951c7ad7d9a19f47b2999f4a962fd841e29293e8824b493752fee4f0"
+  },
+  {
+    "name": "Grand Theft Auto VI Black Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-GTA6-PR-01-BLAC-16x9-01-21aug26-_en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/grand-theft-auto-vi-black-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "e131b8c7c6276300018c",
+    "sha256": "4120219bd2892fb5bca9e338c59505be66d7bd75c5f127bcfd5681623dc06387"
+  },
+  {
+    "name": "Grand Theft Auto VI White Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-GTA6-PR-01-W-16x9-01-21aug26-_en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/grand-theft-auto-vi-white-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "43d284f163bc1c2edcca",
+    "sha256": "62035f82af66f37f1b1bb8049d6d5e05154caf86046acfabb338c5c2bd64f71b"
+  },
+  {
+    "name": "Graphite Grey",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-GRAPHITE-GREY-PR-01-16x9-01-09jul26-_en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/graphite-grey/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "7bd9b6ff2f0338b0be2c",
+    "sha256": "81c753df083dce1232024ab2161e583433518c0d967a85649f5fd30f3011fd57"
+  },
+  {
+    "name": "Grey Camouflage",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-GrayCamo01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/gray-camouflage/",
+    "layout": "front",
+    "shell": "#717574",
+    "asset": "5d93b7eae2458d7debc2",
+    "sha256": "92802f23ca9c577eb6b767fc0376843ffa90a5126434f67d4f4f7581732e0721"
+  },
+  {
+    "name": "Helldivers 2",
+    "model": "dualsense",
+    "url": "https://blog.playstation.com/tachyon/2024/12/cc7fa5f70e8fcf6cd58da78dc5a4bf80f4a76292.jpg?fit=1024%2C1024",
+    "source": "https://blog.playstation.com/2024/12/12/new-helldivers-2-update-omens-of-tyranny-live-now-features-the-return-of-the-illuminate-faction/",
+    "layout": "preview",
+    "shell": "#dce5e9",
+    "asset": "abd22045bf6c0ee59560",
+    "sha256": "2202115b6a1fa200f78c1d133a4eb13e2306056e99a60321b763381447846d14"
+  },
+  {
+    "name": "Icon Blue Special Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE_LE_ICON_BLUE_PR_01_RGB-16x9-01-17aug26en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/icon-blue-special-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "6c95453ee1db5f6b7062",
+    "sha256": "23543dbe0fda167c05954253b62a58af62d00f62915f3f324bd09c6f3e508449"
+  },
+  {
+    "name": "LISA Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-LISA-PR-01-16x9-01-08aug26-_en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/lisa-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "77aab7e42996d8fafbb2",
+    "sha256": "32100050b54569fa829777c5100ed8602e1265f196ea54a81bbbafc884e7b028"
+  },
+  {
+    "name": "LeBron James",
+    "model": "dualsense",
+    "url": "https://blog.playstation.com/tachyon/2023/06/970d0904ec3b9573f1313a15e2d1aaee33560055.jpg?resize=1088%2C612&crop_strategy=smart",
+    "source": "https://blog.playstation.com/2023/06/26/lebron-james-limited-edition-ps5-accessories-launch-in-select-markets-on-july-27/",
+    "layout": "preview",
+    "shell": "#dce5e9",
+    "asset": "5f8f2dc61342ac709ec9",
+    "sha256": "454a7e7a4f4b565072c5c7e5cd78f26aad5913662ef05e4baccc6f68ca2aed98"
+  },
+  {
+    "name": "Marathon Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-Marathon-01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-marathon-limited-edition",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "caaa3fce502996399990",
+    "sha256": "455d2cae7e00f74f3861c4fceafe74964e71b2aa5232abfc39f37cb820d98513"
+  },
+  {
+    "name": "Marvel’s Spider-Man 2",
+    "model": "dualsense",
+    "url": "https://blog.playstation.com/tachyon/2023/07/70f8135da2d0ee510d8179450f03805505d0951c.jpg?fit=1024%2C1024",
+    "source": "https://blog.playstation.com/2023/07/20/first-look-ps5-console-marvels-spider-man-2-limited-edition-bundle/",
+    "layout": "preview",
+    "shell": "#dce5e9",
+    "asset": "3ec036bc52a31e391042",
+    "sha256": "90897897fd1c8343e17a925ee5023b8f6205f8a6e2a46768fe5311ab3b566343"
+  },
+  {
+    "name": "Marvel’s Wolverine Adamantium Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-MWOLVERINE-PR-16x9-01-06jul26-en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/marvels-wolverine-adamantium-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "dcf5280abab4b4a4fe89",
+    "sha256": "58b9c45820ec35465b33f4a923aa96d47c6cdd23ef9c7c23fe0be32d6513cfd4"
+  },
+  {
+    "name": "Marvel’s Wolverine Battle Yellow Limited Edition",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DUALSENSE-LE-MWOLVERINE-PR-01-YELL-16x9-01-06jul26-en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/marvels-wolverine-battle-yellow-limited-edition/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "5e98a5ef9d659e7f8566",
+    "sha256": "af37d64196f04f8e765c1bb0684b437ccd8f0fc7d39c6432c08ca2385cda6314"
+  },
+  {
+    "name": "Midnight Black",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-MidnightBlack01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/midnight-black/",
+    "layout": "front",
+    "shell": "#343a43",
+    "asset": "MidnightBlack",
+    "sha256": "2d1d0cfed1b53832b2adcbc85205ef484849342fbc07ad1581cd849bce4f9261"
+  },
+  {
+    "name": "Nova Pink",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-NovaPink01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/nova-pink/",
+    "layout": "front",
+    "shell": "#d94b97",
+    "asset": "279a99593da987e07319",
+    "sha256": "6234b9a0fddd679540f2ca5ec4a02be9e58fe745968a9ceac26fe3dcbe297861"
+  },
+  {
+    "name": "Remix Green",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-RemixGreen01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/remix-green/",
+    "layout": "front",
+    "shell": "#81b630",
+    "asset": "c5c437d37bae20c38d08",
+    "sha256": "d7ae0e3e26f73480d6c879cb842566365510b75a422a649988128175e345e506"
+  },
+  {
+    "name": "Rhythm Blue",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-RythymBlue01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/rhythm-blue/",
+    "layout": "front",
+    "shell": "#37aada",
+    "asset": "877fbd327907e5846c0d",
+    "sha256": "b2732d278b20a4398ab3ad17fa37f97674b6ece098363c57fa0fcfca0ea628a8"
+  },
+  {
+    "name": "Starlight Blue",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-StarlightBlue01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/starlight-blue/",
+    "layout": "front",
+    "shell": "#65b7df",
+    "asset": "bb31cf079747f30223de",
+    "sha256": "30913da120065afa66b933885d34b8f6eda69a0eafdef7b19dc4fbe30222cbbb"
+  },
+  {
+    "name": "Sterling Silver",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-SterlingSilver01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-sterling-silver",
+    "layout": "front",
+    "shell": "#b7bdc5",
+    "asset": "388b37577c76c0a899af",
+    "sha256": "e48b72fb0d92425347e79ea7c7767ea84adadf8b4a5ce12901de8bebcf0ca9e1"
+  },
+  {
+    "name": "Techno Red",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-TechnoRed01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/techno-red/",
+    "layout": "front",
+    "shell": "#bf263a",
+    "asset": "185f242e77702f874cd4",
+    "sha256": "d6b2b35f76a5ab44dc1837aa54056d12b4fbfd3407495aa61a4e0f6882d6e1e9"
+  },
+  {
+    "name": "The Last of Us",
+    "model": "dualsense",
+    "url": "https://blog.playstation.com/tachyon/2025/03/20b818b1f170e9deab3c21bf4bf00ca0abd6022b-scaled.jpeg?fit=1024%2C1024",
+    "source": "https://blog.playstation.com/?p=402444",
+    "layout": "preview",
+    "shell": "#dce5e9",
+    "asset": "2b4c52c6016b3ef595d3",
+    "sha256": "7da0667092178e1b310a0785690ae95f0fe1763171e2d1d4e332ad83e3d7f1af"
+  },
+  {
+    "name": "Volcanic Red",
+    "model": "dualsense",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseController-VolcanicRed01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-volcanic-red",
+    "layout": "front",
+    "shell": "#b64257",
+    "asset": "7841a2502a9537eb4b9f",
+    "sha256": "207869ff8a47ca6842d11e20c9f4e5f2fec1c045c48aa8102cd4bf0f0504a348"
+  },
+  {
+    "name": "Edge · Classic White",
+    "model": "edge",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseEdge-White-01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-edge-wireless-controller/buy-now/",
+    "layout": "front",
+    "shell": "#bec3cb",
+    "asset": "3888134a75b56b44e62f",
+    "sha256": "370486325ecc683a207b20914120390eddc224922119d67c9e8654d96e7cbd48"
+  },
+  {
+    "name": "Edge · 30th Anniversary",
+    "model": "edge",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/30th-dualsense-edge-controller-image-block-02-en-11sep24?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/30th-anniversary-collection/",
+    "layout": "preview",
+    "shell": "#a8aaa6",
+    "asset": "18a551d943ca15825d7b",
+    "sha256": "d9502a40cd58a85271fbf141412d491e4385e882859e467d39f1aa83af73c348"
+  },
+  {
+    "name": "Edge · Midnight Black",
+    "model": "edge",
+    "url": "https://gmedia.playstation.com/is/image/SIEPDC/DualsenseEdge-MidnightBlack-01-16x9-01-28feb26$en?fmt=png-alpha&wid=1100",
+    "source": "https://www.playstation.com/en-gb/accessories/dualsense-edge-wireless-controller/buy-now/product/midnight-black/",
+    "layout": "front",
+    "shell": "#343a43",
+    "asset": "a3845f5f843be11badbb",
+    "sha256": "d1a544de73c5734aae7c8dfc1c31facb13f7c2c9e682d9692e4a9050dabfcc98"
+  }
+]

@@ -45,15 +45,17 @@ class TestControllerArtwork(unittest.TestCase):
         response.__enter__ = Mock(return_value=response)
         response.__exit__ = Mock(return_value=False)
         response.read.return_value = b'changed image'
-        with patch.object(art, 'urlopen', return_value=response):
-            with self.assertRaises(ValueError):
-                art.download_artwork()
+        entry = art.FINISHES['Chroma Pearl']
+        with patch.dict(art.FINISHES, {'Chroma Pearl': entry}, clear=True), patch.object(art, 'urlopen', return_value=response):
+            errors = art.download_artwork()
+        self.assertEqual(len(errors), 1)
         self.assertEqual(destination.read_bytes(), b'existing')
         response.read.assert_called_once_with(3_000_001)
 
     def test_verified_download_is_cached_and_next_run_is_offline(self):
         data = (Path(__file__).resolve().parents[1] / 'assets/controller-32.png').read_bytes()
-        finishes = {'Test': ('Test', hashlib.sha256(data).hexdigest())}
+        finishes = {'Test': {'asset': 'Test', 'sha256': hashlib.sha256(data).hexdigest(),
+                             'url': 'https://example.com/test.png'}}
         response = Mock()
         response.__enter__ = Mock(return_value=response)
         response.__exit__ = Mock(return_value=False)
@@ -63,6 +65,49 @@ class TestControllerArtwork(unittest.TestCase):
             self.assertEqual(art.artwork_path('Test').read_bytes(), data)
             art.download_artwork()
             network.assert_called_once()
+
+    def test_each_model_remembers_its_own_finish(self):
+        art.save_finish('Chroma Teal')
+        art.save_finish('Edge · Midnight Black')
+        self.assertEqual(art.selected_finish('dualsense'), 'Chroma Teal')
+        self.assertEqual(art.selected_finish('edge'), 'Edge · Midnight Black')
+
+    def test_legacy_finish_survives_selecting_an_edge(self):
+        art.PREFERENCE.write_text('{"finish":"Midnight Black"}')
+        art.save_finish('Edge · Classic White')
+        self.assertEqual(art.selected_finish('dualsense'), 'Midnight Black')
+        self.assertEqual(art.selected_finish('edge'), 'Edge · Classic White')
+
+    def test_model_mismatch_does_not_reuse_wrong_finish(self):
+        art.PREFERENCE.write_text('{"finishes":{"edge":"Chroma Pearl","dualsense":[]}}')
+        self.assertEqual(art.selected_finish('edge'), 'Edge · Classic White')
+        self.assertEqual(art.selected_finish('dualsense'), 'Chroma Pearl')
+
+    def test_one_missing_asset_does_not_stop_other_downloads(self):
+        data = b'verified bytes'
+        finishes = {
+            'Missing': {'asset':'missing', 'url':'https://example.com/missing', 'sha256':'0'*64},
+            'Available': {'asset':'available', 'url':'https://example.com/available',
+                          'sha256':hashlib.sha256(data).hexdigest()},
+        }
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        response.read.return_value = data
+        with patch.dict(art.FINISHES, finishes, clear=True), patch.object(art, 'urlopen', side_effect=[OSError('gone'), response]):
+            errors = art.download_artwork(workers=1)
+            self.assertEqual(len(errors), 1)
+            self.assertEqual(art.artwork_path('Available').read_bytes(), data)
+
+    def test_catalog_contains_both_models_and_verified_sources(self):
+        for name, entry in art.FINISHES.items():
+            self.assertEqual(name, entry['name'])
+            self.assertIn(entry['model'], art.MODELS)
+            self.assertEqual(len(entry['sha256']), 64)
+            self.assertTrue(entry['source'].startswith(('https://www.playstation.com/', 'https://direct.playstation.com/', 'https://blog.playstation.com/', 'https://blog.ja.playstation.com/', 'https://www.youtube.com/watch?v=')))
+            self.assertTrue(entry['url'].startswith(('https://gmedia.playstation.com/', 'https://blog.playstation.com/tachyon/', 'https://blog.ja.playstation.com/tachyon/', 'https://i.ytimg.com/')))
+        self.assertTrue(art.finishes_for('dualsense'))
+        self.assertTrue(art.finishes_for('edge'))
 
 
 if __name__ == '__main__':

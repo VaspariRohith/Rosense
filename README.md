@@ -1,6 +1,6 @@
 # RoSense
 
-RoSense turns a DualSense into a Windows 11 x64 mouse and a Wispr Flow dictation remote. It starts disabled and uses the controller's existing Windows pairing. Wispr Flow uses your configured microphone.
+RoSense turns a DualSense or DualSense Edge into a Windows 11 x64 mouse and a Wispr Flow dictation remote. It starts disabled and uses the controller's existing Windows pairing. Wispr Flow uses your configured microphone.
 
 ## Launch
 
@@ -18,14 +18,28 @@ tabs. Preferences keeps the existing shortcut, trigger, touchpad and scroll
 controls. Enable productivity mode to use the mappings. Closing the window or
 choosing Exit still terminates remapping completely.
 
-Choose **Finish (manual)** under the controller to match **Chroma Pearl**,
-**Classic White**, or **Midnight Black**. The selection is remembered locally
-and changes both the controller picture and the window icon. It applies to
-whichever controller you use, so select another finish when swapping controllers.
+Choose **Controller model** to browse DualSense or DualSense Edge templates.
+Connecting a controller automatically selects its detected model and locks
+that selector until disconnect or disable. **Finish (manual)** offers 45
+verified templates across both models, including the standard colors, Chroma,
+Deep Earth, Hyperpop, Prism, and numerous limited editions. Edge has Classic
+White, Midnight Black, and 30th Anniversary reference artwork.
+
+Each model remembers its own finish and updates the controller picture and
+window icon. Select another finish when swapping differently colored controllers
+of the same model. Model identification uses Sony hardware IDs, with a device-name
+fallback when IDs are unavailable. It does not identify shell color.
 Physical shell finish and current LED RGB are not reported through RoSense's
 SDL backend. The blue lighting in a product photo is part of that photo.
 
-Setup installs Pillow 13.0.0 and downloads optional official Sony product photos
+Archived images that show an angled view, scene or exploded controller are
+labelled as archival references. They show active-button names below the image
+instead of placing highlights at inaccurate coordinates. The catalog is a
+verified snapshot, not a claim to cover every regional or promotional release.
+Concord and Hogwarts Legacy artwork could not be verified through the available
+sources and is not included. See [ARTWORK.md](ARTWORK.md) for the complete list.
+
+Setup installs Pillow 13.0.0 and downloads optional official Sony product images
 into a local cache. This configured Windows checkout already has them. Normal
 launching and finish selection work offline. If images are unavailable, an
 original vector illustration and controller icon remain available. See

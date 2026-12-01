@@ -129,3 +129,23 @@ NOT TESTED: Actual desktop appearance, physical live input after the redesign,
             for the redesign. User visual/controller testing remains necessary.
 LIMIT: Finish is selected manually. The current backend does not expose shell
        finish or live LED color. Photo lighting is illustrative, not telemetry.
+
+Expanded finish catalog and DualSense Edge
+
+PASS: 89 automated tests on Windows. Added Sony hardware-ID/name model detection,
+      Edge connect/disconnect and neutral common input frames, independent
+      per-model finish preferences, migration from the original preference,
+      wrong-model preference recovery, catalog/source checks and partial
+      artwork download failure recovery.
+PASS: All 45 catalog images are verified and cached locally. Both models and
+      all photographic/vector fallbacks loaded in hidden Tk windows at 100%,
+      125%, and 150% scaling. A simulated Edge selected Edge artwork, locked the
+      model selector, and restored manual selection on disable. Input output
+      was mocked throughout these GUI checks.
+NOT TESTED: Physical DualSense Edge hardware, Bluetooth/USB operation on Edge,
+            visible desktop appearance or MacBook/Retina/Dock behavior.
+LIMIT: Shell/LED color remains manual. Catalog includes 42 DualSense references
+       and 3 Edge references. Angled/scene/exploded archival references display
+       active-button names below the image rather than positional highlights.
+       Concord and Hogwarts Legacy assets were not verifiable through available
+       sources and are not included. Regional/promotional releases may be absent.

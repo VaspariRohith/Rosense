@@ -4,7 +4,8 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
-from controller_art import FINISHES, CACHE, load_photo, selected_finish, save_finish
+from controller_art import (FINISHES, MODELS, CACHE, finishes_for,
+                            load_photo, selected_finish, save_finish)
 
 BG = '#101820'
 PANEL = '#19252f'
@@ -21,12 +22,14 @@ class ControllerView(tk.Canvas):
     def __init__(self, parent):
         super().__init__(parent, bg=PANEL, highlightthickness=0, width=490, height=310)
         self.frame = None
+        self.model = 'dualsense'
         self.finish = selected_finish()
         self.photo = load_photo(self.finish)
         self.bind('<Configure>', self.draw)
 
     def set_finish(self, finish):
         self.finish = finish
+        self.model = FINISHES[finish]['model']
         self.photo = load_photo(finish)
         self.draw()
 
@@ -65,8 +68,7 @@ class ControllerView(tk.Canvas):
                 436, 120, 466, 237, 462, 278, 433, 289, 404, 267,
                 357, 219, 163, 219, 116, 267, 87, 289, 58, 278,
                 54, 237, 84, 120)
-        shell = {'Chroma Pearl': '#e8e1eb', 'Classic White': '#dce5e9',
-                 'Midnight Black': '#343a43'}[self.finish]
+        shell = FINISHES[self.finish]['shell']
         trim = '#adb0c1' if self.finish == 'Chroma Pearl' else '#263846'
         self.create_polygon(*points(body), smooth=True, splinesteps=24,
                             fill=shell, outline='#8b9ba5', width=2)
@@ -94,6 +96,10 @@ class ControllerView(tk.Canvas):
             oval((x - 30, 177, x + 30, 237), fill='#111e28', outline='#6c8190', width=2)
             oval((x - 22, 185, x + 22, 229), fill='#435765', outline='', tags=name)
         oval((254, 173, 266, 185), fill=ACCENT, outline='')
+        if self.model == 'edge':
+            for x in (201, 319):
+                rect((x-12, 238, x+12, 249), fill='#617582', outline='')
+            label(260, 283, 'EDGE', size=10)
         label(189, 263, 'SCROLL', size=10)
         label(331, 263, 'POINTER', size=10)
         label(260, 309, 'LIVE INPUT', '#6f8c9d', 9)
@@ -115,6 +121,17 @@ class ControllerView(tk.Canvas):
         if frame is None:
             return
         x, y, w, h = self.photo_box
+        if FINISHES[self.finish]['layout'] == 'preview':
+            # Angled/exploded archival images have no reliable button coordinates.
+            names = [name.upper() for name in ('l1', 'r1', 'cross', 'circle', 'square',
+                     'triangle', 'l3', 'r3', 'up', 'down', 'left', 'right') if getattr(frame, name)]
+            if frame.r2 > .15:
+                names.append('R2')
+            if frame.l2 > .15:
+                names.append('L2')
+            self.create_text(*self._points((260, 320)), text='  '.join(names), fill=ACCENT,
+                             font=('Helvetica', -max(9, round(10*self._scale))), tags='motion')
+            return
         positions = {
             'up': (.20, .18), 'down': (.20, .32), 'left': (.145, .255), 'right': (.255, .255),
             'square': (.73, .255), 'triangle': (.80, .16), 'circle': (.875, .255),
@@ -241,23 +258,34 @@ def build_interface(app):
     hero.grid(row=0, column=0, sticky='nsew', padx=(0, 12))
     heading = ttk.Frame(hero, style='Card.TFrame')
     heading.pack(fill='x')
-    ttk.Label(heading, text='DualSense', style='Section.TLabel').pack(side='left')
+    app.model_title = tk.StringVar(value='DualSense')
+    ttk.Label(heading, textvariable=app.model_title, style='Section.TLabel').pack(side='left')
     ttk.Label(heading, text='macOS' if sys.platform == 'darwin' else 'Windows',
               style='CardMuted.TLabel').pack(side='right')
     app.controller_view = ControllerView(hero)
     app.controller_view.pack(fill='both', expand=True, pady=(4, 0))
+    model_row = ttk.Frame(hero, style='Card.TFrame')
+    model_row.pack(fill='x', pady=(0, 8))
+    ttk.Label(model_row, text='Controller model', style='CardMuted.TLabel').pack(side='left')
+    app.model_choice = tk.StringVar(value=MODELS['dualsense'])
+    app.model_combo = ttk.Combobox(model_row, values=list(MODELS.values()),
+                                   textvariable=app.model_choice, state='readonly', width=28)
+    app.model_combo.pack(side='right')
+    app.model_combo.bind('<<ComboboxSelected>>', lambda event: select_model(
+        app, next(model for model, title in MODELS.items() if title == app.model_choice.get())))
     finish_row = ttk.Frame(hero, style='Card.TFrame')
     finish_row.pack(fill='x', pady=(0, 14))
     ttk.Label(finish_row, text='Finish (manual)', style='CardMuted.TLabel').pack(side='left')
     app.finish = tk.StringVar(value=app.controller_view.finish)
-    finish_combo = ttk.Combobox(finish_row, values=list(FINISHES), textvariable=app.finish,
-                                state='readonly', width=16)
+    finish_combo = ttk.Combobox(finish_row, values=finishes_for('dualsense'), textvariable=app.finish,
+                                state='readonly', width=28, height=12)
     finish_combo.pack(side='right')
 
     def change_finish(event=None):
         app.controller_view.set_finish(app.finish.get())
         set_window_icon(app, app.controller_view.photo)
         app.header_icon.config(image=app.icon_images[1])
+        update_artwork_caption(app)
         try:
             save_finish(app.finish.get())
         except OSError:
@@ -283,6 +311,10 @@ def build_interface(app):
     app.controller_hint = tk.StringVar()
     ttk.Label(hero, textvariable=app.controller_hint,
               style='CardMuted.TLabel', wraplength=round(440 * dpi_scale)).pack(anchor='w', pady=(12, 0))
+    app.artwork_caption = tk.StringVar()
+    ttk.Label(hero, textvariable=app.artwork_caption,
+              style='CardMuted.TLabel', wraplength=round(440 * dpi_scale)).pack(anchor='w', pady=(6, 0))
+    update_artwork_caption(app)
 
     guide = ttk.Frame(dashboard, style='Card.TFrame', padding=(20, 18))
     guide.grid(row=0, column=1, sticky='nsew')
@@ -361,6 +393,30 @@ def build_interface(app):
     root.geometry(f'{width}x{max(640, height - 80)}')
 
 
+def select_model(app, model):
+    """Switch only the appearance. Controller input ownership stays unchanged."""
+    finish = selected_finish(model)
+    app.model_choice.set(MODELS[model])
+    app.model_title.set(MODELS[model])
+    app.finish_combo.config(values=finishes_for(model))
+    app.finish.set(finish)
+    app.controller_view.set_finish(finish)
+    set_window_icon(app, app.controller_view.photo)
+    app.header_icon.config(image=app.icon_images[1])
+    update_artwork_caption(app)
+
+
+def update_artwork_caption(app):
+    view = app.controller_view
+    if view.photo is None:
+        text = 'Illustrated fallback. Run Setup to refresh product images.'
+    elif FINISHES[view.finish]['layout'] == 'preview':
+        text = 'Archival reference artwork · active buttons shown below the image'
+    else:
+        text = 'Sony product image · selected finish, not detected shell or LED color'
+    app.artwork_caption.set(text)
+
+
 def set_window_icon(app, photo=None):
     assets = Path(__file__).with_name('assets')
     icon_file = assets / 'controller.ico'
@@ -394,6 +450,10 @@ def refresh_interface(app, frame=None, force=False):
     if not force and now - getattr(app, '_paint_at', 0) < 1 / 30:
         return
     app._paint_at = now
+    connected_model = app.sdl.model if app.enabled and app.sdl is not None else None
+    if connected_model and connected_model != app.controller_view.model:
+        select_model(app, connected_model)
+    app.model_combo.config(state='disabled' if connected_model else 'readonly')
     active = app.enabled and frame is not None
     ready = active and app.engine.armed
     text, color = ('READY', ACCENT) if ready else ('CONNECTING', AMBER) if app.enabled else ('DISABLED', MUTED)
