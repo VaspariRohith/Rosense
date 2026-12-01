@@ -8,6 +8,7 @@ from tkinter import ttk,messagebox
 from engine import Engine
 from sdl_backend import SDL
 from shortcuts import Applications, load_settings
+from chat_cancel import ChatCancel
 if sys.platform == 'darwin':
     from mac_input import MacInput as DesktopInput
     from mac_shortcuts import MacApplications as DesktopApplications
@@ -23,15 +24,16 @@ class App:
         self.output = output
         settings = load_settings()
         self.applications = DesktopApplications(settings)
+        self.chat_cancel = ChatCancel(self.applications)
         self.engine=Engine(output, output.modifiers_clear, self.applications.activate,
                            getattr(output, 'start_screenshot', None),
                            self.applications.capture_window,
                            lambda action, target: self.applications.control_window(
-                               action, target, self.engine.shortcut_pulse));self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
+                               action, target, self.engine.shortcut_pulse),
+                           self.chat_cancel.request);self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
         self.engine.window_press_window = settings['window_triple_press_ms'] / 1000
         self.engine.switch_initial_delay = settings['switch_initial_delay_ms'] / 1000
         self.engine.switch_repeat_interval = settings['switch_repeat_interval_ms'] / 1000
-        self.engine.double_press_window = settings['double_press_ms'] / 1000
         self.engine.snip_open_delay = settings['snip_open_delay_ms'] / 1000
         self.engine.right_deadzone = settings['right_stick_deadzone']
         self.engine.right_speed = settings['right_stick_speed']
@@ -55,7 +57,7 @@ class App:
         ttk.Label(f,textvariable=self.status,wraplength=490).pack(anchor='w')
         ttk.Label(f,textvariable=self.diagnostics,wraplength=490).pack(anchor='w',pady=(4,12))
         self.toggle=ttk.Button(f,text='Enable productivity mode',command=self.switch);self.toggle.pack(fill='x',pady=(0,12))
-        controls = 'L1: ChatGPT | R1: Claude | R2: Wispr Flow\nHold L2: cycle apps | Release L2: select\nCross: Enter | Circle: Backspace | Square: Copy | Triangle: Paste\nL3 double press: Escape | R3: screenshot\nR3 in screenshot: start region, then finish region\nLeft stick: scroll | Right stick: pointer\nD-pad up: browser | down: Outlook | left: Explorer\nTouchpad: pointer, tap/click, drag, two-finger scroll'
+        controls = 'L1: ChatGPT | R1: Claude | R2: Wispr Flow\nHold L2: cycle apps | Release L2: select\nCross: Enter | Circle: Backspace | Square: Copy | Triangle: Paste\nL3: cancel / stop ChatGPT response | R3: screenshot\nR3 in screenshot: start region, then finish region\nLeft stick: scroll | Right stick: pointer\nD-pad up: browser | down: Outlook | left: Explorer\nTouchpad: pointer, tap/click, drag, two-finger scroll'
         if mac:
             controls = controls.replace('Alt+Tab', 'Cmd+Tab').replace('Explorer', 'Finder')
         controls += '\nD-pad right: minimize | 3 quick presses: close app'
@@ -87,6 +89,7 @@ class App:
         self.tick_id=None
         if not self.enabled:return
         try:
+            self.chat_cancel.poll()
             self.engine.threshold=self.threshold.get()/100;self.engine.release_threshold=max(.10,self.engine.threshold-.25);self.engine.pointer_gain=self.gain.get();self.engine.scroll_gain=self.scroll.get();self.engine.tap_enabled=self.tap.get()
             self.engine.natural_scroll = self.natural_scroll.get()
             frame=self.sdl.poll();self.status.set(self.sdl.status())
@@ -108,6 +111,12 @@ class App:
         tick_id, self.tick_id = self.tick_id, None
         backend, self.sdl = self.sdl, None
         errors = []
+        chat_cancel = getattr(self, 'chat_cancel', None)
+        if chat_cancel is not None:
+            try:
+                chat_cancel.close()
+            except Exception as error:
+                errors.append(f'Could not close chat cancellation helper: {error}')
         try:
             if tick_id is not None:
                 self.root.after_cancel(tick_id)

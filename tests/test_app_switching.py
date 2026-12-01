@@ -43,8 +43,6 @@ class TestAppSwitching(unittest.TestCase):
         self.engine.shortcut = ('CTRL', 'ALT')
         self.step(.1, l2=.8)
         self.step(.2, l2=.8, l3=True)
-        self.step(.25, l2=.8)
-        self.step(.3, l2=.8, l3=True)
         self.assertEqual(self.events[-3:], [('key','ESC',True), ('key','ESC',False),
                                           ('key','ALT',False)])
         self.step(.5, l2=.8)

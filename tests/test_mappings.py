@@ -52,8 +52,6 @@ class TestMappings(unittest.TestCase):
         self.snip()
         self.step(1.2, r3=True)
         self.step(1.3, l3=True)
-        self.step(1.35)
-        self.step(1.4, l3=True)
         self.assertEqual(self.events[-3:], [('key','ESC',True), ('key','ESC',False), ('mouse','LEFT',False)])
         self.assertFalse(self.engine.armed)
         self.assertIsNone(self.engine.held_mouse)
@@ -93,13 +91,13 @@ class TestMappings(unittest.TestCase):
         self.assertTrue(any(event[0] == 'move' and event[1] > 0 for event in self.events))
         self.assertEqual(self.engine.held_mouse, 'LEFT')
 
-    def test_l3_double_press_requires_release(self):
+    def test_l3_single_press_fires_once_until_release(self):
         self.step(.1, l3=True)
         self.step(.2, l3=True)
-        self.assertEqual(self.events, [])
+        self.assertEqual(self.events, [('key','ESC',True),('key','ESC',False)])
         self.step(.22)
         self.step(.3, l3=True)
-        self.assertEqual(self.events, [('key','ESC',True),('key','ESC',False)])
+        self.assertEqual(self.events, [('key','ESC',True),('key','ESC',False)] * 2)
 
     def test_cleanup_after_shortcut_injection_error(self):
         def fail(kind, key, down):

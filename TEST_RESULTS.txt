@@ -99,3 +99,15 @@ PASS: 69 automated tests on Windows. New checks cover holding the native
       shortcuts, cancellation, disconnect cleanup, failed injection and Mac
       Command+Tab behavior.
 NOT TESTED: Physical L2 timing and actual native switcher behavior on a MacBook.
+
+L3 single-press ChatGPT cancellation update
+
+PASS: 75 automated tests on Windows. Tests cover one event per L3 press,
+      single-press cancellation of the native app switcher, screenshot
+      mouse-button cleanup, chat-stop dispatch, helper timeout, and
+      termination of the helper on app shutdown.
+PASS: Native read-only Windows accessibility inspection recognized the open
+      ChatGPT browser document. No active Stop button existed during the probe.
+NOT TESTED: Invoking Stop during an actual streaming response, localized Stop
+            labels, and Mac accessibility on a MacBook.
+CHANGED: L3 now acts on one press. All prior L3 double-press entries are superseded.

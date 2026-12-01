@@ -17,7 +17,7 @@ To pair a new controller, hold Create + PS until it flashes, then select the con
 | R2 | Hold Ctrl + Win at 65% travel and release it at 40% by default. Double-press to forward two complete shortcut cycles to Flow. Match the shortcut in RoSense to the configured Flow push-to-talk binding. |
 | Cross | Enter once per press. The focused application controls whether Enter sends the prompt. |
 | Circle | Backspace on press, then repeat after 420 ms while held. |
-| L3 double press | Send Escape, release owned inputs and cancel pending gestures. Release controls before rearming. |
+| L3 press | Stop the active ChatGPT response using its visible Stop button. Escape cancels other active operations. Release controls before rearming. |
 | L1 / R1 | Open or focus ChatGPT / Claude. |
 | L2 | Hold to open the app switcher and cycle through open windows. Release to select. Tap for the previous window. |
 | Right stick | Move the pointer, including during screenshot selection. |
@@ -61,7 +61,7 @@ IDs. The browser uses the registered HTTPS handler, currently Microsoft Edge.
 These application targets can be edited independently. D-pad Right controls
 the foreground window.
 
-The L3 double-press window defaults to 250 ms. Right-stick dead zone defaults to
+L3 cancels on a single press. Right-stick dead zone defaults to
 15%, maximum speed to 1400 pixels/second, and acceleration exponent to 1.6.
 The screenshot opening delay defaults to 800 ms. Pointer and scroll polling
 remain nonblocking. Existing touchpad and left-stick sensitivities are retained.
@@ -70,12 +70,12 @@ Windows requests rectangle capture through the native Snipping Tool URI.
 The R3 opening action is immediate. Overlay readiness and completion still
 need physical controller verification on this installation.
 The opening delay is a fallback, and R3 presses during that delay are ignored.
-If the overlay closes manually, double-press L3 to reset RoSense before
+If the overlay closes manually, press L3 to reset RoSense before
 starting another operation. L3 also sends Escape before releasing a selection.
 During the overlay, competing app, editing and copy/paste shortcuts are suppressed.
 
 R2 still forwards the configured Wispr Flow shortcut. RoSense has no audio or
-transcription pipeline of its own. L3 double press releases that shortcut and
+transcription pipeline of its own. L3 press releases that shortcut and
 sends Escape to Flow. Flow controls cancellation of in-flight transcription, so
 discarding late text cannot be guaranteed by RoSense. Test that behavior in Flow.
 After cancellation, release controls before rearming. Cleanup releases owned
@@ -132,5 +132,25 @@ The native OS determines which windows/apps appear in its switcher.
 
 Adjust switch_initial_delay_ms and switch_repeat_interval_ms in local settings
 to tune the speed. Other mapped shortcuts are suppressed while the switcher
-is active. L3 double press cancels. Disable, disconnect and close send Escape
+is active. L3 press cancels. Disable, disconnect and close send Escape
 before releasing the switcher modifier. Release controls before rearming.
+
+## Single-press L3 cancellation
+
+One L3 press immediately cancels the app switcher, screenshot selection, or
+active dictation shortcut. In ordinary navigation it also searches the
+foreground ChatGPT webpage for its visible, enabled Stop button and invokes
+it through native accessibility. This supports browsers where Escape does
+not stop the response. The webpage must be focused.
+
+The helper verifies a chatgpt.com or chat.openai.com document and the same
+foreground window before acting. Its status appears below the input state.
+It reads accessibility button names and document URLs. It does not read or log
+conversation text. The helper is limited to three seconds and is terminated
+on Disable or Exit. On macOS it uses the existing Accessibility permission.
+The former double-press timing setting is no longer used.
+
+Native Windows inspection verified the current ChatGPT page is accessible.
+Stopping an actual streaming response and the Mac accessibility counterpart
+still require physical testing. Custom or localized Stop labels may need an
+updated label list.
