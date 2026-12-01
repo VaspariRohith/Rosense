@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.dll
+*.exe
+*.log
+.env
+.env.*
+.venv/
+build/
+dist/
+*.spec
+local_settings.json
+SDL-LICENSE.txt
+.python-path
+.runtime/

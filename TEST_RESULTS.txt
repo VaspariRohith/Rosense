@@ -1,0 +1,37 @@
+RoSense Windows validation
+
+PASS: 26 automated tests on Windows x64 with portable CPython 3.14.10
+      and Tcl/Tk 9.0.4, including the native INPUT structure layout.
+PASS: Python syntax and SDL 3.4.20 DLL load/init/quit.
+PASS: First-run SDL download and verification followed by repeat setup.
+PASS: Tk window mapped with enough space for its controls. SDL opened and
+      closed on two enable/disable cycles. The WM_DELETE_WINDOW handler
+      exited the app process after re-enabling.
+OBSERVED: SDL reported "Waiting for DualSense" during the hardware probe.
+OBSERVED: Windows Start lists Wispr Flow. Its version and settings were
+          unavailable. The SendInput smoke test skipped because its
+          isolated text field could not become the foreground window.
+
+Manual acceptance on this PC
+
+ID   Status      Evidence or open check
+B1   NOT TESTED  No accessible DualSense detected by SDL during the probe.
+B2   NOT TESTED  Physical disconnect/reconnect and neutral arming pending.
+T1   NOT TESTED  Pointer feel and lift/reposition pending.
+T2   NOT TESTED  One-finger tap and physical click pending.
+T3   NOT TESTED  Two-finger right click pending.
+T4   NOT TESTED  Physical two-axis scrolling pending. Adapter flags passed.
+T5   NOT TESTED  Text selection by physical drag pending.
+T6   NOT TESTED  Windows double-click and real touch transitions pending.
+K1   NOT TESTED  Flow hold/release and synthetic shortcut acceptance pending.
+K2   NOT TESTED  Flow hands-free start and stop pending.
+K3   NOT TESTED  Real analog trigger thresholds and jitter pending.
+K4   NOT TESTED  Controller-to-focused-app Enter pending.
+K5   NOT TESTED  Controller-to-focused-app Backspace/repeat pending.
+K6   NOT TESTED  Actual L3+R3 Escape and Flow cancellation pending.
+L1   NOT TESTED  Physical held-input shutdown pending. Mock cleanup passed.
+L2   PASS        WM_DELETE_WINDOW test returned and app process exited.
+G1   NOT TESTED  Native game recognition and power-cycle need pending.
+G2   NOT TESTED  Reopen after native gaming pending.
+S1   PASS        Fresh and repeated setup passed on Windows.
+S2   PASS        Source setup, launcher and limitations documented.
