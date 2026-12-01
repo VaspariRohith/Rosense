@@ -57,6 +57,8 @@ class Engine:
         self.shortcut = ('CTRL','WIN')
         self.edit_modifier = 'CTRL'
         self.switch_shortcut = ('ALT', 'TAB')
+        self.switch_initial_delay = .65
+        self.switch_repeat_interval = .35
         self.snip_shortcut = ('WIN', 'SHIFT', 'S')
         self.tap_enabled = True
         self.reset()
@@ -79,6 +81,7 @@ class Engine:
         self.l3_pressed_at = None
         self.snip_ready_at = None
         self.l2_pressed = False
+        self.switch_repeat_at = None
         self.pointer_at = None
         self.right_remainder = [0., 0.]
         self.window_gesture = None
@@ -109,12 +112,41 @@ class Engine:
         for key in reversed(keys):
             self.key(key, False)
 
+    def switch_apps(self, frame, now):
+        if frame.l2 <= self.release_threshold:
+            self.l2_pressed = False
+            if self.mode == 'APP_SWITCHER':
+                for key in reversed(self.switch_shortcut[:-1]):
+                    self.key(key, False)
+                self.switch_repeat_at = None
+                self.mode = 'IDLE'
+                return True
+        if self.mode == 'APP_SWITCHER':
+            if now >= self.switch_repeat_at:
+                self.pulse(self.switch_shortcut[-1])
+                self.switch_repeat_at = now + self.switch_repeat_interval
+            return True
+        if frame.l2 >= self.threshold and not self.l2_pressed:
+            self.l2_pressed = True
+            if (self.mode == 'IDLE' and not self.trigger and not self.trigger_blocked
+                    and frame.r2 < self.threshold and self.modifiers_clear()):
+                self.finish_drag()
+                self.mode = 'APP_SWITCHER'
+                for key in self.switch_shortcut[:-1]:
+                    self.key(key, True)
+                self.pulse(self.switch_shortcut[-1])
+                self.switch_repeat_at = now + self.switch_initial_delay
+                self.repeat_at = None
+                return True
+        return False
+
     def cancel(self):
         # Escape reaches the drag/overlay before mouse-up can commit selection.
         try:
-            for key in reversed(self.shortcut):
-                if key in self.held_keys:
-                    self.key(key, False)
+            if self.mode != 'APP_SWITCHER':
+                for key in reversed(self.shortcut):
+                    if key in self.held_keys:
+                        self.key(key, False)
             self.pulse('ESC')
         finally:
             self.mode = 'IDLE'
@@ -167,7 +199,7 @@ class Engine:
         # Release only keys owned by this engine, modifiers in reverse order.
         self.armed = False
         errors = []
-        if self.mode.startswith('SNIP'):
+        if self.mode.startswith('SNIP') or self.mode == 'APP_SWITCHER':
             try:
                 self.pulse('ESC')
             except Exception as error:
@@ -193,6 +225,12 @@ class Engine:
                 self.cancel()
                 return
             self.l3_pressed_at = now
+        if self.switch_apps(f, now):
+            self.window_gesture = None
+            self.gesture = None
+            self.pointer_stick(f, now)
+            self.prev = f
+            return
         if f.r2 <= self.release_threshold:
             self.trigger_blocked = False
         if (not self.trigger and not self.trigger_blocked and f.r2 >= self.threshold
@@ -209,15 +247,7 @@ class Engine:
         safe_shortcuts = not self.trigger and not self.trigger_blocked and self.modifiers_clear()
         if safe_shortcuts:
             self.selection(f, now)
-        if f.l2 <= self.release_threshold:
-            self.l2_pressed = False
-        l2_edge = f.l2 >= self.threshold and not self.l2_pressed
-        if l2_edge:
-            self.l2_pressed = True
         if safe_shortcuts and self.mode == 'IDLE':
-            if l2_edge:
-                self.finish_drag()
-                self.shortcut_pulse(self.switch_shortcut)
             for button, target in (('l1','chatgpt'), ('r1','claude'), ('up','browser'),
                                    ('down','outlook'), ('left','explorer')):
                 if target in self.application_targets and getattr(f, button) and not getattr(p, button):

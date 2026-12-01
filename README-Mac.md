@@ -25,7 +25,8 @@ Synthetic Fn recognition and native hands-free timing need Mac testing.
 ## Mac mappings
 
 The controller assignments match Windows. Square uses Command+C, Triangle
-uses Command+V, L2 uses Command+Tab, and D-pad Left opens Finder.
+uses Command+V, and D-pad Left opens Finder. Hold L2 to open Command+Tab
+and cycle through running apps. Release L2 to select the highlighted app.
 One R3 press invokes Control+Command+Shift+4 for a rectangular screenshot
 to the clipboard. After the crosshair appears, R3 starts the selection and
 R3 finishes it. Triangle pastes into the focused destination.
