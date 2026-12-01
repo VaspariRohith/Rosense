@@ -24,7 +24,11 @@ class App:
         settings = load_settings()
         self.applications = DesktopApplications(settings)
         self.engine=Engine(output, output.modifiers_clear, self.applications.activate,
-                           getattr(output, 'start_screenshot', None));self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
+                           getattr(output, 'start_screenshot', None),
+                           self.applications.capture_window,
+                           lambda action, target: self.applications.control_window(
+                               action, target, self.engine.shortcut_pulse));self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
+        self.engine.window_press_window = settings['window_triple_press_ms'] / 1000
         self.engine.double_press_window = settings['double_press_ms'] / 1000
         self.engine.snip_open_delay = settings['snip_open_delay_ms'] / 1000
         self.engine.right_deadzone = settings['right_stick_deadzone']
@@ -52,6 +56,7 @@ class App:
         controls = 'L1: ChatGPT | R1: Claude | L2: Alt+Tab | R2: Wispr Flow\nCross: Enter | Circle: Backspace | Square: Copy | Triangle: Paste\nL3 double press: Escape | R3: screenshot\nR3 in screenshot: start region, then finish region\nLeft stick: scroll | Right stick: pointer\nD-pad up: browser | down: Outlook | left: Explorer\nTouchpad: pointer, tap/click, drag, two-finger scroll'
         if mac:
             controls = controls.replace('Alt+Tab', 'Cmd+Tab').replace('Explorer', 'Finder')
+        controls += '\nD-pad right: minimize | 3 quick presses: close app'
         ttk.Label(f,text=controls).pack(anchor='w',pady=(0,12))
         ttk.Label(f,text='Push-to-talk shortcut (match your Wispr Flow settings)').pack(anchor='w')
         shortcuts = ['CTRL+ALT','CTRL+SHIFT','ALT+SHIFT','FN'] if mac else ['CTRL+WIN','CTRL+ALT','CTRL+SHIFT','ALT+SHIFT']

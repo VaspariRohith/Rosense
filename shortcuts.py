@@ -16,6 +16,7 @@ CONFIG = Path(__file__).with_name('local_settings.macos.json' if sys.platform ==
 def load_settings():
     defaults = {
         'double_press_ms': 250,
+        'window_triple_press_ms': 600,
         'snip_open_delay_ms': 800,
         'right_stick_deadzone': .15,
         'right_stick_speed': 1400,
@@ -78,6 +79,7 @@ def load_settings():
         CONFIG.write_text(json.dumps(defaults, indent=2), encoding='utf-8')
     for name, low, high in (
         ('double_press_ms', 100, 600), ('snip_open_delay_ms', 200, 3000),
+        ('window_triple_press_ms', 300, 1200),
         ('right_stick_deadzone', .05, .4), ('right_stick_speed', 100, 4000),
         ('right_stick_acceleration', 1, 3),
     ):
@@ -104,6 +106,11 @@ class Applications:
             'SetForegroundWindow': ([W.HWND], W.BOOL),
             'IsIconic': ([W.HWND], W.BOOL),
             'GetWindowThreadProcessId': ([W.HWND, ctypes.POINTER(W.DWORD)], W.DWORD),
+            'GetForegroundWindow': ([], W.HWND),
+            'GetShellWindow': ([], W.HWND),
+            'GetDesktopWindow': ([], W.HWND),
+            'IsWindow': ([W.HWND], W.BOOL),
+            'PostMessageW': ([W.HWND, W.UINT, W.WPARAM, W.LPARAM], W.BOOL),
         }
         for name, (arguments, result) in signatures.items():
             function = getattr(self.user32, name)
@@ -115,6 +122,25 @@ class Applications:
         self.kernel32.QueryFullProcessImageNameW.restype = W.BOOL
         self.kernel32.CloseHandle.argtypes = [W.HANDLE]
         self.kernel32.CloseHandle.restype = W.BOOL
+
+    def capture_window(self):
+        window = self.user32.GetForegroundWindow()
+        if not window or window in (self.user32.GetShellWindow(), self.user32.GetDesktopWindow()):
+            return None
+        process_id = W.DWORD()
+        self.user32.GetWindowThreadProcessId(window, ctypes.byref(process_id))
+        return (window, process_id.value)
+
+    def control_window(self, action, target, shortcut=None):
+        if not self.user32.IsWindow(target[0]) or self.capture_window() != target:
+            self.notice = 'Window action canceled because focus changed'
+            return
+        if action == 'minimize':
+            self.user32.ShowWindowAsync(target[0], 6)
+        elif action == 'close':
+            if not self.user32.PostMessageW(target[0], 0x0010, 0, 0):
+                raise ctypes.WinError(ctypes.get_last_error())
+        self.notice = f'Window {action} requested'
 
     def window_executable(self, window):
         process_id = W.DWORD()

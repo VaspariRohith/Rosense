@@ -34,10 +34,14 @@ class Frame:
                              self.l1,self.r1,self.square,self.triangle,self.up,self.down,self.left,self.right)))
 
 class Engine:
-    def __init__(self, emit, modifiers_clear=lambda: True, activate=lambda name: None, start_screenshot=None):
+    def __init__(self, emit, modifiers_clear=lambda: True, activate=lambda name: None,
+                 start_screenshot=None, capture_window=lambda: None, control_window=lambda action, target: None):
         self.emit = emit
         self.modifiers_clear = modifiers_clear
         self.activate = activate
+        self.capture_window = capture_window
+        self.control_window = control_window
+        self.window_press_window = .6
         self.start_screenshot = start_screenshot or (lambda: self.shortcut_pulse(self.snip_shortcut))
         self.application_targets = {'chatgpt', 'claude', 'browser', 'outlook', 'explorer'}
         self.double_press_window = .25
@@ -77,6 +81,27 @@ class Engine:
         self.l2_pressed = False
         self.pointer_at = None
         self.right_remainder = [0., 0.]
+        self.window_gesture = None
+
+    def window_controls(self, frame, now, allowed):
+        if not allowed:
+            self.window_gesture = None
+            return
+        gesture = self.window_gesture
+        if gesture and now - gesture['start'] > self.window_press_window:
+            self.window_gesture = None
+            self.control_window('minimize', gesture['target'])
+            gesture = None
+        if frame.right and not self.prev.right:
+            if gesture is None:
+                target = self.capture_window()
+                if target is not None:
+                    self.window_gesture = {'start': now, 'count': 1, 'target': target}
+            else:
+                gesture['count'] += 1
+                if gesture['count'] == 3:
+                    self.window_gesture = None
+                    self.control_window('close', gesture['target'])
 
     def shortcut_pulse(self, keys):
         for key in keys:
@@ -194,7 +219,7 @@ class Engine:
                 self.finish_drag()
                 self.shortcut_pulse(self.switch_shortcut)
             for button, target in (('l1','chatgpt'), ('r1','claude'), ('up','browser'),
-                                   ('down','outlook'), ('left','explorer'), ('right','right')):
+                                   ('down','outlook'), ('left','explorer')):
                 if target in self.application_targets and getattr(f, button) and not getattr(p, button):
                     self.finish_drag()
                     self.activate(target)
@@ -208,6 +233,7 @@ class Engine:
             elif f.circle and self.repeat_at is not None and now >= self.repeat_at:
                 self.pulse('BACKSPACE'); self.repeat_at = now + .065
         if not f.circle or self.trigger or self.trigger_blocked: self.repeat_at = None
+        self.window_controls(f, now, safe_shortcuts and self.mode == 'IDLE' and not self.held_mouse)
         self.touch(f,p,now)
         self.scroll_stick(f, now)
         self.pointer_stick(f, now)
