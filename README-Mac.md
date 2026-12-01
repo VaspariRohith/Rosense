@@ -1,0 +1,74 @@
+# RoSense for Mac
+
+This source package supports Apple silicon and Intel Macs using the same
+controller engine and mappings as the Windows version. macOS integration is
+prepared for testing. It has not been run on a MacBook.
+
+## First run
+
+1. Install a current 64-bit Python 3.12+ from https://www.python.org/downloads/macos/.
+   The python.org installer includes Tcl/Tk. If using Homebrew, install the
+   matching python-tk formula as well.
+2. Extract the complete folder into a writable location on your Mac.
+3. Open Terminal in that folder and run `bash Setup.command`. Setup downloads
+   the official universal SDL 3.4.20 framework and verifies its SHA-256.
+4. Run `bash Launch.command`. Grant Accessibility to the launching
+   Terminal/Python under System Settings > Privacy & Security, then restart.
+   macOS may also request permission to use the controller. Approve it if shown.
+5. Pair DualSense in macOS Bluetooth settings, disconnect USB, enable
+   productivity mode, center both sticks and release buttons/touch contacts.
+
+Choose Control+Option as Wispr Flow's push-to-talk shortcut to match this
+build's default, or select Fn in RoSense and verify that Flow accepts it.
+Synthetic Fn recognition and native hands-free timing need Mac testing.
+
+## Mac mappings
+
+The controller assignments match Windows. Square uses Command+C, Triangle
+uses Command+V, L2 uses Command+Tab, and D-pad Left opens Finder.
+One R3 press invokes Control+Command+Shift+4 for a rectangular screenshot
+to the clipboard. After the crosshair appears, R3 starts the selection and
+R3 finishes it. Triangle pastes into the focused destination.
+Double-press L3 to cancel or recover from a manually dismissed overlay.
+
+L1 and R1 activate installed ChatGPT and Claude apps under /Applications or
+~/Applications. If absent, they open the corresponding website. Outlook falls
+back to Outlook on the web. D-pad Up activates the default browser application. If its identity cannot
+be resolved, configure its application name in the settings file.
+Targets and gesture timing are editable in local_settings.macos.json.
+
+Closing or disabling RoSense releases owned inputs and closes SDL. End any
+Flow hands-free session first. The app cannot guarantee that external Flow
+processing will discard text after Escape. Verify cancellation on the Mac.
+
+## Updating both repositories
+
+The prepared repository names are Rosense and Rosense-Mac under VaspariRohith.
+They contain the same cross-platform source. Once published and GitHub Actions
+is enabled, each repository periodically merges committed and pushed changes
+from its counterpart and runs its tests before pushing the result.
+The schedules are staggered, approximately every 30 minutes per repository.
+GitHub can delay schedules. Conflicts and test failures stop synchronization
+and appear as failed workflow runs for review. History is preserved by merges.
+
+Use Git to commit and push changes from either computer. Updating a repository
+does not replace the running application or update uncommitted local edits.
+For a clean clone on the Mac, run `bash Update.command`, then restart RoSense.
+For a ZIP installation, replace it with a new source package when needed.
+GitHub publication and live synchronization are pending repository creation
+access in the current session.
+
+## Validation
+
+51 tests passed on Windows, including five mocked CoreGraphics/Mac policy
+checks. Windows UI/configuration smoke tests passed. Real macOS installation,
+Accessibility approval, Bluetooth, pointer and drag behavior, screenshot
+clipboard capture, multiple displays, application activation, and Wispr Flow
+are NOT TESTED on the MacBook.
+
+Run tests from this folder with `python3 -m unittest discover -s tests -v`.
+
+Apple documents rectangle capture and the Control modifier for clipboard
+capture at https://support.apple.com/en-us/102646.
+SDL is a separate dependency under its zlib license. Its official release is
+https://github.com/libsdl-org/SDL/releases/tag/release-3.4.20.

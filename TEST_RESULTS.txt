@@ -1,0 +1,76 @@
+RoSense Windows validation
+
+PASS: 26 automated tests on Windows x64 with portable CPython 3.14.10
+      and Tcl/Tk 9.0.4, including the native INPUT structure layout.
+PASS: Python syntax and SDL 3.4.20 DLL load/init/quit.
+PASS: First-run SDL download and verification followed by repeat setup.
+PASS: Tk window mapped with enough space for its controls. SDL opened and
+      closed on two enable/disable cycles. The WM_DELETE_WINDOW handler
+      exited the app process after re-enabling.
+OBSERVED: SDL reported "Waiting for DualSense" during the hardware probe.
+OBSERVED: Windows Start lists Wispr Flow. Its version and settings were
+          unavailable. The SendInput smoke test skipped because its
+          isolated text field could not become the foreground window.
+
+Manual acceptance on this PC
+
+ID   Status      Evidence or open check
+B1   NOT TESTED  No accessible DualSense detected by SDL during the probe.
+B2   NOT TESTED  Physical disconnect/reconnect and neutral arming pending.
+T1   NOT TESTED  Pointer feel and lift/reposition pending.
+T2   NOT TESTED  One-finger tap and physical click pending.
+T3   NOT TESTED  Two-finger right click pending.
+T4   NOT TESTED  Physical two-axis scrolling pending. Adapter flags passed.
+T5   NOT TESTED  Text selection by physical drag pending.
+T6   NOT TESTED  Windows double-click and real touch transitions pending.
+K1   NOT TESTED  Flow hold/release and synthetic shortcut acceptance pending.
+K2   NOT TESTED  Flow hands-free start and stop pending.
+K3   NOT TESTED  Real analog trigger thresholds and jitter pending.
+K4   NOT TESTED  Controller-to-focused-app Enter pending.
+K5   NOT TESTED  Controller-to-focused-app Backspace/repeat pending.
+K6   NOT TESTED  Actual L3+R3 Escape and Flow cancellation pending.
+L1   NOT TESTED  Physical held-input shutdown pending. Mock cleanup passed.
+L2   PASS        WM_DELETE_WINDOW test returned and app process exited.
+G1   NOT TESTED  Native game recognition and power-cycle need pending.
+G2   NOT TESTED  Reopen after native gaming pending.
+S1   PASS        Fresh and repeated setup passed on Windows.
+S2   PASS        Source setup, launcher and limitations documented.
+
+Mapping update validation, December 1, 2026
+
+PASS: 43 automated tests, including R3 single/double arbitration, drag and
+      touchpad ownership, snip states, Escape-before-mouse-up cancellation,
+      cleanup after an injection failure, L2 hysteresis, application edges,
+      right-stick pointer motion, and existing touchpad/scroll/voice events.
+PASS: New Windows GUI loads, starts disabled, fits its controls and closes.
+Observed: Registered ChatGPT shortcut points to Codex. ChatGPT uses its website.
+Observed: Claude and Outlook registrations discovered; HTTPS handler is Edge.
+NOT TESTED: New physical controller mappings, real app focus/launch behavior,
+            snipping and image paste, Flow cancellation, and multi-monitor DPI.
+The earlier K6 L3+R3 acceptance entry is superseded by L3 double press.
+
+Mac preparation validation, December 1, 2026
+
+PASS: 48 tests on Windows, including mocked Mac pointer drag, global
+      coordinates, modifier flags, scroll axes/fractional accumulation,
+      permission denial, and native Mac engine shortcuts.
+PASS: Cross-platform source compiled on Windows.
+NOT TESTED: Actual macOS execution, native APIs, framework installation,
+            Bluetooth and Wispr Flow on a MacBook.
+PENDING: Public repositories and live synchronization. Connected GitHub
+         identifies the account but cannot create repositories. The browser
+         used for creation is signed out and local Git credentials are absent.
+
+Screenshot-only R3 and browser focus update
+
+PASS: 51 automated tests. Single R3 starts capture once, fast repeat presses
+      during opening are ignored, screenshot selection owns the mouse until
+      completion/cancel, and the existing L3 double press still cancels.
+PASS: Native Applications.activate('browser') twice reported browser: focused.
+      Tests also cover invisible Edge title characters and blocked focus.
+CHANGED: Windows starts native rectangle capture through the ms-screenclip
+         protocol because shortcut injection did not expose a capture overlay
+         during the smoke check. Native protocol invocation succeeded, but
+         final region capture/clipboard behavior needs controller verification.
+CHANGED: R3 has screenshot actions only. Previous drag-lock tests are superseded.
+NOT TESTED: Updated Mac browser activation and real screenshot capture on macOS.
