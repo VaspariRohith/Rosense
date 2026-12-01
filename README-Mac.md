@@ -73,3 +73,13 @@ Apple documents rectangle capture and the Control modifier for clipboard
 capture at https://support.apple.com/en-us/102646.
 SDL is a separate dependency under its zlib license. Its official release is
 https://github.com/libsdl-org/SDL/releases/tag/release-3.4.20.
+
+## D-pad Right window controls
+
+A single press minimizes with Command+M after a 600 ms recognition window.
+Three presses within that total window request a normal app quit with
+Command+Q. Each press requires a release. Native save prompts still apply.
+The original foreground app is checked before acting, and a focus change
+cancels the pending gesture. This mapping uses the shared engine on both OSes.
+The new window controls passed automated tests on Windows, including mocked
+Mac shortcuts. Physical MacBook behavior needs verification.

@@ -1,5 +1,6 @@
 """Activate installed Mac applications, falling back to web apps when absent."""
 from pathlib import Path
+import ctypes
 import subprocess
 from time import monotonic
 
@@ -20,6 +21,30 @@ class MacApplications:
                 self.browser_application = result.stdout.strip()
         except (OSError, subprocess.TimeoutExpired):
             pass
+
+    def capture_window(self):
+        # NSWorkspace supplies the frontmost application without blocking on a subprocess.
+        ctypes.CDLL('/System/Library/Frameworks/AppKit.framework/AppKit')
+        objc = ctypes.CDLL('/usr/lib/libobjc.A.dylib')
+        objc.objc_getClass.argtypes = [ctypes.c_char_p]
+        objc.objc_getClass.restype = ctypes.c_void_p
+        objc.sel_registerName.argtypes = [ctypes.c_char_p]
+        objc.sel_registerName.restype = ctypes.c_void_p
+        message = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(
+            ('objc_msgSend', objc))
+        workspace = message(objc.objc_getClass(b'NSWorkspace'), objc.sel_registerName(b'sharedWorkspace'))
+        application = message(workspace, objc.sel_registerName(b'frontmostApplication'))
+        pid_message = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)(
+            ('objc_msgSend', objc))
+        pid = pid_message(application, objc.sel_registerName(b'processIdentifier'))
+        return pid or None
+
+    def control_window(self, action, target, shortcut):
+        if self.capture_window() != target:
+            self.notice = 'Window action canceled because focus changed'
+            return
+        shortcut(('CMD', 'M' if action == 'minimize' else 'Q'))
+        self.notice = f'Application {action} requested'
 
     def activate(self, name):
         target = self.targets.get(name, {}).get('target')

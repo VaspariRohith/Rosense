@@ -23,7 +23,8 @@ To pair a new controller, hold Create + PS until it flashes, then select the con
 | Right stick | Move the pointer, including during screenshot selection. |
 | R3 | Open rectangular screenshot capture on one press. After it opens, press R3 to start the region, move to the opposite corner, then press R3 to finish. |
 | Square / Triangle | Ctrl+C / Ctrl+V. |
-| D-pad up / down / left | Default browser / Outlook / File Explorer. Right is unassigned. |
+| D-pad up / down / left | Default browser / Outlook / File Explorer. |
+| D-pad right | Minimize the foreground window after 600 ms. Three presses within 600 ms close that window normally. |
 | Left stick up/down | Scroll vertically. Tilt farther to scroll faster. Release to stop. This direction is independent of the touchpad's natural-scrolling setting. |
 | One finger | Move the pointer. Tap or physically click for left click. Hold the physical click and move one finger to drag. Double-tap within Windows click timing. |
 | Two fingers | Tap or physically click for right click. Move both fingers together to scroll vertically or horizontally. |
@@ -57,7 +58,8 @@ by executable and normalized title before launching. A three-second launch coold
 On this PC, the discovered ChatGPT registration points to Codex, so ChatGPT
 defaults to https://chatgpt.com. Claude and Outlook use discovered Windows app
 IDs. The browser uses the registered HTTPS handler, currently Microsoft Edge.
-These targets can be edited independently. D-pad Right has an empty target.
+These application targets can be edited independently. D-pad Right controls
+the foreground window.
 
 The L3 double-press window defaults to 250 ms. Right-stick dead zone defaults to
 15%, maximum speed to 1400 pixels/second, and acceleration exponent to 1.6.
@@ -108,3 +110,14 @@ synchronization results.
 The Windows and Mac version now pass 51 automated tests on Windows, including
 mocked Mac output checks. GitHub CI passed on Windows and macOS.
 MacBook hardware integration remains NOT TESTED.
+
+## D-pad Right window controls
+
+Press once to minimize. The action waits 600 ms from the first press so three
+quick presses can close the original window. Two presses minimize once.
+Each press requires a release. Configure the total recognition window with
+window_triple_press_ms in local_settings.json (default 600, range 300-1200).
+If focus changes, the pending action is canceled. Dictation, screenshot mode,
+disable, disconnect and L3 cancellation also discard pending window actions.
+Close uses the application's normal window-close handling, including save
+prompts. Test the gesture in a disposable window before using it with work.

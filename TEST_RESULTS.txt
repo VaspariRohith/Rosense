@@ -82,3 +82,11 @@ PASS: Public Rosense and Rosense-Mac repositories contain the reviewed source,
 PASS: GitHub test workflow completed successfully on Windows and macOS in both
       repositories. Physical MacBook/controller testing remains pending.
 Synchronization verification was manually dispatched after both uploads.
+
+D-pad Right window-control update
+
+PASS: 62 automated tests on Windows. New checks cover single/double/triple
+      timing, held buttons, original target, focus-change cancellation,
+      disconnect/dictation/screenshot/cancel cleanup, native WM_CLOSE and
+      minimize routing, and Mac Command+M/Command+Q equivalents.
+NOT TESTED: Physical controller timing and native Mac window control.
