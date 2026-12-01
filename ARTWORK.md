@@ -82,7 +82,7 @@ The finish selector is manual and saved in `.appearance.json` per model and
 installation. Model identification uses Sony vendor ID 0x054C and Edge product
 ID 0x0DF2 through SDL, with an SDL device-name fallback when IDs are unavailable.
 Before connecting, both model catalogs can be previewed manually. See the
-[SDL hardware IDs](https://github.com/libsdl-org/SDL/blob/release-3.4.20/src/joystick/usb_ids.h)
+[SDL hardware IDs](https://github.com/libsdl-org/SDL/blob/release-3.4.20/src/joystick/controller_list.h)
 and [SDL product query](https://wiki.libsdl.org/SDL3/SDL_GetGamepadProduct).
 This does not identify physical shell colors, distinguish two same-model finishes, or
 read the current lightbar RGB value. In the pinned SDL 3.4.20 PS5 backend,
