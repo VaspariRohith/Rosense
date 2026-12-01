@@ -6,6 +6,7 @@ from engine import Frame
 
 SDL_INIT_GAMEPAD = 0x00002000
 SDL_GAMEPAD_TYPE_PS5 = 6
+SDL_GAMEPAD_AXIS_LEFTY = 1
 SDL_GAMEPAD_AXIS_RIGHT_TRIGGER = 5
 SDL_GAMEPAD_BUTTON_SOUTH = 0
 SDL_GAMEPAD_BUTTON_EAST = 1
@@ -91,6 +92,7 @@ class SDL:
                 if self.SDL_GetGamepadTouchpadFinger(p,0,i,C.byref(down),C.byref(x),C.byref(y),None) and down.value:fingers.append((i,x.value,y.value))
         return Frame(
             r2=max(0, self.SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)) / 32767,
+            left_y=self.SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFTY) / 32768,
             cross=button(SDL_GAMEPAD_BUTTON_SOUTH),
             circle=button(SDL_GAMEPAD_BUTTON_EAST),
             l3=button(SDL_GAMEPAD_BUTTON_LEFT_STICK),

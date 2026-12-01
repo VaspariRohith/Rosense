@@ -2,6 +2,9 @@
 from dataclasses import dataclass
 from math import hypot
 
+STICK_DEADZONE = .20
+WHEEL_DETENT = 120
+
 @dataclass(frozen=True)
 class Frame:
     r2: float = 0
@@ -11,9 +14,11 @@ class Frame:
     r3: bool = False
     click: bool = False
     fingers: tuple = ()  # tuple of (slot, normalized x, normalized y)
+    left_y: float = 0
 
     def neutral(self):
-        return self.r2 < .15 and not any((self.cross,self.circle,self.l3,self.r3,self.click,self.fingers))
+        return (self.r2 < .15 and abs(self.left_y) <= STICK_DEADZONE
+                and not any((self.cross,self.circle,self.l3,self.r3,self.click,self.fingers)))
 
 class Engine:
     def __init__(self, emit, modifiers_clear=lambda: True):
@@ -39,6 +44,9 @@ class Engine:
         self.gesture = None
         self.pointer_remainder = [0.,0.]
         self.scroll_remainder = [0.,0.]
+        self.stick_scroll_at = None
+        self.stick_scroll_direction = 0
+        self.stick_scroll_remainder = 0.
 
     def key(self, k, down):
         self.emit('key',k,down)
@@ -98,7 +106,34 @@ class Engine:
                 self.pulse('BACKSPACE'); self.repeat_at = now + .065
         if not f.circle or self.trigger or self.trigger_blocked: self.repeat_at = None
         self.touch(f,p,now)
+        self.scroll_stick(f, now)
         self.prev = f
+
+    def scroll_stick(self, frame, now):
+        magnitude = abs(frame.left_y)
+        if (magnitude <= STICK_DEADZONE or frame.l3 or self.trigger
+                or self.trigger_blocked or not self.modifiers_clear()):
+            self.stick_scroll_at = None
+            self.stick_scroll_direction = 0
+            self.stick_scroll_remainder = 0.
+            return
+
+        direction = 1 if frame.left_y < 0 else -1
+        previous_time = self.stick_scroll_at
+        self.stick_scroll_at = now
+        if direction != self.stick_scroll_direction:
+            self.stick_scroll_direction = direction
+            self.stick_scroll_remainder = 0.
+            self.emit('scroll', 0, direction * WHEEL_DETENT)
+            return
+
+        travel = (magnitude - STICK_DEADZONE) / (1 - STICK_DEADZONE)
+        detents_per_second = 2 + 14 * travel**2
+        self.stick_scroll_remainder += min(now - previous_time, .05) * detents_per_second
+        detents = int(self.stick_scroll_remainder)
+        if detents:
+            self.stick_scroll_remainder -= detents
+            self.emit('scroll', 0, direction * detents * WHEEL_DETENT)
 
     def relative(self,kind,dx,dy,remainder):
         remainder[0] += dx; remainder[1] += dy

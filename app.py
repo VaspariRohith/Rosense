@@ -24,7 +24,7 @@ class App:
         ttk.Label(f,textvariable=self.status,wraplength=490).pack(anchor='w')
         ttk.Label(f,textvariable=self.diagnostics,wraplength=490).pack(anchor='w',pady=(4,12))
         self.toggle=ttk.Button(f,text='Enable productivity mode',command=self.switch);self.toggle.pack(fill='x',pady=(0,12))
-        ttk.Label(f,text='R2 hold / double press: Wispr Flow   |   Cross: Enter\nCircle: Backspace   |   L3 + R3: Escape\nTouchpad: pointer, tap/click, drag, two-finger scroll').pack(anchor='w',pady=(0,12))
+        ttk.Label(f,text='R2 hold / double press: Wispr Flow   |   Cross: Enter\nCircle: Backspace   |   L3 + R3: Escape\nLeft stick up/down: vertical scrolling\nTouchpad: pointer, tap/click, drag, two-finger scroll').pack(anchor='w',pady=(0,12))
         ttk.Label(f,text='Push-to-talk shortcut (match your Wispr Flow settings)').pack(anchor='w')
         self.combo=ttk.Combobox(f,textvariable=self.shortcut,values=['CTRL+WIN','CTRL+ALT','CTRL+SHIFT','ALT+SHIFT'],state='readonly');self.combo.pack(fill='x')
         for label,var,lo,hi in [('R2 activation % (release is 25 points lower)',self.threshold,35,95),('Pointer sensitivity',self.gain,400,3200),('Scroll sensitivity',self.scroll,4,40)]:

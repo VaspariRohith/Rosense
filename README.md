@@ -18,6 +18,7 @@ To pair a new controller, hold Create + PS until it flashes, then select the con
 | Cross | Enter once per press. The focused application controls whether Enter sends the prompt. |
 | Circle | Backspace on press, then repeat after 420 ms while held. |
 | L3 + R3 | Release owned inputs and send Escape once. Release controls before using the mappings again. |
+| Left stick up/down | Scroll vertically. Tilt farther to scroll faster. Release to stop. This direction is independent of the touchpad's natural-scrolling setting. |
 | One finger | Move the pointer. Tap or physically click for left click. Hold the physical click and move one finger to drag. Double-tap within Windows click timing. |
 | Two fingers | Tap or physically click for right click. Move both fingers together to scroll vertically or horizontally. |
 

@@ -77,6 +77,45 @@ class TestEngine(unittest.TestCase):
         self.step(.3)
         self.step(.4, r2=.8)
         self.assertEqual(self.events, [('key','CTRL',True),('key','WIN',True)])
+    def test_stick_scrolls_in_both_directions_and_stops_at_center(self):
+        self.step(.01, left_y=-.1)
+        self.step(.02, left_y=-.8)
+        self.step(.03, left_y=.8)
+        self.step(.04)
+        self.step(.5)
+        self.assertEqual(self.events, [('scroll', 0, 120), ('scroll', 0, -120)])
+
+    def test_stick_scrolls_faster_at_full_tilt(self):
+        def scroll_count(tilt):
+            self.e.cleanup()
+            self.events.clear()
+            self.step(0)
+            for tick in range(1, 101):
+                self.step(tick / 100, left_y=tilt)
+            return sum(-event[2] for event in self.events)
+        slow = scroll_count(.4)
+        fast = scroll_count(1)
+        self.assertGreater(slow, 120)
+        self.assertGreater(fast, slow)
+
+    def test_stick_requires_center_after_cleanup(self):
+        self.step(.01, left_y=1)
+        self.e.cleanup()
+        self.events.clear()
+        self.step(.02, left_y=1)
+        self.assertEqual(self.events, [])
+        self.step(.03)
+        self.step(.04, left_y=1)
+        self.assertEqual(self.events, [('scroll', 0, -120)])
+
+    def test_stick_does_not_scroll_with_r2_or_cancel_chord(self):
+        self.step(.01, left_y=1, r2=.9)
+        self.step(.02, left_y=1, r2=.9, l3=True)
+        self.step(.03, left_y=1, l3=True, r3=True)
+        self.step(.04, left_y=1)
+        self.assertFalse(any(event[0] == 'scroll' for event in self.events))
+        self.assertIn(('key', 'ESC', True), self.events)
+
     def test_cleanup_retries_only_unsent_key_up(self):
         self.step(.1, r2=.8, click=True)
         def fail_key_up(kind, value, down):
