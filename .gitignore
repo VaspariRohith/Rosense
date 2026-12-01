@@ -13,3 +13,8 @@ local_settings.json
 SDL-LICENSE.txt
 .python-path
 .runtime/
+local_settings.macos.json
+.python-path.macos
+.instance.lock
+SDL3.framework/
+.DS_Store

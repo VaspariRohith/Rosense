@@ -35,3 +35,28 @@ G1   NOT TESTED  Native game recognition and power-cycle need pending.
 G2   NOT TESTED  Reopen after native gaming pending.
 S1   PASS        Fresh and repeated setup passed on Windows.
 S2   PASS        Source setup, launcher and limitations documented.
+
+Mapping update validation, December 1, 2026
+
+PASS: 43 automated tests, including R3 single/double arbitration, drag and
+      touchpad ownership, snip states, Escape-before-mouse-up cancellation,
+      cleanup after an injection failure, L2 hysteresis, application edges,
+      right-stick pointer motion, and existing touchpad/scroll/voice events.
+PASS: New Windows GUI loads, starts disabled, fits its controls and closes.
+Observed: Registered ChatGPT shortcut points to Codex. ChatGPT uses its website.
+Observed: Claude and Outlook registrations discovered; HTTPS handler is Edge.
+NOT TESTED: New physical controller mappings, real app focus/launch behavior,
+            snipping and image paste, Flow cancellation, and multi-monitor DPI.
+The earlier K6 L3+R3 acceptance entry is superseded by L3 double press.
+
+Mac preparation validation, December 1, 2026
+
+PASS: 48 tests on Windows, including mocked Mac pointer drag, global
+      coordinates, modifier flags, scroll axes/fractional accumulation,
+      permission denial, and native Mac engine shortcuts.
+PASS: Cross-platform source compiled on Windows.
+NOT TESTED: Actual macOS execution, native APIs, framework installation,
+            Bluetooth and Wispr Flow on a MacBook.
+PENDING: Public repositories and live synchronization. Connected GitHub
+         identifies the account but cannot create repositories. The browser
+         used for creation is signed out and local Git credentials are absent.

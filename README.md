@@ -1,4 +1,4 @@
-﻿# RoSense
+# RoSense
 
 RoSense turns a DualSense into a Windows 11 x64 mouse and a Wispr Flow dictation remote. It starts disabled and uses the controller's existing Windows pairing. Wispr Flow uses your configured microphone.
 
@@ -17,7 +17,14 @@ To pair a new controller, hold Create + PS until it flashes, then select the con
 | R2 | Hold Ctrl + Win at 65% travel and release it at 40% by default. Double-press to forward two complete shortcut cycles to Flow. Match the shortcut in RoSense to the configured Flow push-to-talk binding. |
 | Cross | Enter once per press. The focused application controls whether Enter sends the prompt. |
 | Circle | Backspace on press, then repeat after 420 ms while held. |
-| L3 + R3 | Release owned inputs and send Escape once. Release controls before using the mappings again. |
+| L3 double press | Send Escape, release owned inputs and cancel pending gestures. Release controls before rearming. |
+| L1 / R1 | Open or focus ChatGPT / Claude. |
+| L2 | Alt+Tab once per press, with trigger hysteresis. |
+| Right stick | Move the pointer, including during drag lock and snipping. |
+| R3 | Toggle left-button drag lock. The first press waits 250 ms to distinguish a double press. The finishing press releases immediately. |
+| R3 double press | Open Windows screenshot overlay. After it opens, press R3 to start selecting, move to the opposite corner, then press R3 to finish. |
+| Square / Triangle | Ctrl+C / Ctrl+V. A normal drag lock finishes first. |
+| D-pad up / down / left | Default browser / Outlook / File Explorer. Right is unassigned. |
 | Left stick up/down | Scroll vertically. Tilt farther to scroll faster. Release to stop. This direction is independent of the touchpad's natural-scrolling setting. |
 | One finger | Move the pointer. Tap or physically click for left click. Hold the physical click and move one finger to drag. Double-tap within Windows click timing. |
 | Two fingers | Tap or physically click for right click. Move both fingers together to scroll vertically or horizontally. |
@@ -37,3 +44,67 @@ Bluetooth touch data uses SDL enhanced reports. SDL documents that these can aff
 `python -m unittest discover -s tests -v` runs the automated suite. See `TEST_RESULTS.txt` for Windows smoke results and the hardware acceptance matrix. This build is an integration prototype pending Bluetooth, installed Wispr Flow, and native game testing.
 
 The engine is independent of hardware and output. The Windows adapter uses SendInput, the controller adapter uses SDL3 gamepad snapshots, and the Tkinter window owns the polling lifecycle. The project uses the MIT license. SDL carries its own zlib license, which setup places beside the runtime. [Official SDL runtime](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.20)
+
+## Updated mapping configuration
+
+Local launch targets and gesture timing are in local_settings.json beside app.py.
+Edit this file with RoSense closed and restart to apply changes. Targets accept
+an executable path, URL, protocol or shell:AppsFolder application ID. Window
+titles are case-insensitive substring matches. Explorer uses its window class.
+Windows may block foreground activation. RoSense then shows a status message
+and L2 can switch to the target. Browser tabs whose titles do not identify the
+app can cause another tab to open. A three-second launch cooldown limits repeats.
+
+On this PC, the discovered ChatGPT registration points to Codex, so ChatGPT
+defaults to https://chatgpt.com. Claude and Outlook use discovered Windows app
+IDs. The browser uses the registered HTTPS handler, currently Microsoft Edge.
+These targets can be edited independently. D-pad Right has an empty target.
+
+The double-press window defaults to 250 ms. Right-stick dead zone defaults to
+15%, maximum speed to 1400 pixels/second, and acceleration exponent to 1.6.
+The screenshot opening delay defaults to 800 ms. Pointer and scroll polling
+remain nonblocking. Existing touchpad and left-stick sensitivities are retained.
+
+Choose Rectangle mode in the native Snipping Tool overlay before using the
+two-corner R3 workflow. Windows can remember another capture mode. Overlay
+readiness and completion have not been verified on this installation.
+The opening delay is a fallback, and R3 presses during that delay are ignored.
+If the overlay closes manually, double-press L3 to reset RoSense before
+starting another operation. L3 also sends Escape before releasing a selection.
+During the overlay, competing app, editing and copy/paste shortcuts are suppressed.
+
+R2 still forwards the configured Wispr Flow shortcut. RoSense has no audio or
+transcription pipeline of its own. L3 double press releases that shortcut and
+sends Escape to Flow. Flow controls cancellation of in-flight transcription, so
+discarding late text cannot be guaranteed by RoSense. Test that behavior in Flow.
+After cancellation, release controls before rearming. Cleanup releases owned
+inputs on disable, disconnect and close. In screenshot states it sends Escape
+before mouse-up to reduce the risk of completing a capture during cleanup.
+
+From PowerShell in D:\Projects\Rosense, run the configured build with
+& .\.runtime\python\python.exe app.py
+or double-click Launch.bat. Run the automated suite with
+& .\.runtime\python\python.exe -m unittest discover -s tests -v
+
+The mapping update passed 43 automated tests and a Windows UI/configuration
+smoke test. Physical Bluetooth mapping, app activation, Snipping Tool rectangle
+capture, image paste, multi-monitor/DPI behavior, and Flow cancellation remain
+pending. Verify these using a harmless text field before dragging files.
+The update is left uncommitted for review.
+
+## Windows and Mac source synchronization
+
+See README-Mac.md for Mac setup and the native shortcut equivalents. Both
+platforms share engine.py and the SDL reader. Platform-specific input and app
+activation adapters select the native OS behavior.
+
+The prepared public repository names are VaspariRohith/Rosense and
+VaspariRohith/Rosense-Mac. The sync-repositories GitHub Actions workflow merges
+each counterpart's pushed main branch about every 30 minutes, tests it and
+pushes only if successful. Merge conflicts stop the job for review. Local
+uncommitted changes and installed/running applications require normal Git
+update and restart steps. Publication and live synchronization are pending
+repository creation access. The workflow is prepared locally.
+
+The Windows and Mac version now pass 48 automated tests on Windows, including
+mocked Mac output checks. Mac hardware integration remains NOT TESTED.

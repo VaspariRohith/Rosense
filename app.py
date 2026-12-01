@@ -7,26 +7,54 @@ from ctypes import wintypes
 from tkinter import ttk,messagebox
 from engine import Engine
 from sdl_backend import SDL
-from windows_input import WindowsInput
+from shortcuts import Applications, load_settings
+if sys.platform == 'darwin':
+    from mac_input import MacInput as DesktopInput
+    from mac_shortcuts import MacApplications as DesktopApplications
+else:
+    from windows_input import WindowsInput as DesktopInput
+    DesktopApplications = Applications
 
 class App:
     def __init__(self,root):
         self.root = root
         root.title('RoSense | DualSense productivity')
-        output = WindowsInput()
-        self.engine=Engine(output, output.modifiers_clear);self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
+        output = DesktopInput()
+        self.output = output
+        settings = load_settings()
+        self.applications = DesktopApplications(settings)
+        self.engine=Engine(output, output.modifiers_clear, self.applications.activate);self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
+        self.engine.double_press_window = settings['double_press_ms'] / 1000
+        self.engine.snip_open_delay = settings['snip_open_delay_ms'] / 1000
+        self.engine.right_deadzone = settings['right_stick_deadzone']
+        self.engine.right_speed = settings['right_stick_speed']
+        self.engine.right_acceleration = settings['right_stick_acceleration']
+        self.engine.application_targets = {
+            name for name, target in settings['applications'].items() if target.get('target')
+        }
         self.status=tk.StringVar(value='Disabled — controller unopened');self.diagnostics=tk.StringVar(value='No active input')
-        self.shortcut=tk.StringVar(value='CTRL+WIN');self.threshold=tk.DoubleVar(value=65);self.gain=tk.DoubleVar(value=1600);self.scroll=tk.DoubleVar(value=16);self.tap=tk.BooleanVar(value=True)
+        mac = sys.platform == 'darwin'
+        default_shortcut = 'CTRL+ALT' if mac else 'CTRL+WIN'
+        self.shortcut=tk.StringVar(value=default_shortcut);self.threshold=tk.DoubleVar(value=65);self.gain=tk.DoubleVar(value=1600);self.scroll=tk.DoubleVar(value=16);self.tap=tk.BooleanVar(value=True)
+        self.engine.shortcut = tuple(default_shortcut.split('+'))
+        if mac:
+            self.engine.edit_modifier = 'CMD'
+            self.engine.switch_shortcut = ('CMD', 'TAB')
+            self.engine.snip_shortcut = ('CTRL', 'CMD', 'SHIFT', '4')
         self.natural_scroll = tk.BooleanVar(value=True)
         f=ttk.Frame(root,padding=20);f.pack(fill='both',expand=True)
         ttk.Label(f,text='RoSense',font=('Segoe UI',23,'bold')).pack(anchor='w')
-        ttk.Label(f,text='Wireless DualSense for Windows • prototype v0.1').pack(anchor='w',pady=(0,12))
+        ttk.Label(f,text=f'Wireless DualSense for {"macOS" if mac else "Windows"} • integration prototype').pack(anchor='w',pady=(0,12))
         ttk.Label(f,textvariable=self.status,wraplength=490).pack(anchor='w')
         ttk.Label(f,textvariable=self.diagnostics,wraplength=490).pack(anchor='w',pady=(4,12))
         self.toggle=ttk.Button(f,text='Enable productivity mode',command=self.switch);self.toggle.pack(fill='x',pady=(0,12))
-        ttk.Label(f,text='R2 hold / double press: Wispr Flow   |   Cross: Enter\nCircle: Backspace   |   L3 + R3: Escape\nLeft stick up/down: vertical scrolling\nTouchpad: pointer, tap/click, drag, two-finger scroll').pack(anchor='w',pady=(0,12))
+        controls = 'L1: ChatGPT | R1: Claude | L2: Alt+Tab | R2: Wispr Flow\nCross: Enter | Circle: Backspace | Square: Copy | Triangle: Paste\nL3 double press: Escape | R3: drag lock | R3 double: snip\nLeft stick: scroll | Right stick: pointer\nD-pad up: browser | down: Outlook | left: Explorer\nTouchpad: pointer, tap/click, drag, two-finger scroll'
+        if mac:
+            controls = controls.replace('Alt+Tab', 'Cmd+Tab').replace('Explorer', 'Finder')
+        ttk.Label(f,text=controls).pack(anchor='w',pady=(0,12))
         ttk.Label(f,text='Push-to-talk shortcut (match your Wispr Flow settings)').pack(anchor='w')
-        self.combo=ttk.Combobox(f,textvariable=self.shortcut,values=['CTRL+WIN','CTRL+ALT','CTRL+SHIFT','ALT+SHIFT'],state='readonly');self.combo.pack(fill='x')
+        shortcuts = ['CTRL+ALT','CTRL+SHIFT','ALT+SHIFT','FN'] if mac else ['CTRL+WIN','CTRL+ALT','CTRL+SHIFT','ALT+SHIFT']
+        self.combo=ttk.Combobox(f,textvariable=self.shortcut,values=shortcuts,state='readonly');self.combo.pack(fill='x')
         for label,var,lo,hi in [('R2 activation % (release is 25 points lower)',self.threshold,35,95),('Pointer sensitivity',self.gain,400,3200),('Scroll sensitivity',self.scroll,4,40)]:
             row=ttk.Frame(f);row.pack(fill='x',pady=(7,0));ttk.Label(row,text=label).pack(side='left');value=ttk.Label(row,text=str(round(var.get())));value.pack(side='right');ttk.Scale(f,from_=lo,to=hi,variable=var,command=lambda x,l=value:l.config(text=str(round(float(x))))).pack(fill='x')
         ttk.Checkbutton(f,text='Tap to click',variable=self.tap).pack(anchor='w',pady=8)
@@ -42,6 +70,8 @@ class App:
         if self.enabled:self.disable();return
         try:
             self.engine.cleanup()
+            if sys.platform == 'darwin':
+                self.output.check_access()
             self.sdl=SDL();self.engine.shortcut=tuple(self.shortcut.get().split('+'));self.enabled=True;self.combo.config(state='disabled');self.toggle.config(text='Disable productivity mode');self.tick()
         except Exception as e:
             self.disable();messagebox.showerror('RoSense',str(e))
@@ -60,7 +90,7 @@ class App:
                 readiness = 'Ready' if self.engine.armed else 'Release controls to arm'
                 if self.engine.trigger_blocked:
                     readiness = 'Release R2 and keyboard modifiers'
-                self.diagnostics.set(f'{readiness} | R2 {frame.r2:.0%} | fingers {len(frame.fingers)} | click {int(frame.click)}')
+                self.diagnostics.set(f'{readiness} | {self.engine.mode} | R2 {frame.r2:.0%} | fingers {len(frame.fingers)}\n{self.applications.notice}')
             self.tick_id=self.root.after(8,self.tick)
         except Exception as e:
             self.disable();messagebox.showerror('Input stopped',str(e))
@@ -108,8 +138,20 @@ class App:
 
 
 def main():
-    if sys.platform != 'win32' or ctypes.sizeof(ctypes.c_void_p) != 8:
-        raise SystemExit('RoSense requires Windows x64 and 64-bit Python.')
+    if ctypes.sizeof(ctypes.c_void_p) != 8:
+        raise SystemExit('RoSense requires 64-bit Python.')
+    if sys.platform == 'darwin':
+        import fcntl
+        from pathlib import Path
+        with Path(__file__).with_name('.instance.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise SystemExit('RoSense is already running.')
+            run_window()
+        return
+    if sys.platform != 'win32':
+        raise SystemExit('RoSense supports Windows and macOS.')
     kernel = ctypes.WinDLL('kernel32', use_last_error=True)
     create_mutex = kernel.CreateMutexW
     create_mutex.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
@@ -123,15 +165,20 @@ def main():
     try:
         if already_running:
             raise SystemExit('RoSense is already running in this Windows session.')
-        root = tk.Tk()
-        app = App(root)
-        try:
-            root.mainloop()
-        finally:
-            for error in app.stop():
-                print(error, file=sys.stderr)
+        run_window()
     finally:
         kernel.CloseHandle(mutex)
+
+
+def run_window():
+    root = tk.Tk()
+    app = App(root)
+    try:
+        root.mainloop()
+    finally:
+        for error in app.stop():
+            print(error, file=sys.stderr)
+
 
 if __name__=='__main__':
     main()

@@ -17,7 +17,8 @@ class INPUT(C.Structure):
     _fields_=[('type',W.DWORD),('u',UNION)]
 
 class WindowsInput:
-    keys={'CTRL':0xA2,'WIN':0x5B,'ALT':0xA4,'SHIFT':0xA0,'ENTER':0x0D,'BACKSPACE':0x08,'ESC':0x1B,'SPACE':0x20}
+    keys={'CTRL':0xA2,'WIN':0x5B,'ALT':0xA4,'SHIFT':0xA0,'ENTER':0x0D,'BACKSPACE':0x08,'ESC':0x1B,'SPACE':0x20,
+          'TAB':0x09,'C':0x43,'V':0x56,'S':0x53}
     def __init__(self):
         user32 = C.WinDLL('user32', use_last_error=True)
         self.fn=user32.SendInput

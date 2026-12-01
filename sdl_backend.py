@@ -1,5 +1,6 @@
 """Small ctypes adapter around official SDL3 gamepad APIs."""
 import ctypes as C
+import sys
 from pathlib import Path
 from time import monotonic
 from engine import Frame
@@ -19,7 +20,9 @@ SDL_VERSION = 3_004_020
 
 class SDL:
     def __init__(self):
-        self.dll=C.CDLL(str(Path(__file__).resolve().parent/'SDL3.dll'))
+        directory = Path(__file__).resolve().parent
+        library = directory / ('SDL3.framework/SDL3' if sys.platform == 'darwin' else 'SDL3.dll')
+        self.dll=C.CDLL(str(library))
         self.pad=None
         self.pad_ready_at = 0
         self.initialized = False
@@ -93,6 +96,11 @@ class SDL:
         return Frame(
             r2=max(0, self.SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)) / 32767,
             left_y=self.SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFTY) / 32768,
+            right_x=self.SDL_GetGamepadAxis(p, 2) / 32768,
+            right_y=self.SDL_GetGamepadAxis(p, 3) / 32768,
+            l2=max(0, self.SDL_GetGamepadAxis(p, 4)) / 32767,
+            l1=button(9), r1=button(10), square=button(2), triangle=button(3),
+            up=button(11), down=button(12), left=button(13), right=button(14),
             cross=button(SDL_GAMEPAD_BUTTON_SOUTH),
             circle=button(SDL_GAMEPAD_BUTTON_EAST),
             l3=button(SDL_GAMEPAD_BUTTON_LEFT_STICK),
