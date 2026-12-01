@@ -2,6 +2,7 @@
 import ctypes as C
 from ctypes import wintypes as W
 from keycodes import WINDOWS_KEYS, WINDOWS_EXTENDED
+from windows_access import WindowsIntegrity
 ULONG_PTR=C.c_size_t
 MOUSEEVENTF_WHEEL = 0x0800
 MOUSEEVENTF_HWHEEL = 0x1000
@@ -29,6 +30,9 @@ class WindowsInput:
         self.clipboard_sequence = user32.GetClipboardSequenceNumber
         self.clipboard_sequence.argtypes = []
         self.clipboard_sequence.restype = W.DWORD
+        self.integrity = WindowsIntegrity()
+    def foreground_allowed(self):
+        return self.integrity.foreground_allowed()
     def modifiers_clear(self):
         # Check both sides before taking any ownership of the shortcut.
         modifiers = (0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x5B, 0x5C)

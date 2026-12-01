@@ -262,7 +262,7 @@ def build_interface(app):
     heading.pack(fill='x')
     app.model_title = tk.StringVar(value='DualSense')
     ttk.Label(heading, textvariable=app.model_title, style='Section.TLabel').pack(side='left')
-    ttk.Label(heading, text='macOS' if sys.platform == 'darwin' else 'Windows',
+    ttk.Label(heading, text=app.access_mode,
               style='CardMuted.TLabel').pack(side='right')
     app.controller_view = ControllerView(hero)
     app.controller_view.pack(fill='both', expand=True, pady=(4, 0))
@@ -457,6 +457,8 @@ def refresh_interface(app, frame=None, force=False):
     active = app.enabled and frame is not None
     ready = active and app.engine.armed
     text, color = ('READY', ACCENT) if ready else ('CONNECTING', AMBER) if app.enabled else ('DISABLED', MUTED)
+    if active and getattr(app, 'access_blocked', False):
+        text, color = 'PAUSED', AMBER
     app.state_badge.config(text=f'  {text}  ', fg=color)
     app.toggle.config(style='TButton' if app.enabled else 'Enable.TButton')
     activity = {
@@ -465,7 +467,9 @@ def refresh_interface(app, frame=None, force=False):
         'SNIP_READY': 'R3 for first corner, or click and drag · L3 cancels',
         'SNIP_DRAGGING': 'R3 or release touchpad to finish · L3 cancels',
     }.get(app.engine.mode, app.engine.mode.replace('_', ' ').capitalize())
-    if app.engine.trigger:
+    if getattr(app, 'access_blocked', False) and app.enabled:
+        activity = 'Protected window: controller input paused'
+    elif app.engine.trigger:
         activity = 'Dictating with '+app.provider_name.get()
     elif app.engine.trigger_blocked:
         activity = 'Release R2 and keyboard modifiers'

@@ -229,3 +229,13 @@ PASS: Hidden native Tk layout checks at 100/125/150/200 percent scaling,
       including dynamic provider labels and complete guide at minimum size.
 PASS: Color/vector icon artwork visually inspected from an offscreen image.
 No desktop automation, visible app windows, controller opening or input injection.
+
+2026-12-01: Elevated Windows input and native ChatGPT launch
+PASS: 197 tests, including native settings migration, app-vs-browser focus,
+      administrator handoff, integrity guard, recovery, disconnect and input race.
+PASS: Native read-only integrity check (development process medium RID 0x2000).
+PASS: Startup preview and native Task Scheduler object construction; no task
+      registered, launched or removed by tests.
+PASS: Installed ChatGPT manifest verified and local launch target migrated.
+NOT PERFORMED: UAC approval, actual administrator launch, Task Manager input,
+      ChatGPT cold launch or startup task registration. User will verify.

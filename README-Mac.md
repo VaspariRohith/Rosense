@@ -125,3 +125,8 @@ The original foreground app is checked before acting, and a focus change
 cancels the pending gesture. This mapping uses the shared engine on both OSes.
 The new window controls passed automated tests on Windows, including mocked
 Mac shortcuts. Physical MacBook behavior needs verification.
+
+Windows-specific administrator launch, permission-boundary recovery and optional
+sign-in tasks are documented in [WINDOWS_ACCESS.md](WINDOWS_ACCESS.md). Mac
+continues using Accessibility permission and its native installed-app launcher;
+it does not request Windows-style administrator elevation.

@@ -64,7 +64,7 @@ try {
     & $interpreter controller_art.py
     & $interpreter -m unittest discover -s tests -v
     if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }
-    & $interpreter -m py_compile app.py dictation_settings.py dictation_ui.py keycodes.py ui.py controller_art.py controller_visual.py engine.py sdl_backend.py windows_input.py shortcuts.py chat_cancel.py
+    & $interpreter -m py_compile app.py diagnostics.py windows_access.py dictation_settings.py dictation_ui.py keycodes.py ui.py shortcut_guide.py controller_art.py controller_visual.py engine.py sdl_backend.py windows_input.py shortcuts.py chat_cancel.py
     if ($LASTEXITCODE -ne 0) { throw 'Syntax checks failed.' }
     & $interpreter -c 'from sdl_backend import SDL; sdl = SDL(); sdl.close()'
     if ($LASTEXITCODE -ne 0) { throw 'SDL could not initialize.' }

@@ -3,6 +3,7 @@ import ctypes
 from ctypes import wintypes as W
 import json
 import os
+import ntpath
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +12,49 @@ if sys.platform == 'win32':
     import winreg
 
 CONFIG = Path(__file__).with_name('local_settings.macos.json' if sys.platform == 'darwin' else 'local_settings.json')
+
+
+def discover_windows_apps():
+    """Use registered display names, not assumptions about package-ID branding."""
+    try:
+        result = subprocess.run(
+            ['powershell.exe', '-NoProfile', '-Command',
+             "Get-StartApps | Where-Object { $_.Name -in 'ChatGPT','Claude','Outlook' } | ConvertTo-Json -Compress"],
+            capture_output=True, text=True, timeout=15,
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        entries = json.loads(result.stdout or '[]') if result.returncode == 0 else []
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return {}
+    if isinstance(entries, dict):
+        entries = [entries]
+    found = {}
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict):
+            continue
+        name, app_id = entry.get('Name'), entry.get('AppID')
+        if (isinstance(name, str) and name.casefold() in ('chatgpt', 'claude', 'outlook')
+                and isinstance(app_id, str) and app_id.strip()):
+            found[name.casefold()] = 'shell:AppsFolder\\' + app_id
+    return found
+
+
+def refresh_native_targets(applications, discovered):
+    """Upgrade old generated web fallbacks, preserving explicit custom targets."""
+    changed = False
+    fallbacks = {'chatgpt': 'https://chatgpt.com', 'claude': 'https://claude.ai',
+                 'outlook': 'outlook:'}
+    for name, launch in discovered.items():
+        target = applications.get(name)
+        if not isinstance(target, dict):
+            continue
+        current = target.get('target', '')
+        generated = target.get('discovered_target')
+        if (current.rstrip('/').casefold() == fallbacks.get(name, '').casefold()
+                or (generated and current == generated)):
+            if current != launch or generated != launch:
+                target.update(target=launch, discovered_target=launch)
+                changed = True
+    return changed
 
 
 def load_settings():
@@ -38,28 +82,18 @@ def load_settings():
             'outlook': {'target': 'Microsoft Outlook'},
             'explorer': {'target': 'Finder'}, 'right': {'target': ''},
         }
-    if CONFIG.exists():
+    existing = CONFIG.exists()
+    if existing:
         saved = json.loads(CONFIG.read_text(encoding='utf-8'))
         applications = saved.pop('applications', {})
         defaults.update(saved)
         defaults['applications'].update(applications)
-    elif sys.platform == 'win32':
-        # Registration discovery runs once at startup, outside input polling.
-        try:
-            result = subprocess.run(
-                ['powershell.exe', '-NoProfile', '-Command',
-                 "Get-StartApps | Where-Object { $_.Name -in 'ChatGPT','Claude','Outlook' } | ConvertTo-Json -Compress"],
-                capture_output=True, text=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
-            entries = json.loads(result.stdout or '[]')
-        except (OSError, subprocess.TimeoutExpired, ValueError):
-            entries = []
-        if isinstance(entries, dict):
-            entries = [entries]
-        for entry in entries:
-            name = entry['Name'].lower()
-            app_id = entry['AppID']
-            if 'codex' not in app_id.lower() and name in defaults['applications']:
-                defaults['applications'][name]['target'] = 'shell:AppsFolder\\' + app_id
+    if sys.platform == 'win32':
+        # Refresh on every startup, including existing settings and newly installed apps.
+        changed = refresh_native_targets(defaults['applications'], discover_windows_apps())
+    else:
+        changed = False
+    if not existing and sys.platform == 'win32':
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
                     r'Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice') as key:
@@ -75,9 +109,6 @@ def load_settings():
                 defaults['applications']['browser']['titles'] = [browser_title]
         except OSError:
             pass
-        CONFIG.write_text(json.dumps(defaults, indent=2), encoding='utf-8')
-    else:
-        CONFIG.write_text(json.dumps(defaults, indent=2), encoding='utf-8')
     for name, low, high in (
         ('snip_open_delay_ms', 200, 3000),
         ('window_triple_press_ms', 300, 1200),
@@ -88,6 +119,10 @@ def load_settings():
         value = defaults[name]
         if not isinstance(value, (int, float)) or not low <= value <= high:
             raise ValueError(f'{name} must be between {low} and {high} in {CONFIG}')
+    if not existing or changed:
+        temporary = CONFIG.with_suffix('.json.tmp')
+        temporary.write_text(json.dumps(defaults, indent=2), encoding='utf-8')
+        temporary.replace(CONFIG)
     return defaults
 
 
@@ -172,6 +207,13 @@ class Applications:
             self.user32.GetWindowTextW(window, title, len(title))
             self.user32.GetClassNameW(window, classname, len(classname))
             clean_title = title.value.translate(dict.fromkeys(map(ord, '\u200b\u200e\u200f\ufeff')))
+            native_chatgpt = name == 'chatgpt' and not target['target'].startswith(('https://', 'http://'))
+            if native_chatgpt:
+                # A browser tab titled ChatGPT must never impersonate the desktop app.
+                expected = ntpath.basename(target['target']) if target['target'].casefold().endswith('.exe') else 'chatgpt.exe'
+                if ntpath.basename(self.window_executable(window)).casefold() == expected.casefold():
+                    matches.append(window)
+                return True
             browser_process = (name == 'browser' and bool(title.value)
                                and os.path.normcase(self.window_executable(window)) ==
                                os.path.normcase(target['target']))
@@ -194,7 +236,7 @@ class Applications:
         self.last_launch[name] = now
         launch = target['target']
         if launch.startswith('shell:AppsFolder\\'):
-            subprocess.Popen(['explorer.exe', launch], creationflags=subprocess.CREATE_NO_WINDOW)
+            subprocess.Popen(['explorer.exe', launch], creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         else:
             os.startfile(launch)
         self.notice = f'{name}: launch requested'
