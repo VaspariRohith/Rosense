@@ -9,6 +9,17 @@ class MacApplications:
         self.targets = settings['applications']
         self.last_launch = {}
         self.notice = ''
+        self.browser_application = None
+        try:
+            result = subprocess.run(
+                ['osascript', '-l', 'JavaScript', '-e',
+                 "ObjC.import('AppKit'); ObjC.unwrap($.NSWorkspace.sharedWorkspace."
+                 "URLForApplicationToOpenURL($.NSURL.URLWithString('https://example.com')).path)"],
+                capture_output=True, text=True, timeout=5)
+            if result.returncode == 0 and result.stdout.strip().endswith('.app'):
+                self.browser_application = result.stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            pass
 
     def activate(self, name):
         target = self.targets.get(name, {}).get('target')
@@ -18,7 +29,12 @@ class MacApplications:
         if now - self.last_launch.get(name, -10) < 1:
             return
         self.last_launch[name] = now
-        if '://' in target or target.startswith('mailto:'):
+        if name == 'browser' and '://' in target and self.browser_application:
+            command = ['open', '-a', self.browser_application]
+        elif name == 'browser' and '://' in target:
+            self.notice = 'Could not identify the default browser; configure its application name'
+            return
+        elif '://' in target or target.startswith('mailto:'):
             command = ['open', target]
         else:
             roots = (Path('/Applications'), Path.home() / 'Applications',

@@ -21,7 +21,8 @@ class TestEngine(unittest.TestCase):
         self.assertEqual(self.events.count(('key','BACKSPACE',True)),2)
     def test_legacy_chord_does_not_cancel(self):
         self.step(.1,l3=True);self.step(.2,l3=True,r3=True);self.step(.3,l3=True,r3=True)
-        self.assertEqual(self.events,[])
+        self.assertNotIn(('key','ESC',True), self.events)
+        self.assertIn(('key','S',True), self.events)
     def test_cancel_releases_modifiers(self):
         self.step(.1,r2=.8);self.step(.15,r2=.8,l3=True)
         self.step(.2,r2=.8);self.step(.25,r2=.8,l3=True)

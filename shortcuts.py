@@ -93,6 +93,7 @@ class Applications:
         self.last_launch = {}
         self.notice = ''
         self.user32 = ctypes.WinDLL('user32', use_last_error=True)
+        self.kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         self.callback_type = ctypes.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
         signatures = {
             'EnumWindows': ([self.callback_type, W.LPARAM], W.BOOL),
@@ -102,10 +103,33 @@ class Applications:
             'ShowWindowAsync': ([W.HWND, ctypes.c_int], W.BOOL),
             'SetForegroundWindow': ([W.HWND], W.BOOL),
             'IsIconic': ([W.HWND], W.BOOL),
+            'GetWindowThreadProcessId': ([W.HWND, ctypes.POINTER(W.DWORD)], W.DWORD),
         }
         for name, (arguments, result) in signatures.items():
             function = getattr(self.user32, name)
             function.argtypes, function.restype = arguments, result
+        self.kernel32.OpenProcess.argtypes = [W.DWORD, W.BOOL, W.DWORD]
+        self.kernel32.OpenProcess.restype = W.HANDLE
+        self.kernel32.QueryFullProcessImageNameW.argtypes = [
+            W.HANDLE, W.DWORD, W.LPWSTR, ctypes.POINTER(W.DWORD)]
+        self.kernel32.QueryFullProcessImageNameW.restype = W.BOOL
+        self.kernel32.CloseHandle.argtypes = [W.HANDLE]
+        self.kernel32.CloseHandle.restype = W.BOOL
+
+    def window_executable(self, window):
+        process_id = W.DWORD()
+        self.user32.GetWindowThreadProcessId(window, ctypes.byref(process_id))
+        handle = self.kernel32.OpenProcess(0x1000, False, process_id.value)
+        if not handle:
+            return ''
+        try:
+            buffer = ctypes.create_unicode_buffer(32768)
+            size = W.DWORD(len(buffer))
+            if self.kernel32.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(size)):
+                return buffer.value
+            return ''
+        finally:
+            self.kernel32.CloseHandle(handle)
 
     def activate(self, name):
         target = self.targets.get(name, {})
@@ -119,7 +143,12 @@ class Applications:
             classname = ctypes.create_unicode_buffer(256)
             self.user32.GetWindowTextW(window, title, len(title))
             self.user32.GetClassNameW(window, classname, len(classname))
-            if (any(text.casefold() in title.value.casefold() for text in target.get('titles', []))
+            clean_title = title.value.translate(dict.fromkeys(map(ord, '\u200b\u200e\u200f\ufeff')))
+            browser_process = (name == 'browser' and bool(title.value)
+                               and os.path.normcase(self.window_executable(window)) ==
+                               os.path.normcase(target['target']))
+            if (browser_process
+                    or any(text.casefold() in clean_title.casefold() for text in target.get('titles', []))
                     or classname.value in target.get('classes', [])):
                 matches.append(window)
             return True

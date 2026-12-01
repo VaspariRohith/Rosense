@@ -23,7 +23,8 @@ class App:
         self.output = output
         settings = load_settings()
         self.applications = DesktopApplications(settings)
-        self.engine=Engine(output, output.modifiers_clear, self.applications.activate);self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
+        self.engine=Engine(output, output.modifiers_clear, self.applications.activate,
+                           getattr(output, 'start_screenshot', None));self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
         self.engine.double_press_window = settings['double_press_ms'] / 1000
         self.engine.snip_open_delay = settings['snip_open_delay_ms'] / 1000
         self.engine.right_deadzone = settings['right_stick_deadzone']
@@ -48,7 +49,7 @@ class App:
         ttk.Label(f,textvariable=self.status,wraplength=490).pack(anchor='w')
         ttk.Label(f,textvariable=self.diagnostics,wraplength=490).pack(anchor='w',pady=(4,12))
         self.toggle=ttk.Button(f,text='Enable productivity mode',command=self.switch);self.toggle.pack(fill='x',pady=(0,12))
-        controls = 'L1: ChatGPT | R1: Claude | L2: Alt+Tab | R2: Wispr Flow\nCross: Enter | Circle: Backspace | Square: Copy | Triangle: Paste\nL3 double press: Escape | R3: drag lock | R3 double: snip\nLeft stick: scroll | Right stick: pointer\nD-pad up: browser | down: Outlook | left: Explorer\nTouchpad: pointer, tap/click, drag, two-finger scroll'
+        controls = 'L1: ChatGPT | R1: Claude | L2: Alt+Tab | R2: Wispr Flow\nCross: Enter | Circle: Backspace | Square: Copy | Triangle: Paste\nL3 double press: Escape | R3: screenshot\nR3 in screenshot: start region, then finish region\nLeft stick: scroll | Right stick: pointer\nD-pad up: browser | down: Outlook | left: Explorer\nTouchpad: pointer, tap/click, drag, two-finger scroll'
         if mac:
             controls = controls.replace('Alt+Tab', 'Cmd+Tab').replace('Explorer', 'Finder')
         ttk.Label(f,text=controls).pack(anchor='w',pady=(0,12))

@@ -20,10 +20,9 @@ To pair a new controller, hold Create + PS until it flashes, then select the con
 | L3 double press | Send Escape, release owned inputs and cancel pending gestures. Release controls before rearming. |
 | L1 / R1 | Open or focus ChatGPT / Claude. |
 | L2 | Alt+Tab once per press, with trigger hysteresis. |
-| Right stick | Move the pointer, including during drag lock and snipping. |
-| R3 | Toggle left-button drag lock. The first press waits 250 ms to distinguish a double press. The finishing press releases immediately. |
-| R3 double press | Open Windows screenshot overlay. After it opens, press R3 to start selecting, move to the opposite corner, then press R3 to finish. |
-| Square / Triangle | Ctrl+C / Ctrl+V. A normal drag lock finishes first. |
+| Right stick | Move the pointer, including during screenshot selection. |
+| R3 | Open rectangular screenshot capture on one press. After it opens, press R3 to start the region, move to the opposite corner, then press R3 to finish. |
+| Square / Triangle | Ctrl+C / Ctrl+V. |
 | D-pad up / down / left | Default browser / Outlook / File Explorer. Right is unassigned. |
 | Left stick up/down | Scroll vertically. Tilt farther to scroll faster. Release to stop. This direction is independent of the touchpad's natural-scrolling setting. |
 | One finger | Move the pointer. Tap or physically click for left click. Hold the physical click and move one finger to drag. Double-tap within Windows click timing. |
@@ -52,22 +51,22 @@ Edit this file with RoSense closed and restart to apply changes. Targets accept
 an executable path, URL, protocol or shell:AppsFolder application ID. Window
 titles are case-insensitive substring matches. Explorer uses its window class.
 Windows may block foreground activation. RoSense then shows a status message
-and L2 can switch to the target. Browser tabs whose titles do not identify the
-app can cause another tab to open. A three-second launch cooldown limits repeats.
+and L2 can switch to the target. The browser button identifies existing windows
+by executable and normalized title before launching. A three-second launch cooldown limits repeats.
 
 On this PC, the discovered ChatGPT registration points to Codex, so ChatGPT
 defaults to https://chatgpt.com. Claude and Outlook use discovered Windows app
 IDs. The browser uses the registered HTTPS handler, currently Microsoft Edge.
 These targets can be edited independently. D-pad Right has an empty target.
 
-The double-press window defaults to 250 ms. Right-stick dead zone defaults to
+The L3 double-press window defaults to 250 ms. Right-stick dead zone defaults to
 15%, maximum speed to 1400 pixels/second, and acceleration exponent to 1.6.
 The screenshot opening delay defaults to 800 ms. Pointer and scroll polling
 remain nonblocking. Existing touchpad and left-stick sensitivities are retained.
 
-Choose Rectangle mode in the native Snipping Tool overlay before using the
-two-corner R3 workflow. Windows can remember another capture mode. Overlay
-readiness and completion have not been verified on this installation.
+Windows requests rectangle capture through the native Snipping Tool URI.
+The R3 opening action is immediate. Overlay readiness and completion still
+need physical controller verification on this installation.
 The opening delay is a fallback, and R3 presses during that delay are ignored.
 If the overlay closes manually, double-press L3 to reset RoSense before
 starting another operation. L3 also sends Escape before releasing a selection.
@@ -86,11 +85,11 @@ From PowerShell in D:\Projects\Rosense, run the configured build with
 or double-click Launch.bat. Run the automated suite with
 & .\.runtime\python\python.exe -m unittest discover -s tests -v
 
-The mapping update passed 43 automated tests and a Windows UI/configuration
-smoke test. Physical Bluetooth mapping, app activation, Snipping Tool rectangle
-capture, image paste, multi-monitor/DPI behavior, and Flow cancellation remain
-pending. Verify these using a harmless text field before dragging files.
-The update is left uncommitted for review.
+The latest update passes 51 automated tests and a Windows UI/configuration
+smoke test. Two native browser activations focused the existing Edge window.
+Screenshot clipboard capture, multi-monitor/DPI behavior, and Flow cancellation
+still need physical verification. User testing confirmed Outlook, Explorer and
+image paste with the earlier mapping update.
 
 ## Windows and Mac source synchronization
 
@@ -106,5 +105,5 @@ uncommitted changes and installed/running applications require normal Git
 update and restart steps. Publication and live synchronization are pending
 repository creation access. The workflow is prepared locally.
 
-The Windows and Mac version now pass 48 automated tests on Windows, including
+The Windows and Mac version now pass 51 automated tests on Windows, including
 mocked Mac output checks. Mac hardware integration remains NOT TESTED.

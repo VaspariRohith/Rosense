@@ -1,5 +1,6 @@
 """Windows SendInput adapter. No drivers or persistent remapping."""
 import ctypes as C
+import os
 from ctypes import wintypes as W
 ULONG_PTR=C.c_size_t
 MOUSEEVENTF_WHEEL = 0x0800
@@ -30,6 +31,8 @@ class WindowsInput:
         # Check both sides before taking any ownership of the shortcut.
         modifiers = (0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x5B, 0x5C)
         return not any(self.key_state(key) & 0x8000 for key in modifiers)
+    def start_screenshot(self):
+        os.startfile('ms-screenclip://capture/image?rectangle&api-version=1.2&user-agent=RoSense')
     def send(self, item):
         C.set_last_error(0)
         if self.fn(1,C.byref(item),C.sizeof(INPUT))!=1:

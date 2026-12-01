@@ -60,3 +60,17 @@ NOT TESTED: Actual macOS execution, native APIs, framework installation,
 PENDING: Public repositories and live synchronization. Connected GitHub
          identifies the account but cannot create repositories. The browser
          used for creation is signed out and local Git credentials are absent.
+
+Screenshot-only R3 and browser focus update
+
+PASS: 51 automated tests. Single R3 starts capture once, fast repeat presses
+      during opening are ignored, screenshot selection owns the mouse until
+      completion/cancel, and the existing L3 double press still cancels.
+PASS: Native Applications.activate('browser') twice reported browser: focused.
+      Tests also cover invisible Edge title characters and blocked focus.
+CHANGED: Windows starts native rectangle capture through the ms-screenclip
+         protocol because shortcut injection did not expose a capture overlay
+         during the smoke check. Native protocol invocation succeeded, but
+         final region capture/clipboard behavior needs controller verification.
+CHANGED: R3 has screenshot actions only. Previous drag-lock tests are superseded.
+NOT TESTED: Updated Mac browser activation and real screenshot capture on macOS.

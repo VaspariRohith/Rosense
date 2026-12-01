@@ -1,4 +1,4 @@
-﻿# RoSense for Mac
+# RoSense for Mac
 
 This source package supports Apple silicon and Intel Macs using the same
 controller engine and mappings as the Windows version. macOS integration is
@@ -26,14 +26,15 @@ Synthetic Fn recognition and native hands-free timing need Mac testing.
 
 The controller assignments match Windows. Square uses Command+C, Triangle
 uses Command+V, L2 uses Command+Tab, and D-pad Left opens Finder.
-R3 double press invokes Control+Command+Shift+4 for a rectangular screenshot
+One R3 press invokes Control+Command+Shift+4 for a rectangular screenshot
 to the clipboard. After the crosshair appears, R3 starts the selection and
 R3 finishes it. Triangle pastes into the focused destination.
 Double-press L3 to cancel or recover from a manually dismissed overlay.
 
 L1 and R1 activate installed ChatGPT and Claude apps under /Applications or
 ~/Applications. If absent, they open the corresponding website. Outlook falls
-back to Outlook on the web. D-pad Up opens a page in the default browser.
+back to Outlook on the web. D-pad Up activates the default browser application. If its identity cannot
+be resolved, configure its application name in the settings file.
 Targets and gesture timing are editable in local_settings.macos.json.
 
 Closing or disabling RoSense releases owned inputs and closes SDL. End any
@@ -59,7 +60,7 @@ access in the current session.
 
 ## Validation
 
-48 tests passed on Windows, including five mocked CoreGraphics/Mac policy
+51 tests passed on Windows, including five mocked CoreGraphics/Mac policy
 checks. Windows UI/configuration smoke tests passed. Real macOS installation,
 Accessibility approval, Bluetooth, pointer and drag behavior, screenshot
 clipboard capture, multiple displays, application activation, and Wispr Flow

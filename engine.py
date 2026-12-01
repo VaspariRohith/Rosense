@@ -34,10 +34,11 @@ class Frame:
                              self.l1,self.r1,self.square,self.triangle,self.up,self.down,self.left,self.right)))
 
 class Engine:
-    def __init__(self, emit, modifiers_clear=lambda: True, activate=lambda name: None):
+    def __init__(self, emit, modifiers_clear=lambda: True, activate=lambda name: None, start_screenshot=None):
         self.emit = emit
         self.modifiers_clear = modifiers_clear
         self.activate = activate
+        self.start_screenshot = start_screenshot or (lambda: self.shortcut_pulse(self.snip_shortcut))
         self.application_targets = {'chatgpt', 'claude', 'browser', 'outlook', 'explorer'}
         self.double_press_window = .25
         self.snip_open_delay = .8
@@ -71,7 +72,6 @@ class Engine:
         self.stick_scroll_direction = 0
         self.stick_scroll_remainder = 0.
         self.mode = 'IDLE'
-        self.r3_pending = None
         self.l3_pressed_at = None
         self.snip_ready_at = None
         self.l2_pressed = False
@@ -103,25 +103,16 @@ class Engine:
     def selection(self, frame, now):
         if self.mode == 'SNIP_OPENING' and now >= self.snip_ready_at:
             self.mode = 'SNIP_READY'
-        if self.r3_pending is not None and now - self.r3_pending > self.double_press_window:
-            self.r3_pending = None
-            if not self.held_mouse:
-                self.mouse('LEFT', True)
-                self.mode = 'DRAG_LOCKED'
         if frame.r3 and not self.prev.r3:
-            if self.mode in ('DRAG_LOCKED', 'SNIP_DRAGGING'):
+            if self.mode == 'SNIP_DRAGGING':
                 self.finish_drag()
             elif self.mode == 'SNIP_READY':
                 self.mouse('LEFT', True)
                 self.mode = 'SNIP_DRAGGING'
             elif self.mode == 'IDLE' and not self.held_mouse:
-                if self.r3_pending is not None and now - self.r3_pending <= self.double_press_window:
-                    self.r3_pending = None
-                    self.shortcut_pulse(self.snip_shortcut)
-                    self.mode = 'SNIP_OPENING'
-                    self.snip_ready_at = now + self.snip_open_delay
-                else:
-                    self.r3_pending = now
+                self.start_screenshot()
+                self.mode = 'SNIP_OPENING'
+                self.snip_ready_at = now + self.snip_open_delay
 
     def pointer_stick(self, frame, now):
         elapsed = 0 if self.pointer_at is None else min(max(now - self.pointer_at, 0), .05)
@@ -180,7 +171,7 @@ class Engine:
         if f.r2 <= self.release_threshold:
             self.trigger_blocked = False
         if (not self.trigger and not self.trigger_blocked and f.r2 >= self.threshold
-                and self.mode in ('IDLE', 'DRAG_LOCKED') and self.r3_pending is None):
+                and self.mode == 'IDLE'):
             if self.modifiers_clear():
                 for k in self.shortcut: self.key(k,True)
                 self.trigger = True
@@ -198,20 +189,17 @@ class Engine:
         l2_edge = f.l2 >= self.threshold and not self.l2_pressed
         if l2_edge:
             self.l2_pressed = True
-        if safe_shortcuts and self.mode in ('IDLE', 'DRAG_LOCKED'):
+        if safe_shortcuts and self.mode == 'IDLE':
             if l2_edge:
-                self.r3_pending = None
                 self.finish_drag()
                 self.shortcut_pulse(self.switch_shortcut)
             for button, target in (('l1','chatgpt'), ('r1','claude'), ('up','browser'),
                                    ('down','outlook'), ('left','explorer'), ('right','right')):
                 if target in self.application_targets and getattr(f, button) and not getattr(p, button):
-                    self.r3_pending = None
                     self.finish_drag()
                     self.activate(target)
             for button, key in (('square','C'), ('triangle','V')):
                 if getattr(f, button) and not getattr(p, button):
-                    self.r3_pending = None
                     self.finish_drag()
                     self.shortcut_pulse((self.edit_modifier, key))
             if f.cross and not p.cross: self.pulse('ENTER')
@@ -284,7 +272,7 @@ class Engine:
                     # Windows accepts signed wheel units, with 120 per detent.
                     gain = self.scroll_gain * 120 * (-1 if self.natural_scroll else 1)
                     self.relative('scroll',dx*gain,-dy*gain,self.scroll_remainder)
-        selection_owns_mouse = self.mode != 'IDLE' or self.r3_pending is not None
+        selection_owns_mouse = self.mode != 'IDLE'
         if g and selection_owns_mouse:
             g['physical'] = True
         if f.click and not p.click and not selection_owns_mouse:
