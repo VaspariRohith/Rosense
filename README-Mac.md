@@ -43,7 +43,7 @@ processing will discard text after Escape. Verify cancellation on the Mac.
 
 ## Updating both repositories
 
-The prepared repository names are Rosense and Rosense-Mac under VaspariRohith.
+The public repositories are Rosense and Rosense-Mac under VaspariRohith.
 They contain the same cross-platform source. Once published and GitHub Actions
 is enabled, each repository periodically merges committed and pushed changes
 from its counterpart and runs its tests before pushing the result.
@@ -55,13 +55,14 @@ Use Git to commit and push changes from either computer. Updating a repository
 does not replace the running application or update uncommitted local edits.
 For a clean clone on the Mac, run `bash Update.command`, then restart RoSense.
 For a ZIP installation, replace it with a new source package when needed.
-GitHub publication and live synchronization are pending repository creation
-access in the current session.
+Both repositories contain the shared source and synchronization workflow.
+Check their Actions pages for the latest synchronization outcome.
 
 ## Validation
 
 51 tests passed on Windows, including five mocked CoreGraphics/Mac policy
-checks. Windows UI/configuration smoke tests passed. Real macOS installation,
+checks. GitHub CI also passed on Windows and macOS. Windows UI/configuration
+smoke tests passed. Real MacBook installation,
 Accessibility approval, Bluetooth, pointer and drag behavior, screenshot
 clipboard capture, multiple displays, application activation, and Wispr Flow
 are NOT TESTED on the MacBook.

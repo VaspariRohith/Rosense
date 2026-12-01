@@ -97,13 +97,14 @@ See README-Mac.md for Mac setup and the native shortcut equivalents. Both
 platforms share engine.py and the SDL reader. Platform-specific input and app
 activation adapters select the native OS behavior.
 
-The prepared public repository names are VaspariRohith/Rosense and
+The public repositories are VaspariRohith/Rosense and
 VaspariRohith/Rosense-Mac. The sync-repositories GitHub Actions workflow merges
 each counterpart's pushed main branch about every 30 minutes, tests it and
 pushes only if successful. Merge conflicts stop the job for review. Local
 uncommitted changes and installed/running applications require normal Git
-update and restart steps. Publication and live synchronization are pending
-repository creation access. The workflow is prepared locally.
+update and restart steps. Check each repository's Actions page for test and
+synchronization results.
 
 The Windows and Mac version now pass 51 automated tests on Windows, including
-mocked Mac output checks. Mac hardware integration remains NOT TESTED.
+mocked Mac output checks. GitHub CI passed on Windows and macOS.
+MacBook hardware integration remains NOT TESTED.

@@ -74,3 +74,11 @@ CHANGED: Windows starts native rectangle capture through the ms-screenclip
          final region capture/clipboard behavior needs controller verification.
 CHANGED: R3 has screenshot actions only. Previous drag-lock tests are superseded.
 NOT TESTED: Updated Mac browser activation and real screenshot capture on macOS.
+
+Publication update
+
+PASS: Public Rosense and Rosense-Mac repositories contain the reviewed source,
+      tests and workflows. Local settings and runtime binaries are excluded.
+PASS: GitHub test workflow completed successfully on Windows and macOS in both
+      repositories. Physical MacBook/controller testing remains pending.
+Synchronization verification was manually dispatched after both uploads.
