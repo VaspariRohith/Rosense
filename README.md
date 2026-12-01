@@ -123,6 +123,23 @@ and actual Mac zoom remain pending user testing.
 
 [Wispr Flow's documentation](https://docs.wisprflow.ai/articles/6391241694-use-flow-hands-free) describes double-tapping its push-to-talk binding within half a second. Check how your installed version stops a hands-free session and whether it accepts Windows synthetic input. Finish any hands-free session in Flow before exiting. RoSense skips a new R2 activation if a keyboard modifier is already down. Avoid pressing physical modifiers during an active R2 hold because Windows shares their key state. Enter and Backspace are suppressed during the simulated shortcut.
 
+## Task Manager, native ChatGPT and startup
+
+Close any running copy and reopen `Launch.bat`. Approve the Windows
+administrator prompt to control Task Manager and other elevated windows. The
+dashboard shows **Windows · Administrator**. `Launch-Standard.bat` keeps normal
+permissions, pauses over protected windows and resumes when focus returns.
+
+L1 now discovers the installed ChatGPT app even with an existing settings file,
+including registrations whose package name contains Codex. It focuses the native
+app instead of a browser tab, or launches the installed app when closed.
+Explicit custom targets remain available.
+
+Optional: run `StartWithWindows.bat` once to register administrator startup at
+sign-in. The visible app starts with productivity mode disabled and stays closed
+when you exit. `StopStartingWithWindows.bat` removes startup. Installation still
+needs Windows approval. See [Windows access and launch details](WINDOWS_ACCESS.md).
+
 ## Disable, exit, and gaming
 
 Disable closes the controller and stops the polling loop. Exit and the title-bar close button also terminate the process. Normal cleanup releases simulated inputs owned by RoSense. Applications running at a higher privilege can reject Windows input, and force termination or a system crash can interrupt cleanup.

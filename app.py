@@ -25,6 +25,11 @@ class App:
         root.title('RoSense | DualSense productivity')
         output = DesktopInput()
         self.output = output
+        self.access_blocked = False
+        self.access_mode = 'macOS'
+        if sys.platform == 'win32':
+            from windows_access import is_elevated
+            self.access_mode = 'Windows · ' + ('Administrator' if is_elevated() else 'Standard')
         settings = load_settings()
         self.applications = DesktopApplications(settings)
         self.chat_cancel = ChatCancel(self.applications)
@@ -88,13 +93,7 @@ class App:
             self.engine.pinch_step = .04 * 100 / self.pinch_sensitivity.get()
             previous = state(self.engine, self.sdl.pad is not None)
             frame=self.sdl.poll();self.status.set(self.sdl.status())
-            if frame is None:
-                if self.engine.armed or self.engine.held_keys or self.engine.held_mouse:self.engine.cleanup()
-                self.diagnostics.set('Pair the controller over Bluetooth. Release all controls on reconnect.')
-            else:
-                self.engine.step(frame,time.monotonic())
-                self.diagnostics.set(self.engine.notice or self.applications.notice or
-                                     'Exit before gaming. Closing RoSense stops all remapping.')
+            self.diagnostics.set(self.process_frame(frame, time.monotonic()))
             current = state(self.engine, frame is not None)
             if current != previous:
                 log.info('Input state (connected, armed, mode, key count, mouse, owner, blocked): %s -> %s',
@@ -102,8 +101,47 @@ class App:
             refresh_interface(self, frame)
             self.tick_id=self.root.after(8,self.tick)
         except Exception as e:
+            if isinstance(e, OSError) and not self.input_allowed():
+                # Focus can cross the boundary after the guard but before SendInput.
+                log.warning('Input permission changed during a poll; paused for recovery')
+                self.diagnostics.set('Controller paused over a protected window. Return to another window, or use administrator launch.')
+                self.tick_id = self.root.after(8, self.tick)
+                return
             log.exception('Input stopped; state=%s', state(self.engine, self.sdl is not None))
             self.disable();messagebox.showerror('Input stopped',str(e))
+
+    def process_frame(self, frame, now):
+        # Check permissions even on disconnect, so rejected releases can be retried
+        # when focus returns without requiring the controller to reconnect first.
+        if not self.input_allowed():
+            return ('Input paused over a protected window. Use administrator launch '
+                    'for Task Manager; return to another window to resume.')
+        if frame is None:
+            if self.engine.armed or self.engine.held_keys or self.engine.held_mouse:
+                self.engine.cleanup()
+            return 'Pair the controller over Bluetooth. Release all controls on reconnect.'
+        self.engine.step(frame, now)
+        return (self.engine.notice or self.applications.notice or
+                'Exit before gaming. Closing RoSense stops all remapping.')
+
+    def input_allowed(self):
+        """Pause at an integrity boundary, retaining failed releases for retry."""
+        check = getattr(self.output, 'foreground_allowed', lambda: True)
+        if not check():
+            if not self.access_blocked:
+                log.warning('Input paused at a protected foreground window')
+            self.access_blocked = True
+            try:
+                self.engine.cleanup()
+            except OSError:
+                # UIPI may also reject key-up. Ownership survives until normal focus returns.
+                pass
+            return False
+        if self.access_blocked:
+            self.engine.cleanup()
+            self.access_blocked = False
+            log.info('Input permission restored; waiting for neutral controller')
+        return True
 
     def stop(self):
         log.info('Stopping input; state=%s', state(self.engine, self.sdl is not None))
@@ -188,9 +226,20 @@ def main():
     try:
         if already_running:
             raise SystemExit('RoSense is already running in this Windows session.')
+        from windows_access import is_elevated, request_administrator
+        if '--standard' not in sys.argv and not is_elevated():
+            # Release the instance mutex before the child can try to acquire it.
+            kernel.CloseHandle(mutex)
+            mutex = None
+            try:
+                request_administrator()
+            except OSError as error:
+                raise SystemExit(str(error)) from error
+            return
         run_window()
     finally:
-        kernel.CloseHandle(mutex)
+        if mutex:
+            kernel.CloseHandle(mutex)
 
 
 def run_window():
