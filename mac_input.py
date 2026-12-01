@@ -11,7 +11,8 @@ class Point(C.Structure):
 class MacInput:
     keys = {'CTRL': 59, 'ALT': 58, 'SHIFT': 56, 'CMD': 55, 'FN': 63,
             'ENTER': 36, 'BACKSPACE': 51, 'ESC': 53, 'SPACE': 49,
-            'TAB': 48, 'C': 8, 'V': 9, 'S': 1, '4': 21, 'M': 46, 'Q': 12}
+            'TAB': 48, 'C': 8, 'V': 9, 'S': 1, '4': 21, 'M': 46, 'Q': 12,
+            '=': 24, '-': 27}
     modifier_flags = {'CTRL': 1 << 18, 'ALT': 1 << 19, 'SHIFT': 1 << 17,
                       'CMD': 1 << 20, 'FN': 1 << 23}
 

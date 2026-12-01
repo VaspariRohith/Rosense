@@ -18,6 +18,15 @@ tabs. Preferences keeps the existing shortcut, trigger, touchpad and scroll
 controls. Enable productivity mode to use the mappings. Closing the window or
 choosing Exit still terminates remapping completely.
 
+Face buttons now fill with their own colors and shift/shade when pressed.
+Both stick caps move with their axes, including horizontal left-stick movement
+for visual feedback only. L3/R3 compress and tint the cap, and L1/R1 have visible
+depressed shoulder surfaces. D-pad presses fill their corresponding arms.
+Touchpad contacts retain the dot markers. Quick button taps remain visible for
+at least 90 ms without delaying or changing the actual input action. Disable or
+disconnect clears visual holds immediately. The renderer reuses unchanged frames
+and the dashboard still paints at up to 30 frames per second.
+
 Choose **Controller model** to browse DualSense or DualSense Edge templates.
 Connecting a controller automatically selects its detected model and locks
 that selector until disconnect or disable. **Finish (manual)** offers 45
@@ -33,8 +42,8 @@ Physical shell finish and current LED RGB are not reported through RoSense's
 SDL backend. The blue lighting in a product photo is part of that photo.
 
 Archived images that show an angled view, scene or exploded controller are
-labelled as archival references. They show active-button names below the image
-instead of placing highlights at inaccurate coordinates. The catalog is a
+labelled as archival references. They show a separate animated control diagram
+below the image. The catalog is a
 verified snapshot, not a claim to cover every regional or promotional release.
 Concord and Hogwarts Legacy artwork could not be verified through the available
 sources and is not included. See [ARTWORK.md](ARTWORK.md) for the complete list.
@@ -69,8 +78,25 @@ and physical-controller testing left to the user.
 | Left stick up/down | Scroll vertically. Tilt farther to scroll faster. Release to stop. This direction is independent of the touchpad's natural-scrolling setting. |
 | One finger | Move the pointer. Tap or physically click for left click. Hold the physical click and move one finger to drag. Double-tap within Windows click timing. |
 | Two fingers | Tap or physically click for right click. Move both fingers together to scroll vertically or horizontally. |
+| Pinch | Spread two fingers apart to zoom in. Bring them together to zoom out. Lift both fingers before switching between pinch and scrolling. |
 
-The mouse button is selected when the physical switch goes down and held until release. The app exposes pointer and scroll sensitivity, natural scrolling, tap-to-click, and the R2 activation point. A second finger and subsequent lift reset movement baselines.
+The mouse button is selected when the physical switch goes down and held until release. The app exposes pointer, scroll and pinch sensitivity, natural scrolling, tap-to-click, a pinch-to-zoom toggle, and the R2 activation point. A second finger and subsequent lift reset movement baselines.
+
+Pinch recognition is enabled by default. RoSense distinguishes changing finger
+separation from moving both fingers together, then keeps that gesture type until
+the contact pair changes. This avoids mixing zoom and page scrolling. Pinch
+sensitivity is adjustable from 50% to 200% in Preferences. Natural-scroll direction
+does not reverse zoom. Tiny movement is filtered, and large report jumps are bounded.
+
+Zoom uses ordinary application shortcuts rather than a Precision Touchpad driver.
+Windows sends brief Ctrl+wheel steps. Mac sends Command+Plus/Minus. It changes page
+zoom in steps in apps supporting those actions, rather than reproducing native
+continuous touchpad magnification. See [Microsoft Edge zoom support](https://support.microsoft.com/en-us/accessibility/edge/accessibility-features-in-microsoft-edge)
+and [Safari zoom shortcuts](https://support.apple.com/en-au/guide/safari/cpsh003/27.0/mac/27).
+Zoom is suppressed during dictation, screenshot selection, mouse dragging, the app
+switcher and preheld keyboard modifiers. Each zoom pulse releases its owned keys
+immediately, including on an injection failure. Physical Bluetooth pinch behavior
+and actual Mac zoom remain pending user testing.
 
 [Wispr Flow's documentation](https://docs.wisprflow.ai/articles/6391241694-use-flow-hands-free) describes double-tapping its push-to-talk binding within half a second. Check how your installed version stops a hands-free session and whether it accepts Windows synthetic input. Finish any hands-free session in Flow before exiting. RoSense skips a new R2 activation if a keyboard modifier is already down. Avoid pressing physical modifiers during an active R2 hold because Windows shares their key state. Enter and Backspace are suppressed during the simulated shortcut.
 

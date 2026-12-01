@@ -26,6 +26,7 @@ class Frame:
     down: bool = False
     left: bool = False
     right: bool = False
+    left_x: float = 0  # Visual telemetry only. Horizontal left-stick motion has no mapping.
 
     def neutral(self):
         return (self.r2 < .15 and self.l2 < .15 and abs(self.left_y) <= STICK_DEADZONE
@@ -62,6 +63,9 @@ class Engine:
         self.switch_repeat_interval = .35
         self.snip_shortcut = ('WIN', 'SHIFT', 'S')
         self.tap_enabled = True
+        self.pinch_enabled = True
+        self.pinch_step = .04
+        self.zoom_shortcuts = None  # Windows uses Ctrl + wheel. Mac supplies native keys.
         self.reset()
 
     def reset(self):
@@ -302,6 +306,78 @@ class Engine:
         remainder[0] -= x; remainder[1] -= y
         if x or y: self.emit(kind,x,y)
 
+    def zoom(self, steps):
+        """Short owned modifier pulses, released even if zoom injection fails."""
+        if not steps or self.held_keys or not self.modifiers_clear():
+            return
+        keys = self.zoom_shortcuts[0 if steps > 0 else 1] if self.zoom_shortcuts else ('CTRL',)
+        try:
+            if self.zoom_shortcuts:
+                for _ in range(abs(steps)):
+                    self.shortcut_pulse(keys)
+            else:
+                self.key('CTRL', True)
+                self.emit('scroll', 0, steps * WHEEL_DETENT)
+        finally:
+            errors = []
+            for key in reversed(keys):
+                if key in self.held_keys:
+                    try:
+                        self.key(key, False)
+                    except Exception as error:
+                        errors.append(error)
+            if errors:
+                raise errors[0]
+
+    def two_finger(self, a, b, gesture):
+        """Arbitrate pan versus pinch once per contact pair, with no blocking timer."""
+        ids = sorted(a)
+        def geometry(points):
+            first, second = (points[i] for i in ids)
+            return ((first[0]+second[0])/2, (first[1]+second[1])/2,
+                    hypot(first[0]-second[0], (first[1]-second[1])*.5))
+        cx, cy, span = geometry(a)
+        previous_x, previous_y, previous_span = geometry(b)
+        two = gesture.get('two')
+        if two is None:
+            two = {'kind': 'pending', 'origin': (previous_x,previous_y,previous_span),
+                   'span': previous_span, 'remainder': 0.}
+            gesture['two'] = two
+        origin_x, origin_y, origin_span = two['origin']
+        separation = abs(span-origin_span)
+        translation = hypot(cx-origin_x, (cy-origin_y)*.5)
+        if two['kind'] == 'pending':
+            if separation >= min(.025,self.pinch_step*.65) and separation > translation*1.6:
+                two['kind'] = 'pinch'
+                gesture['physical'] = True  # A pinch must never end as a right-click.
+                self.scroll_remainder = [0.,0.]
+            elif translation >= .006 and separation < translation*1.4:
+                two['kind'] = 'scroll'
+                previous_x, previous_y = origin_x, origin_y
+        if two['kind'] == 'pinch':
+            change = span-two['span']
+            two['span'] = span
+            if not self.pinch_enabled:
+                two['remainder'] = 0.
+                return
+            two['remainder'] += change
+            count = int((abs(two['remainder'])+1e-9)/self.pinch_step)
+            if count:
+                direction = 1 if two['remainder'] > 0 else -1
+                self.zoom(min(3,count)*direction)
+                # Do not replay a large report jump as a queue of delayed zooms.
+                two['remainder'] -= count*self.pinch_step*direction
+                if abs(two['remainder']) < 1e-9:
+                    two['remainder'] = 0.
+            return
+        if two['kind'] == 'scroll':
+            i,j = ids
+            u = (a[i][0]-b[i][0],a[i][1]-b[i][1])
+            v = (a[j][0]-b[j][0],a[j][1]-b[j][1])
+            if u[0]*v[0]+u[1]*v[1] >= 0:
+                gain = self.scroll_gain * WHEEL_DETENT * (-1 if self.natural_scroll else 1)
+                self.relative('scroll',(cx-previous_x)*gain,-(cy-previous_y)*gain,self.scroll_remainder)
+
     def touch(self,f,p,now):
         a = {i:(x,y) for i,x,y in f.fingers}
         b = {i:(x,y) for i,x,y in p.fingers}
@@ -312,6 +388,7 @@ class Engine:
         if g and n:
             g['max'] = max(g['max'],n)
             if a.keys() != b.keys():
+                g['two'] = None
                 self.pointer_remainder = [0.,0.]
                 self.scroll_remainder = [0.,0.]
                 if n == m:
@@ -323,12 +400,14 @@ class Engine:
                 if n==1 and self.held_mouse != 'RIGHT':
                     # Touchpad is roughly 2:1, compensate normalized y.
                     self.relative('move', dx*self.pointer_gain,dy*self.pointer_gain*.5,self.pointer_remainder)
-                elif n==2 and not self.held_mouse:
-                    i,j=list(a); u=(a[i][0]-b[i][0],a[i][1]-b[i][1]); v=(a[j][0]-b[j][0],a[j][1]-b[j][1])
-                    if u[0]*v[0]+u[1]*v[1]<0: dx=dy=0
-                    # Windows accepts signed wheel units, with 120 per detent.
-                    gain = self.scroll_gain * 120 * (-1 if self.natural_scroll else 1)
-                    self.relative('scroll',dx*gain,-dy*gain,self.scroll_remainder)
+                elif n==2:
+                    if (not self.held_mouse and not f.click and self.mode == 'IDLE'
+                            and not self.trigger and not self.trigger_blocked and self.modifiers_clear()):
+                        self.two_finger(a,b,g)
+                    else:
+                        g['two'] = None
+                        g['physical'] = True
+                        self.scroll_remainder = [0.,0.]
         selection_owns_mouse = self.mode != 'IDLE'
         if g and selection_owns_mouse:
             g['physical'] = True

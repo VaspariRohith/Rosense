@@ -36,6 +36,16 @@ class TestMacOutput(unittest.TestCase):
         self.assertEqual(self.output.held_modifiers, set())
         self.assertEqual(self.cf.CFRelease.call_count, 4)
 
+    def test_zoom_key_events_use_native_virtual_keys_and_release_flags(self):
+        for key, down in [('CMD',True),('SHIFT',True),('=',True),('=',False),
+                          ('SHIFT',False),('CMD',False),('CMD',True),('-',True),
+                          ('-',False),('CMD',False)]:
+            self.output('key',key,down)
+        codes = [call.args[1] for call in self.cg.CGEventCreateKeyboardEvent.call_args_list]
+        self.assertEqual(codes,[55,56,24,24,56,55,55,27,27,55])
+        self.assertEqual(self.cg.CGEventSetFlags.call_args.args,(101,0))
+        self.assertEqual(self.output.held_modifiers,set())
+
     def test_scroll_routes_both_axes_with_fractional_accumulation(self):
         self.output('scroll', 1, 1)
         self.cg.CGEventCreateScrollWheelEvent2.assert_not_called()
