@@ -75,6 +75,7 @@ class TestMappings(unittest.TestCase):
     def test_trigger_switches_once_per_press_with_hysteresis(self):
         for now, value in ((.1,.8),(.2,.8),(.3,.5),(.4,.3),(.5,.8)):
             self.step(now, l2=value)
+        self.step(.6)
         self.assertEqual(self.events.count(('key','TAB',True)), 2)
         self.assertEqual(self.engine.held_keys, set())
 

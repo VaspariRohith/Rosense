@@ -19,7 +19,7 @@ To pair a new controller, hold Create + PS until it flashes, then select the con
 | Circle | Backspace on press, then repeat after 420 ms while held. |
 | L3 double press | Send Escape, release owned inputs and cancel pending gestures. Release controls before rearming. |
 | L1 / R1 | Open or focus ChatGPT / Claude. |
-| L2 | Alt+Tab once per press, with trigger hysteresis. |
+| L2 | Hold to open the app switcher and cycle through open windows. Release to select. Tap for the previous window. |
 | Right stick | Move the pointer, including during screenshot selection. |
 | R3 | Open rectangular screenshot capture on one press. After it opens, press R3 to start the region, move to the opposite corner, then press R3 to finish. |
 | Square / Triangle | Ctrl+C / Ctrl+V. |
@@ -121,3 +121,16 @@ If focus changes, the pending action is canceled. Dictation, screenshot mode,
 disable, disconnect and L3 cancellation also discard pending window actions.
 Close uses the application's normal window-close handling, including save
 prompts. Test the gesture in a disposable window before using it with work.
+
+## Cycling through open apps with L2
+
+Hold L2 past the activation threshold. The native switcher opens and initially
+highlights the previous app/window. After 650 ms it advances, then continues
+every 350 ms while L2 stays held. Release below the release threshold to select
+the highlighted entry. This keeps Alt held on Windows and Command held on Mac.
+The native OS determines which windows/apps appear in its switcher.
+
+Adjust switch_initial_delay_ms and switch_repeat_interval_ms in local settings
+to tune the speed. Other mapped shortcuts are suppressed while the switcher
+is active. L3 double press cancels. Disable, disconnect and close send Escape
+before releasing the switcher modifier. Release controls before rearming.
