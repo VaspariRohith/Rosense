@@ -80,7 +80,7 @@ compatible provider behavior and cleanup details.
 | L1 / R1 | Open or focus ChatGPT / Claude. |
 | L2 | Hold to open the app switcher and cycle through open windows. Release to select. Tap for the previous window. |
 | Right stick | Move the pointer, including during screenshot selection. |
-| R3 | Open rectangular screenshot capture on one press. After it opens, press R3 to start the region, move to the opposite corner, then press R3 to finish. |
+| R3 | Start native screenshot capture on one press (Win+Shift+S). After the crosshair appears, press R3 to start the region, move to the opposite corner, then press R3 to finish. Physical touchpad press-and-drag also works. |
 | Square / Triangle | Ctrl+C / Ctrl+V. |
 | D-pad up / down / left | Default browser / Outlook / File Explorer. |
 | D-pad right | Minimize the foreground window after 600 ms. Three presses within 600 ms close that window normally. |
@@ -88,6 +88,15 @@ compatible provider behavior and cleanup details.
 | One finger | Move the pointer. Tap or physically click for left click. Hold the physical click and move one finger to drag. Double-tap within Windows click timing. |
 | Two fingers | Tap or physically click for right click. Move both fingers together to scroll vertically or horizontally. |
 | Pinch | Spread two fingers apart to zoom in. Bring them together to zoom out. Lift both fingers before switching between pinch and scrolling. |
+
+Screenshot recovery: L3 cancels capture. App/edit buttons and L2/R2 abandon a
+pending capture before running their command. Capture times out after 30 seconds
+(refreshed when a drag starts), so it cannot keep the mappings suspended
+indefinitely. Windows also observes clipboard sequence changes and physical
+Escape without reading clipboard contents. Choose rectangular mode in the
+native overlay if Windows retained another mode. See [input RCA and full mapping
+audit](INPUT_RCA.md). Diagnostic state/errors save locally in
+`.runtime/rosense.log`; restart `Launch.bat` to load this fix.
 
 The mouse button is selected when the physical switch goes down and held until release. The app exposes pointer, scroll and pinch sensitivity, natural scrolling, tap-to-click, a pinch-to-zoom toggle, and the R2 activation point. A second finger and subsequent lift reset movement baselines.
 

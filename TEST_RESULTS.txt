@@ -211,3 +211,14 @@ LIMIT: Native provider recording state is not queried. Toggle/hands-free session
 NOT TESTED: Actual custom-provider recording/transcription, physical controller
             use after this change, and native MacBook behavior. No desktop capture
             or control was used for testing.
+
+2026-12-01: Touchpad and screenshot recovery repair
+PASS: Five new regression tests failed on fa20acd and pass after the fix.
+PASS: 174 automated tests, including SDL report-to-action coverage, four-click
+      screenshot lockout, touchpad-owned capture, cancellation, timeout, external
+      clipboard/Escape signals, modifier-held R3 finish and cleanup retries.
+PASS: All 13 mapped normalized button IDs match the real SDL 3.4.20 DLL.
+PASS: Windows observer native API read-only binding smoke check.
+NOT PERFORMED: Desktop automation, actual capture shortcut injection, physical
+      Bluetooth/controller tests or Mac hardware validation. User will test.
+See INPUT_RCA.md for confirmed defects, inference limits and the full audit.

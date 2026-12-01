@@ -37,7 +37,7 @@ class Frame:
 class Engine:
     def __init__(self, emit, modifiers_clear=lambda: True, activate=lambda name: None,
                  start_screenshot=None, capture_window=lambda: None, control_window=lambda action, target: None,
-                 stop_chat=lambda: None):
+                 stop_chat=lambda: None, watch_screenshot=lambda: None):
         self.emit = emit
         self.modifiers_clear = modifiers_clear
         self.activate = activate
@@ -46,8 +46,11 @@ class Engine:
         self.control_window = control_window
         self.window_press_window = .6
         self.start_screenshot = start_screenshot or (lambda: self.shortcut_pulse(self.snip_shortcut))
+        self.watch_screenshot = watch_screenshot
+        self.notice = ''
         self.application_targets = {'chatgpt', 'claude', 'browser', 'outlook', 'explorer'}
         self.snip_open_delay = .8
+        self.snip_timeout = 30.
         self.right_deadzone = .15
         self.right_speed = 1400
         self.right_acceleration = 1.6
@@ -74,6 +77,7 @@ class Engine:
         self.reset()
 
     def reset(self):
+        self.notice = ''
         self.armed = False
         self.prev = Frame()
         self.trigger = False
@@ -86,6 +90,7 @@ class Engine:
         self.dictation_double_at = None
         self.dictation_toggle_active = False
         self.held_mouse = None
+        self.mouse_owner = None
         self.repeat_at = None
         self.gesture = None
         self.pointer_remainder = [0.,0.]
@@ -95,6 +100,8 @@ class Engine:
         self.stick_scroll_remainder = 0.
         self.mode = 'IDLE'
         self.snip_ready_at = None
+        self.snip_deadline = None
+        self.snip_watch = None
         self.l2_pressed = False
         self.switch_repeat_at = None
         self.pointer_at = None
@@ -241,6 +248,42 @@ class Engine:
         if self.held_mouse:
             self.mouse(self.held_mouse, False)
         self.mode = 'IDLE'
+        self.snip_ready_at = self.snip_deadline = self.snip_watch = None
+
+    def abandon_screenshot(self, reason, escape=True):
+        # Escape must reach the overlay before mouse-up, which could commit a region.
+        if escape:
+            self.pulse('ESC')
+        self.finish_drag()
+        if self.gesture:
+            self.gesture['physical'] = True
+        self.repeat_at = None
+        self.notice = reason
+
+    def maintain_screenshot(self, frame, now):
+        """Lifecycle recovery must run even while keyboard modifiers are held."""
+        if not self.mode.startswith('SNIP'):
+            return False
+        signal = self.snip_watch() if self.snip_watch is not None else None
+        if signal:
+            # A clipboard change/Escape is a recovery signal, not proof of success.
+            self.abandon_screenshot('Screenshot selection ended. Desktop controls restored.',
+                                    escape=signal != 'escape')
+            return signal == 'escape'
+        if self.snip_deadline is not None and now >= self.snip_deadline:
+            self.abandon_screenshot('Screenshot timed out after 30 seconds. Press R3 to try again.')
+            return False
+        # A normal command exits an abandoned overlay before performing its action.
+        # A simultaneous R3 edge still belongs to selection, not editing.
+        if not (frame.r3 and not self.prev.r3):
+            command = any(getattr(frame, name) and not getattr(self.prev, name)
+                          for name in ('l1', 'r1', 'up', 'down', 'left', 'right',
+                                       'cross', 'circle', 'square', 'triangle'))
+            trigger = ((frame.l2 >= self.threshold and self.prev.l2 < self.threshold)
+                       or (frame.r2 >= self.threshold and self.prev.r2 < self.threshold))
+            if command or trigger:
+                self.abandon_screenshot('Screenshot cancelled to run the selected command.')
+        return False
 
     def selection(self, frame, now):
         if self.mode == 'SNIP_OPENING' and now >= self.snip_ready_at:
@@ -249,12 +292,17 @@ class Engine:
             if self.mode == 'SNIP_DRAGGING':
                 self.finish_drag()
             elif self.mode == 'SNIP_READY':
-                self.mouse('LEFT', True)
+                self.mouse('LEFT', True, owner='screenshot')
                 self.mode = 'SNIP_DRAGGING'
+                self.snip_deadline = now + self.snip_timeout
             elif self.mode == 'IDLE' and not self.held_mouse:
+                self.notice = ''
+                watch = self.watch_screenshot()
                 self.start_screenshot()
+                self.snip_watch = watch
                 self.mode = 'SNIP_OPENING'
                 self.snip_ready_at = now + self.snip_open_delay
+                self.snip_deadline = now + self.snip_timeout
 
     def pointer_stick(self, frame, now):
         elapsed = 0 if self.pointer_at is None else min(max(now - self.pointer_at, 0), .05)
@@ -282,9 +330,10 @@ class Engine:
     def pulse(self,k):
         self.key(k,True); self.key(k,False)
 
-    def mouse(self,b,down):
+    def mouse(self,b,down,owner='touchpad'):
         self.emit('mouse',b,down)
         self.held_mouse = b if down else None
+        self.mouse_owner = owner if down else None
 
     def cleanup(self):
         # Release only keys owned by this engine, modifiers in reverse order.
@@ -316,6 +365,9 @@ class Engine:
         if f.l3 and not p.l3:
             self.cancel()
             return
+        if self.maintain_screenshot(f, now):
+            self.prev = f
+            return
         if self.switch_apps(f, now):
             self.window_gesture = None
             self.gesture = None
@@ -331,7 +383,7 @@ class Engine:
         # Do not send editing shortcuts with Ctrl+Win held.
         safe_shortcuts = (not self.trigger and not self.trigger_blocked and not self.r2_latched
                           and self.modifiers_clear())
-        if safe_shortcuts:
+        if safe_shortcuts or self.mode == 'SNIP_DRAGGING':
             self.selection(f, now)
         if safe_shortcuts and self.mode == 'IDLE':
             for button, target in (('l1','chatgpt'), ('r1','claude'), ('up','browser'),
@@ -492,11 +544,18 @@ class Engine:
         selection_owns_mouse = self.mode != 'IDLE'
         if g and selection_owns_mouse:
             g['physical'] = True
-        if f.click and not p.click and not selection_owns_mouse:
+        if f.click and not p.click and not self.held_mouse:
             if g: g['physical']=True
-            self.mouse('RIGHT' if n>=2 else 'LEFT',True)
-        elif p.click and not f.click and self.held_mouse and not selection_owns_mouse:
-            self.mouse(self.held_mouse,False)
+            # A real touchpad press can draw a native screenshot rectangle too.
+            self.mouse('RIGHT' if n>=2 and not selection_owns_mouse else 'LEFT',True)
+            if self.mode.startswith('SNIP'):
+                self.mode = 'SNIP_DRAGGING'
+                self.snip_deadline = now + self.snip_timeout
+        elif p.click and not f.click and self.held_mouse and self.mouse_owner == 'touchpad':
+            if self.mode.startswith('SNIP'):
+                self.finish_drag()
+            else:
+                self.mouse(self.held_mouse,False)
         if g and not n:
             if self.tap_enabled and not selection_owns_mouse and not g['physical'] and not f.click and not p.click and now-g['start']<=.25 and g['motion']<=.018:
                 button='RIGHT' if g['max']==2 else 'LEFT'

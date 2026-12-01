@@ -1,6 +1,5 @@
 """Windows SendInput adapter. No drivers or persistent remapping."""
 import ctypes as C
-import os
 from ctypes import wintypes as W
 from keycodes import WINDOWS_KEYS, WINDOWS_EXTENDED
 ULONG_PTR=C.c_size_t
@@ -27,12 +26,35 @@ class WindowsInput:
         self.key_state = user32.GetAsyncKeyState
         self.key_state.argtypes = [C.c_int]
         self.key_state.restype = C.c_short
+        self.clipboard_sequence = user32.GetClipboardSequenceNumber
+        self.clipboard_sequence.argtypes = []
+        self.clipboard_sequence.restype = W.DWORD
     def modifiers_clear(self):
         # Check both sides before taking any ownership of the shortcut.
         modifiers = (0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0x5B, 0x5C)
         return not any(self.key_state(key) & 0x8000 for key in modifiers)
-    def start_screenshot(self):
-        os.startfile('ms-screenclip://capture/image?rectangle&api-version=1.2&user-agent=RoSense')
+    def watch_screenshot(self):
+        """Observe native completion/cancellation without reading clipboard content.
+
+        This never launches a process, opens a window, or injects input. A zero
+        sequence number means unavailable; the engine's timeout still applies.
+        """
+        before = self.clipboard_sequence()
+        escape = bool(self.key_state(0x1B) & 0x8000)
+
+        def changed():
+            nonlocal escape
+            current_escape = bool(self.key_state(0x1B) & 0x8000)
+            pressed = current_escape and not escape
+            escape = current_escape
+            after = self.clipboard_sequence()
+            if pressed:
+                return 'escape'
+            if before and after and after != before:
+                return 'clipboard_changed'
+            return None
+
+        return changed
     def send(self, item):
         C.set_last_error(0)
         if self.fn(1,C.byref(item),C.sizeof(INPUT))!=1:

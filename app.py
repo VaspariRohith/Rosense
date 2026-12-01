@@ -11,6 +11,7 @@ from sdl_backend import SDL
 from shortcuts import Applications, load_settings
 from chat_cancel import ChatCancel
 from dictation_settings import load_preferences, PROVIDERS
+from diagnostics import log, state, configure as configure_diagnostics
 if sys.platform == 'darwin':
     from mac_input import MacInput as DesktopInput
     from mac_shortcuts import MacApplications as DesktopApplications
@@ -32,7 +33,8 @@ class App:
                            self.applications.capture_window,
                            lambda action, target: self.applications.control_window(
                                action, target, self.engine.shortcut_pulse),
-                           self.chat_cancel.request);self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
+                           self.chat_cancel.request,
+                           getattr(output, 'watch_screenshot', lambda: None));self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
         self.engine.window_press_window = settings['window_triple_press_ms'] / 1000
         self.engine.switch_initial_delay = settings['switch_initial_delay_ms'] / 1000
         self.engine.switch_repeat_interval = settings['switch_repeat_interval_ms'] / 1000
@@ -73,6 +75,7 @@ class App:
                 self.output.check_access()
             self.sdl=SDL();self.enabled=True;self.dictation_view.set_locked(True);self.toggle.config(text='Disable productivity mode');self.tick()
         except Exception as e:
+            log.exception('Could not enable productivity mode')
             self.disable();messagebox.showerror('RoSense',str(e))
     def tick(self):
         self.tick_id=None
@@ -83,20 +86,27 @@ class App:
             self.engine.natural_scroll = self.natural_scroll.get()
             self.engine.pinch_enabled = self.pinch.get()
             self.engine.pinch_step = .04 * 100 / self.pinch_sensitivity.get()
+            previous = state(self.engine, self.sdl.pad is not None)
             frame=self.sdl.poll();self.status.set(self.sdl.status())
             if frame is None:
                 if self.engine.armed or self.engine.held_keys or self.engine.held_mouse:self.engine.cleanup()
                 self.diagnostics.set('Pair the controller over Bluetooth. Release all controls on reconnect.')
             else:
                 self.engine.step(frame,time.monotonic())
-                self.diagnostics.set(self.applications.notice or
+                self.diagnostics.set(self.engine.notice or self.applications.notice or
                                      'Exit before gaming. Closing RoSense stops all remapping.')
+            current = state(self.engine, frame is not None)
+            if current != previous:
+                log.info('Input state (connected, armed, mode, key count, mouse, owner, blocked): %s -> %s',
+                         previous, current)
             refresh_interface(self, frame)
             self.tick_id=self.root.after(8,self.tick)
         except Exception as e:
+            log.exception('Input stopped; state=%s', state(self.engine, self.sdl is not None))
             self.disable();messagebox.showerror('Input stopped',str(e))
 
     def stop(self):
+        log.info('Stopping input; state=%s', state(self.engine, self.sdl is not None))
         self.enabled = False
         tick_id, self.tick_id = self.tick_id, None
         backend, self.sdl = self.sdl, None
@@ -119,6 +129,7 @@ class App:
                     break
                 except Exception as error:
                     if attempt == 2:
+                        log.exception('Input release failed after three attempts')
                         errors.append(f'Could not release an input: {error}')
         finally:
             if backend is not None:
@@ -149,6 +160,7 @@ class App:
 
 
 def main():
+    configure_diagnostics()
     if ctypes.sizeof(ctypes.c_void_p) != 8:
         raise SystemExit('RoSense requires 64-bit Python.')
     if sys.platform == 'darwin':

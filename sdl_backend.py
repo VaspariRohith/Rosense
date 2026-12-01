@@ -15,6 +15,13 @@ SDL_GAMEPAD_BUTTON_EAST = 1
 SDL_GAMEPAD_BUTTON_LEFT_STICK = 7
 SDL_GAMEPAD_BUTTON_RIGHT_STICK = 8
 SDL_GAMEPAD_BUTTON_TOUCHPAD = 20
+# Normalized SDL3 gamepad IDs, not the device's raw HID button numbers.
+# In the PS5 HID mapping raw b11 becomes normalized TOUCHPAD (20), not D-pad up.
+BUTTONS = {'cross': SDL_GAMEPAD_BUTTON_SOUTH, 'circle': SDL_GAMEPAD_BUTTON_EAST,
+           'square': 2, 'triangle': 3, 'l3': SDL_GAMEPAD_BUTTON_LEFT_STICK,
+           'r3': SDL_GAMEPAD_BUTTON_RIGHT_STICK, 'l1': 9, 'r1': 10,
+           'up': 11, 'down': 12, 'left': 13, 'right': 14,
+           'click': SDL_GAMEPAD_BUTTON_TOUCHPAD}
 SDL_JOYSTICK_CONNECTION_WIRED = 1
 SDL_JOYSTICK_CONNECTION_WIRELESS = 2
 SDL_VERSION = 3_004_020
@@ -118,13 +125,7 @@ class SDL:
             right_x=self.SDL_GetGamepadAxis(p, 2) / 32768,
             right_y=self.SDL_GetGamepadAxis(p, 3) / 32768,
             l2=max(0, self.SDL_GetGamepadAxis(p, 4)) / 32767,
-            l1=button(9), r1=button(10), square=button(2), triangle=button(3),
-            up=button(11), down=button(12), left=button(13), right=button(14),
-            cross=button(SDL_GAMEPAD_BUTTON_SOUTH),
-            circle=button(SDL_GAMEPAD_BUTTON_EAST),
-            l3=button(SDL_GAMEPAD_BUTTON_LEFT_STICK),
-            r3=button(SDL_GAMEPAD_BUTTON_RIGHT_STICK),
-            click=button(SDL_GAMEPAD_BUTTON_TOUCHPAD),
+            **{name: button(index) for name, index in BUTTONS.items()},
             fingers=tuple(fingers),
         )
     def status(self):
