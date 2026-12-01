@@ -1,0 +1,289 @@
+"""Platform-independent controller to desktop input state machine."""
+from dataclasses import dataclass
+from math import hypot
+
+STICK_DEADZONE = .20
+WHEEL_DETENT = 120
+
+@dataclass(frozen=True)
+class Frame:
+    r2: float = 0
+    cross: bool = False
+    circle: bool = False
+    l3: bool = False
+    r3: bool = False
+    click: bool = False
+    fingers: tuple = ()  # tuple of (slot, normalized x, normalized y)
+    left_y: float = 0
+    right_x: float = 0
+    right_y: float = 0
+    l2: float = 0
+    l1: bool = False
+    r1: bool = False
+    square: bool = False
+    triangle: bool = False
+    up: bool = False
+    down: bool = False
+    left: bool = False
+    right: bool = False
+
+    def neutral(self):
+        return (self.r2 < .15 and self.l2 < .15 and abs(self.left_y) <= STICK_DEADZONE
+                and hypot(self.right_x, self.right_y) <= .15
+                and not any((self.cross,self.circle,self.l3,self.r3,self.click,self.fingers,
+                             self.l1,self.r1,self.square,self.triangle,self.up,self.down,self.left,self.right)))
+
+class Engine:
+    def __init__(self, emit, modifiers_clear=lambda: True, activate=lambda name: None, start_screenshot=None):
+        self.emit = emit
+        self.modifiers_clear = modifiers_clear
+        self.activate = activate
+        self.start_screenshot = start_screenshot or (lambda: self.shortcut_pulse(self.snip_shortcut))
+        self.application_targets = {'chatgpt', 'claude', 'browser', 'outlook', 'explorer'}
+        self.double_press_window = .25
+        self.snip_open_delay = .8
+        self.right_deadzone = .15
+        self.right_speed = 1400
+        self.right_acceleration = 1.6
+        self.threshold = .65
+        self.release_threshold = .40
+        self.pointer_gain = 1600
+        self.scroll_gain = 16
+        self.natural_scroll = True
+        self.shortcut = ('CTRL','WIN')
+        self.edit_modifier = 'CTRL'
+        self.switch_shortcut = ('ALT', 'TAB')
+        self.snip_shortcut = ('WIN', 'SHIFT', 'S')
+        self.tap_enabled = True
+        self.reset()
+
+    def reset(self):
+        self.armed = False
+        self.prev = Frame()
+        self.trigger = False
+        self.trigger_blocked = False
+        self.held_keys = set()
+        self.held_mouse = None
+        self.repeat_at = None
+        self.gesture = None
+        self.pointer_remainder = [0.,0.]
+        self.scroll_remainder = [0.,0.]
+        self.stick_scroll_at = None
+        self.stick_scroll_direction = 0
+        self.stick_scroll_remainder = 0.
+        self.mode = 'IDLE'
+        self.l3_pressed_at = None
+        self.snip_ready_at = None
+        self.l2_pressed = False
+        self.pointer_at = None
+        self.right_remainder = [0., 0.]
+
+    def shortcut_pulse(self, keys):
+        for key in keys:
+            self.key(key, True)
+        for key in reversed(keys):
+            self.key(key, False)
+
+    def cancel(self):
+        # Escape reaches the drag/overlay before mouse-up can commit selection.
+        try:
+            for key in reversed(self.shortcut):
+                if key in self.held_keys:
+                    self.key(key, False)
+            self.pulse('ESC')
+        finally:
+            self.mode = 'IDLE'
+            self.cleanup()
+
+    def finish_drag(self):
+        if self.held_mouse:
+            self.mouse(self.held_mouse, False)
+        self.mode = 'IDLE'
+
+    def selection(self, frame, now):
+        if self.mode == 'SNIP_OPENING' and now >= self.snip_ready_at:
+            self.mode = 'SNIP_READY'
+        if frame.r3 and not self.prev.r3:
+            if self.mode == 'SNIP_DRAGGING':
+                self.finish_drag()
+            elif self.mode == 'SNIP_READY':
+                self.mouse('LEFT', True)
+                self.mode = 'SNIP_DRAGGING'
+            elif self.mode == 'IDLE' and not self.held_mouse:
+                self.start_screenshot()
+                self.mode = 'SNIP_OPENING'
+                self.snip_ready_at = now + self.snip_open_delay
+
+    def pointer_stick(self, frame, now):
+        elapsed = 0 if self.pointer_at is None else min(max(now - self.pointer_at, 0), .05)
+        self.pointer_at = now
+        magnitude = hypot(frame.right_x, frame.right_y)
+        if magnitude <= self.right_deadzone:
+            self.right_remainder = [0., 0.]
+            return
+        travel = (min(magnitude, 1) - self.right_deadzone) / (1 - self.right_deadzone)
+        distance = self.right_speed * travel ** self.right_acceleration * elapsed
+        self.relative('move', frame.right_x / magnitude * distance,
+                      frame.right_y / magnitude * distance, self.right_remainder)
+
+    def key(self, k, down):
+        self.emit('key',k,down)
+        if down: self.held_keys.add(k)
+        else: self.held_keys.discard(k)
+
+    def pulse(self,k):
+        self.key(k,True); self.key(k,False)
+
+    def mouse(self,b,down):
+        self.emit('mouse',b,down)
+        self.held_mouse = b if down else None
+
+    def cleanup(self):
+        # Release only keys owned by this engine, modifiers in reverse order.
+        self.armed = False
+        errors = []
+        if self.mode.startswith('SNIP'):
+            try:
+                self.pulse('ESC')
+            except Exception as error:
+                errors.append(error)
+        if self.held_mouse:
+            try: self.mouse(self.held_mouse,False)
+            except Exception as e: errors.append(e)
+        for k in list(dict.fromkeys((*reversed(self.shortcut),*reversed(tuple(self.held_keys))))):
+            if k in self.held_keys:
+                try: self.key(k,False)
+                except Exception as e: errors.append(e)
+        if errors: raise errors[0]
+        self.reset()
+
+    def step(self, f, now):
+        if not self.armed:
+            if f.neutral(): self.armed = True
+            self.prev = f
+            return
+        p = self.prev
+        if f.l3 and not p.l3:
+            if self.l3_pressed_at is not None and now - self.l3_pressed_at <= self.double_press_window:
+                self.cancel()
+                return
+            self.l3_pressed_at = now
+        if f.r2 <= self.release_threshold:
+            self.trigger_blocked = False
+        if (not self.trigger and not self.trigger_blocked and f.r2 >= self.threshold
+                and self.mode == 'IDLE'):
+            if self.modifiers_clear():
+                for k in self.shortcut: self.key(k,True)
+                self.trigger = True
+            else:
+                self.trigger_blocked = True
+        elif self.trigger and f.r2 <= self.release_threshold:
+            for k in reversed(self.shortcut): self.key(k,False)
+            self.trigger = False
+        # Do not send editing shortcuts with Ctrl+Win held.
+        safe_shortcuts = not self.trigger and not self.trigger_blocked and self.modifiers_clear()
+        if safe_shortcuts:
+            self.selection(f, now)
+        if f.l2 <= self.release_threshold:
+            self.l2_pressed = False
+        l2_edge = f.l2 >= self.threshold and not self.l2_pressed
+        if l2_edge:
+            self.l2_pressed = True
+        if safe_shortcuts and self.mode == 'IDLE':
+            if l2_edge:
+                self.finish_drag()
+                self.shortcut_pulse(self.switch_shortcut)
+            for button, target in (('l1','chatgpt'), ('r1','claude'), ('up','browser'),
+                                   ('down','outlook'), ('left','explorer'), ('right','right')):
+                if target in self.application_targets and getattr(f, button) and not getattr(p, button):
+                    self.finish_drag()
+                    self.activate(target)
+            for button, key in (('square','C'), ('triangle','V')):
+                if getattr(f, button) and not getattr(p, button):
+                    self.finish_drag()
+                    self.shortcut_pulse((self.edit_modifier, key))
+            if f.cross and not p.cross: self.pulse('ENTER')
+            if f.circle and not p.circle:
+                self.pulse('BACKSPACE'); self.repeat_at = now + .42
+            elif f.circle and self.repeat_at is not None and now >= self.repeat_at:
+                self.pulse('BACKSPACE'); self.repeat_at = now + .065
+        if not f.circle or self.trigger or self.trigger_blocked: self.repeat_at = None
+        self.touch(f,p,now)
+        self.scroll_stick(f, now)
+        self.pointer_stick(f, now)
+        self.prev = f
+
+    def scroll_stick(self, frame, now):
+        magnitude = abs(frame.left_y)
+        if (magnitude <= STICK_DEADZONE or frame.l3 or self.trigger
+                or self.trigger_blocked or not self.modifiers_clear()):
+            self.stick_scroll_at = None
+            self.stick_scroll_direction = 0
+            self.stick_scroll_remainder = 0.
+            return
+
+        direction = 1 if frame.left_y < 0 else -1
+        previous_time = self.stick_scroll_at
+        self.stick_scroll_at = now
+        if direction != self.stick_scroll_direction:
+            self.stick_scroll_direction = direction
+            self.stick_scroll_remainder = 0.
+            self.emit('scroll', 0, direction * WHEEL_DETENT)
+            return
+
+        travel = (magnitude - STICK_DEADZONE) / (1 - STICK_DEADZONE)
+        detents_per_second = 2 + 14 * travel**2
+        self.stick_scroll_remainder += min(now - previous_time, .05) * detents_per_second
+        detents = int(self.stick_scroll_remainder)
+        if detents:
+            self.stick_scroll_remainder -= detents
+            self.emit('scroll', 0, direction * detents * WHEEL_DETENT)
+
+    def relative(self,kind,dx,dy,remainder):
+        remainder[0] += dx; remainder[1] += dy
+        x,y = map(int,remainder)
+        remainder[0] -= x; remainder[1] -= y
+        if x or y: self.emit(kind,x,y)
+
+    def touch(self,f,p,now):
+        a = {i:(x,y) for i,x,y in f.fingers}
+        b = {i:(x,y) for i,x,y in p.fingers}
+        n,m = len(a),len(b)
+        if n and not m:
+            self.gesture = {'start':now,'max':n,'motion':0.,'physical':bool(p.click or f.click)}
+        g = self.gesture
+        if g and n:
+            g['max'] = max(g['max'],n)
+            if a.keys() != b.keys():
+                self.pointer_remainder = [0.,0.]
+                self.scroll_remainder = [0.,0.]
+                if n == m:
+                    g['physical'] = True  # A replaced contact is not a tap.
+            if a.keys()==b.keys():
+                dx=sum(a[i][0]-b[i][0] for i in a)/n
+                dy=sum(a[i][1]-b[i][1] for i in a)/n
+                g['motion'] += max(hypot(a[i][0]-b[i][0],a[i][1]-b[i][1]) for i in a)
+                if n==1 and self.held_mouse != 'RIGHT':
+                    # Touchpad is roughly 2:1, compensate normalized y.
+                    self.relative('move', dx*self.pointer_gain,dy*self.pointer_gain*.5,self.pointer_remainder)
+                elif n==2 and not self.held_mouse:
+                    i,j=list(a); u=(a[i][0]-b[i][0],a[i][1]-b[i][1]); v=(a[j][0]-b[j][0],a[j][1]-b[j][1])
+                    if u[0]*v[0]+u[1]*v[1]<0: dx=dy=0
+                    # Windows accepts signed wheel units, with 120 per detent.
+                    gain = self.scroll_gain * 120 * (-1 if self.natural_scroll else 1)
+                    self.relative('scroll',dx*gain,-dy*gain,self.scroll_remainder)
+        selection_owns_mouse = self.mode != 'IDLE'
+        if g and selection_owns_mouse:
+            g['physical'] = True
+        if f.click and not p.click and not selection_owns_mouse:
+            if g: g['physical']=True
+            self.mouse('RIGHT' if n>=2 else 'LEFT',True)
+        elif p.click and not f.click and self.held_mouse and not selection_owns_mouse:
+            self.mouse(self.held_mouse,False)
+        if g and not n:
+            if self.tap_enabled and not selection_owns_mouse and not g['physical'] and not f.click and not p.click and now-g['start']<=.25 and g['motion']<=.018:
+                button='RIGHT' if g['max']==2 else 'LEFT'
+                self.mouse(button,True); self.mouse(button,False)
+            self.gesture=None
+            self.pointer_remainder=[0.,0.]
+            self.scroll_remainder=[0.,0.]
