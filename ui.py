@@ -6,6 +6,7 @@ from pathlib import Path
 from tkinter import ttk
 from controller_art import (FINISHES, MODELS, CACHE, finishes_for,
                             load_photo, selected_finish, save_finish)
+from controller_visual import FACE_COLORS, PhotoControllerRenderer, VisualState, stick_offset
 
 BG = '#101820'
 PANEL = '#19252f'
@@ -22,6 +23,7 @@ class ControllerView(tk.Canvas):
     def __init__(self, parent):
         super().__init__(parent, bg=PANEL, highlightthickness=0, width=490, height=310)
         self.frame = None
+        self.visual_state = VisualState()
         self.model = 'dualsense'
         self.finish = selected_finish()
         self.photo = load_photo(self.finish)
@@ -64,6 +66,8 @@ class ControllerView(tk.Canvas):
             label(x + 31, 25, 'L2 / SWITCH' if name == 'l2' else 'R2 / DICTATE', size=10)
         for x, name in ((102, 'l1'), (342, 'r1')):
             rect((x, 68, x + 76, 83), fill='#6c8190', outline='', tags=name)
+            item = label(x+38, 75, name.upper(), TEXT, 9)
+            self.addtag_withtag(name+'_symbol', item)
         body = (109, 81, 182, 72, 260, 83, 338, 72, 411, 81,
                 436, 120, 466, 237, 462, 278, 433, 289, 404, 267,
                 357, 219, 163, 219, 116, 267, 87, 289, 58, 278,
@@ -91,7 +95,8 @@ class ControllerView(tk.Canvas):
                                          ('circle', 415, 142, '\u25cb', '#edaa99'),
                                          ('cross', 387, 170, '\u00d7', '#9fc8ee')]:
             oval((x - 13, y - 13, x + 13, y + 13), fill='#2d404d', outline='', tags=name)
-            label(x, y, symbol, color, 21)
+            item = label(x, y, symbol, color, 21)
+            self.addtag_withtag(name+'_symbol', item)
         for x, name in ((201, 'l3'), (319, 'r3')):
             oval((x - 30, 177, x + 30, 237), fill='#111e28', outline='#6c8190', width=2)
             oval((x - 22, 185, x + 22, 229), fill='#435765', outline='', tags=name)
@@ -106,11 +111,12 @@ class ControllerView(tk.Canvas):
         self.update_frame(self.frame)
 
     def draw_photo(self, scale, points):
-        from PIL import Image, ImageTk
-        photo = self.photo.copy()
-        photo.thumbnail((max(1, round(490 * scale)), max(1, round(290 * scale))),
-                        Image.Resampling.LANCZOS)
+        from PIL import ImageTk
+        self.renderer = PhotoControllerRenderer(self.photo, (490*scale, 290*scale),
+                                                FINISHES[self.finish]['layout'])
+        photo = self.renderer.render(self.frame)
         self.tk_photo = ImageTk.PhotoImage(photo, master=self)
+        self._display_image = photo
         cx, cy = points((260, 178))
         self.create_image(cx, cy, image=self.tk_photo)
         self.photo_box = (cx - photo.width / 2, cy - photo.height / 2, photo.width, photo.height)
@@ -118,43 +124,17 @@ class ControllerView(tk.Canvas):
 
     def update_photo_frame(self, frame):
         self.delete('motion')
+        photo = self.renderer.render(frame)
+        if photo is not self._display_image:
+            self.tk_photo.paste(photo)
+            self._display_image = photo
         if frame is None:
             return
         x, y, w, h = self.photo_box
-        if FINISHES[self.finish]['layout'] == 'preview':
-            # Angled/exploded archival images have no reliable button coordinates.
-            names = [name.upper() for name in ('l1', 'r1', 'cross', 'circle', 'square',
-                     'triangle', 'l3', 'r3', 'up', 'down', 'left', 'right') if getattr(frame, name)]
-            if frame.r2 > .15:
-                names.append('R2')
-            if frame.l2 > .15:
-                names.append('L2')
-            self.create_text(*self._points((260, 320)), text='  '.join(names), fill=ACCENT,
-                             font=('Helvetica', -max(9, round(10*self._scale))), tags='motion')
-            return
-        positions = {
-            'up': (.20, .18), 'down': (.20, .32), 'left': (.145, .255), 'right': (.255, .255),
-            'square': (.73, .255), 'triangle': (.80, .16), 'circle': (.875, .255),
-            'cross': (.80, .355), 'l3': (.34, .45), 'r3': (.655, .45),
-            'l1': (.20, .025), 'r1': (.80, .025), 'l2': (.17, .005), 'r2': (.83, .005),
-            'click': (.50, .16),
-        }
-        for name, (px, py) in positions.items():
-            value = getattr(frame, name)
-            pressed = value > .15 if name in ('l2', 'r2') else value
-            if pressed:
-                radius = max(7, w * (.10 if name == 'click' else .045))
-                cx, cy = x + px * w, y + py * h
-                self.create_oval(cx-radius, cy-radius, cx+radius, cy+radius,
-                                 outline=ACCENT, width=max(2, round(2*self._scale)), tags='motion')
-        for px, dx, dy in ((.34, 0, frame.left_y), (.655, frame.right_x, frame.right_y)):
-            if abs(dx) > .15 or abs(dy) > .15:
-                cx, cy = x + (px + dx*.02)*w, y + (.45 + dy*.03)*h
-                radius = max(3, 4*self._scale)
-                self.create_oval(cx-radius, cy-radius, cx+radius, cy+radius,
-                                 fill=ACCENT, outline='', tags='motion')
+        preview = FINISHES[self.finish]['layout'] == 'preview'
         for _, px, py in frame.fingers:
-            cx, cy = x + (.32 + px*.36)*w, y + (.025 + py*.27)*h
+            cx = x + ((.35 + px*.30) if preview else (.32 + px*.36))*w
+            cy = y + ((.655 + py*.05) if preview else (.025 + py*.27))*h
             radius = max(3, 4*self._scale)
             self.create_oval(cx-radius, cy-radius, cx+radius, cy+radius,
                              fill=ACCENT, outline='', tags='motion')
@@ -175,11 +155,28 @@ class ControllerView(tk.Canvas):
             pressed = value > .15 if name in ('l2', 'r2') else bool(value)
             self.itemconfigure(name, fill=ACCENT if pressed else default)
         self.delete('motion')
+        for name, x, y in (('triangle',387,114),('square',359,142),
+                            ('circle',415,142),('cross',387,170)):
+            pressed = bool(frame and getattr(frame,name))
+            radius, drop = (11.5, 2) if pressed else (13, 0)
+            self.coords(name, *self._points((x-radius,y-radius+drop,x+radius,y+radius+drop)))
+            self.itemconfigure(name, fill=FACE_COLORS[name] if pressed else '#2d404d',
+                               outline='#152632' if pressed else '', width=2)
+            self.coords(name+'_symbol', *self._points((x,y+drop)))
+            self.itemconfigure(name+'_symbol', fill=TEXT if pressed else FACE_COLORS[name])
+        for name, x in (('l1',102),('r1',342)):
+            pressed = bool(frame and getattr(frame,name))
+            self.coords(name, *self._points((x,68+(3 if pressed else 0),x+76,83)))
+            self.coords(name+'_symbol', *self._points((x+38,75+(2 if pressed else 0))))
+            self.itemconfigure(name+'_symbol', fill=BG if pressed else TEXT)
+        for name, x, dx, dy in (('l3',201,getattr(frame,'left_x',0),getattr(frame,'left_y',0)),
+                                ('r3',319,getattr(frame,'right_x',0),getattr(frame,'right_y',0))):
+            ox, oy = stick_offset(dx,dy,14)
+            pressed = bool(frame and getattr(frame,name))
+            radius = 20 if pressed else 22
+            cy = 207+oy+(2 if pressed else 0)
+            self.coords(name, *self._points((x+ox-radius,cy-radius,x+ox+radius,cy+radius)))
         if frame:
-            for x, dx, dy in ((201, 0, frame.left_y), (319, frame.right_x, frame.right_y)):
-                cx, cy = x + dx * 10, 207 + dy * 10
-                self.create_oval(*self._points((cx - 4, cy - 4, cx + 4, cy + 4)),
-                                 fill=ACCENT, outline='', tags='motion')
             for _, x, y in frame.fingers:
                 cx, cy = 204 + x * 112, 97 + y * 50
                 self.create_oval(*self._points((cx - 4, cy - 4, cx + 4, cy + 4)),
@@ -411,7 +408,7 @@ def update_artwork_caption(app):
     if view.photo is None:
         text = 'Illustrated fallback. Run Setup to refresh product images.'
     elif FINISHES[view.finish]['layout'] == 'preview':
-        text = 'Archival reference artwork · active buttons shown below the image'
+        text = 'Archival reference artwork · animated controls below the image'
     else:
         text = 'Sony product image · selected finish, not detected shell or LED color'
     app.artwork_caption.set(text)
@@ -447,6 +444,7 @@ def set_window_icon(app, photo=None):
 def refresh_interface(app, frame=None, force=False):
     # Painting is capped independently of the input poll rate.
     now = time.monotonic()
+    app.controller_view.visual_state.sample(frame if app.enabled else None, now)
     if not force and now - getattr(app, '_paint_at', 0) < 1 / 30:
         return
     app._paint_at = now
@@ -478,7 +476,7 @@ def refresh_interface(app, frame=None, force=False):
     app.controller_hint.set('Touchpad: move, tap/click, drag, two-finger scroll.' if active else
                             'Pair over Bluetooth and release all controls to connect.' if app.enabled else
                             'Enable productivity mode to connect and see live input.')
-    app.controller_view.update_frame(frame if active else None)
+    app.controller_view.update_frame(app.controller_view.visual_state.snapshot(now))
     value = frame.r2 if active else 0
     app.trigger_value.config(text=f'{value:.0%}')
     meter = app.trigger_meter

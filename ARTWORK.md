@@ -61,9 +61,11 @@ and alternative reference pages were inaccessible, so they are not included.
 | DualSense Edge | Edge · Midnight Black | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-edge-wireless-controller/buy-now/product/midnight-black/) |
 
 Archived scenes, angled views, exploded views, and the Sony Ragnarok video
-thumbnail use a labelled reference preview. Input names appear below these
-images rather than inaccurate button-position highlights. Front-view product
-photos retain the live controller highlights.
+thumbnail use a labelled reference preview with a separate animated control
+diagram below the image. Front-view photos use local runtime composites that
+tint and depress button surfaces and move cropped stick-cap textures. The
+downloaded reference files stay unchanged. Runtime derivatives are not published
+in Git. Touchpad contacts retain their dot markers.
 
 The exact image URLs, model, layout, fallback color and SHA-256 digests are
 recorded in `controller_catalog.json`. The loader is `controller_art.py`.

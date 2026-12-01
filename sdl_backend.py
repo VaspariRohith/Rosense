@@ -7,6 +7,7 @@ from engine import Frame
 
 SDL_INIT_GAMEPAD = 0x00002000
 SDL_GAMEPAD_TYPE_PS5 = 6
+SDL_GAMEPAD_AXIS_LEFTX = 0
 SDL_GAMEPAD_AXIS_LEFTY = 1
 SDL_GAMEPAD_AXIS_RIGHT_TRIGGER = 5
 SDL_GAMEPAD_BUTTON_SOUTH = 0
@@ -113,6 +114,7 @@ class SDL:
         return Frame(
             r2=max(0, self.SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)) / 32767,
             left_y=self.SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFTY) / 32768,
+            left_x=self.SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFTX) / 32768,
             right_x=self.SDL_GetGamepadAxis(p, 2) / 32768,
             right_y=self.SDL_GetGamepadAxis(p, 3) / 32768,
             l2=max(0, self.SDL_GetGamepadAxis(p, 4)) / 32767,

@@ -28,6 +28,9 @@ The Mac source includes the same dashboard, live DualSense/Edge view, Preference
 tab, automatic model identification, and 45-template finish catalog. Each model
 remembers its own selected finish. All standard controls retain the existing
 productivity mappings on Edge. Additional Edge controls have no new assignments.
+Face buttons have colored depressed surfaces, stick caps follow both axes,
+L3/R3 compress/tint, and L1/R1 visibly depress. Archival references have a
+separate animated diagram. The same feedback runs on Windows and macOS.
 Setup installs Pillow 13.0.0 and caches optional Sony product photos directly
 from their media CDN. Cached images work offline. The built-in illustration
 remains available if downloading fails. Sources and attribution are in

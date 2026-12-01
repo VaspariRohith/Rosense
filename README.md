@@ -18,6 +18,15 @@ tabs. Preferences keeps the existing shortcut, trigger, touchpad and scroll
 controls. Enable productivity mode to use the mappings. Closing the window or
 choosing Exit still terminates remapping completely.
 
+Face buttons now fill with their own colors and shift/shade when pressed.
+Both stick caps move with their axes, including horizontal left-stick movement
+for visual feedback only. L3/R3 compress and tint the cap, and L1/R1 have visible
+depressed shoulder surfaces. D-pad presses fill their corresponding arms.
+Touchpad contacts retain the dot markers. Quick button taps remain visible for
+at least 90 ms without delaying or changing the actual input action. Disable or
+disconnect clears visual holds immediately. The renderer reuses unchanged frames
+and the dashboard still paints at up to 30 frames per second.
+
 Choose **Controller model** to browse DualSense or DualSense Edge templates.
 Connecting a controller automatically selects its detected model and locks
 that selector until disconnect or disable. **Finish (manual)** offers 45
@@ -33,8 +42,8 @@ Physical shell finish and current LED RGB are not reported through RoSense's
 SDL backend. The blue lighting in a product photo is part of that photo.
 
 Archived images that show an angled view, scene or exploded controller are
-labelled as archival references. They show active-button names below the image
-instead of placing highlights at inaccurate coordinates. The catalog is a
+labelled as archival references. They show a separate animated control diagram
+below the image. The catalog is a
 verified snapshot, not a claim to cover every regional or promotional release.
 Concord and Hogwarts Legacy artwork could not be verified through the available
 sources and is not included. See [ARTWORK.md](ARTWORK.md) for the complete list.

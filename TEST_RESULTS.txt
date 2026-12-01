@@ -149,3 +149,23 @@ LIMIT: Shell/LED color remains manual. Catalog includes 42 DualSense references
        active-button names below the image rather than positional highlights.
        Concord and Hogwarts Legacy assets were not verifiable through available
        sources and are not included. Regional/promotional releases may be absent.
+
+Animated button and stick feedback
+
+PASS: 100 automated tests on Windows. New checks verify that face presses fill
+      a surface, stick texture moves horizontally, shoulders have filled press
+      states, release restores the neutral bitmap, archival feedback stays in
+      its separate diagram, unchanged frames reuse a bitmap, and a not-yet-mapped
+      widget can render safely at 1x1. Visual holds cover quick taps without
+      mutating input frames and clear on disconnect. Horizontal left-stick
+      telemetry is sampled without adding an input mapping.
+PASS: All 45 photos/fallbacks constructed in hidden Tk windows with desktop output
+      mocked at 100%, 125%, and 150% scaling. Internal renderer output inspected
+      for Chroma Pearl, Midnight Black, Edge White, and an archival preview.
+PASS: Average of 300 animated 500x310 photo renders was 3.84 ms on this PC.
+      The dashboard caps painting at 30 fps and skips unchanged photo bitmaps.
+CHANGED: Previous ring highlights/axis dots and archival active-button names
+         are superseded by filled press surfaces and moving stick caps. Contact
+         dots remain on the touchpad. L2/R2 keep existing status/meter feedback.
+NOT TESTED: Physical controller feel after this change, actual desktop appearance,
+            and MacBook/Retina performance. Desktop capture/control was not used.

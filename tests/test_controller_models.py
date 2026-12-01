@@ -44,8 +44,11 @@ class TestControllerModels(unittest.TestCase):
         with patch('sdl_backend.monotonic', return_value=0):
             self.assertIsNone(backend.poll())
         self.assertEqual(backend.model, 'edge')
+        backend.SDL_GetGamepadAxis.side_effect = lambda pad, axis: 16384 if axis == 0 else 0
         with patch('sdl_backend.monotonic', return_value=1):
-            self.assertTrue(backend.poll().neutral())
+            frame = backend.poll()
+            self.assertTrue(frame.neutral())
+            self.assertEqual(frame.left_x, .5)
         backend.SDL_GamepadConnected.return_value = False
         self.assertIsNone(backend.poll())
         self.assertIsNone(backend.model)

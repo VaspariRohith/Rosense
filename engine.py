@@ -26,6 +26,7 @@ class Frame:
     down: bool = False
     left: bool = False
     right: bool = False
+    left_x: float = 0  # Visual telemetry only. Horizontal left-stick motion has no mapping.
 
     def neutral(self):
         return (self.r2 < .15 and self.l2 < .15 and abs(self.left_y) <= STICK_DEADZONE
