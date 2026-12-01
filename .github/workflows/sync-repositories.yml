@@ -34,6 +34,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add counterpart "https://github.com/$OTHER_REPOSITORY.git"
           git fetch counterpart main
-          git merge --no-edit counterpart/main
+          git merge --no-edit --allow-unrelated-histories counterpart/main
           python -m unittest discover -s tests -v
           git push origin HEAD:main
