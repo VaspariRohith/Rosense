@@ -10,6 +10,33 @@ On a fresh checkout, run `Setup.bat` with x64 Python 3.12+ and Tcl/Tk installed.
 
 To pair a new controller, hold Create + PS until it flashes, then select the controller under **Settings → Bluetooth & devices → Add device**.
 
+## Dashboard & controller appearance
+
+The window now has a dark dashboard, a graphical DualSense with live button,
+stick and touch indicators, an R2 meter, and separate Controller and Preferences
+tabs. Preferences keeps the existing shortcut, trigger, touchpad and scroll
+controls. Enable productivity mode to use the mappings. Closing the window or
+choosing Exit still terminates remapping completely.
+
+Choose **Finish (manual)** under the controller to match **Chroma Pearl**,
+**Classic White**, or **Midnight Black**. The selection is remembered locally
+and changes both the controller picture and the window icon. It applies to
+whichever controller you use, so select another finish when swapping controllers.
+Physical shell finish and current LED RGB are not reported through RoSense's
+SDL backend. The blue lighting in a product photo is part of that photo.
+
+Setup installs Pillow 13.0.0 and downloads optional official Sony product photos
+into a local cache. This configured Windows checkout already has them. Normal
+launching and finish selection work offline. If images are unavailable, an
+original vector illustration and controller icon remain available. See
+[ARTWORK.md](ARTWORK.md) for sources and attribution. Sony photos and generated
+photo icons are excluded from Git and source archives.
+
+Close any running copy and reopen `Launch.bat` to load this update. Verify the
+window and icon at your display scale, and try each finish. The appearance
+update has automated and hidden-window checks, with desktop visual inspection
+and physical-controller testing left to the user.
+
 ## Controls
 
 | Input | Action |

@@ -111,3 +111,21 @@ PASS: Native read-only Windows accessibility inspection recognized the open
 NOT TESTED: Invoking Stop during an actual streaming response, localized Stop
             labels, and Mac accessibility on a MacBook.
 CHANGED: L3 now acts on one press. All prior L3 double-press entries are superseded.
+
+Dashboard and DualSense appearance update
+
+PASS: 80 automated tests on Windows. New cases cover local appearance fallback,
+      remembered manual finish, no runtime image download, bounded downloads,
+      SHA-256 verification, preserving existing files on a failed download,
+      and using the verified cache offline.
+PASS: Hidden Tk window construction with output mocked at 100%, 125%, and 150%
+      font scaling. All three product images and PNG/ICO window icons loaded.
+      Live highlights, screenshot/app-switcher labels, preference bindings,
+      vector fallback and disable/reset were exercised programmatically.
+PASS: Pillow 13.0.0 installed. All three official Sony front-view PNGs downloaded
+      and verified. Artwork, appearance preference and derived icons stay local.
+NOT TESTED: Actual desktop appearance, physical live input after the redesign,
+            MacBook/Retina/Dock behavior. No desktop capture or control was used
+            for the redesign. User visual/controller testing remains necessary.
+LIMIT: Finish is selected manually. The current backend does not expose shell
+       finish or live LED color. Photo lighting is illustrative, not telemetry.

@@ -1,0 +1,429 @@
+"""Native dashboard and live controller illustration. No input injection here."""
+import sys
+import time
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk
+from controller_art import FINISHES, CACHE, load_photo, selected_finish, save_finish
+
+BG = '#101820'
+PANEL = '#19252f'
+INSET = '#111e28'
+TEXT = '#edf3f5'
+MUTED = '#9caebc'
+ACCENT = '#79e4c1'
+AMBER = '#f2c879'
+LINE = '#30434f'
+
+
+class ControllerView(tk.Canvas):
+    """Scalable vector controller with highlights driven by existing snapshots."""
+    def __init__(self, parent):
+        super().__init__(parent, bg=PANEL, highlightthickness=0, width=490, height=310)
+        self.frame = None
+        self.finish = selected_finish()
+        self.photo = load_photo(self.finish)
+        self.bind('<Configure>', self.draw)
+
+    def set_finish(self, finish):
+        self.finish = finish
+        self.photo = load_photo(finish)
+        self.draw()
+
+    def draw(self, event=None):
+        self.delete('all')
+        width, height = self.winfo_width(), self.winfo_height()
+        scale = min(width / 520, height / 330)
+        ox, oy = (width - 520 * scale) / 2, (height - 330 * scale) / 2
+
+        def points(values):
+            return [v * scale + (ox if i % 2 == 0 else oy) for i, v in enumerate(values)]
+
+        def oval(coords, **kw):
+            return self.create_oval(*points(coords), **kw)
+
+        def rect(coords, **kw):
+            return self.create_rectangle(*points(coords), **kw)
+
+        def label(x, y, text, color=MUTED, size=10):
+            # Negative font sizes are pixels, keeping text aligned with vector geometry.
+            return self.create_text(*points((x, y)), text=text, fill=color,
+                                    font=('Helvetica', -max(9, round(size * scale)), 'bold'))
+
+        self._points = points
+        self._scale = scale
+        if self.photo is not None:
+            self.draw_photo(scale, points)
+            return
+        oval((72, 272, 448, 306), fill=INSET, outline='')
+        for x, name in ((113, 'l2'), (345, 'r2')):
+            rect((x, 38, x + 62, 66), fill=LINE, outline='', tags=name)
+            label(x + 31, 25, 'L2 / SWITCH' if name == 'l2' else 'R2 / DICTATE', size=10)
+        for x, name in ((102, 'l1'), (342, 'r1')):
+            rect((x, 68, x + 76, 83), fill='#6c8190', outline='', tags=name)
+        body = (109, 81, 182, 72, 260, 83, 338, 72, 411, 81,
+                436, 120, 466, 237, 462, 278, 433, 289, 404, 267,
+                357, 219, 163, 219, 116, 267, 87, 289, 58, 278,
+                54, 237, 84, 120)
+        shell = {'Chroma Pearl': '#e8e1eb', 'Classic White': '#dce5e9',
+                 'Midnight Black': '#343a43'}[self.finish]
+        trim = '#adb0c1' if self.finish == 'Chroma Pearl' else '#263846'
+        self.create_polygon(*points(body), smooth=True, splinesteps=24,
+                            fill=shell, outline='#8b9ba5', width=2)
+        self.create_polygon(*points((184, 167, 260, 180, 336, 167, 353, 216,
+                                     319, 242, 201, 242, 167, 216)),
+                            smooth=True, fill=trim, outline='')
+        self.create_polygon(*points((196, 92, 324, 92, 316, 155, 204, 155)),
+                            smooth=True, fill='#435765', outline='', tags='click')
+        label(260, 120, 'TOUCHPAD', '#dce8ec', 11)
+        label(260, 139, 'point / tap / scroll', '#b8cbd5', 9)
+        # Directional pad arms light independently.
+        for name, coords in [('up', (124, 108, 142, 136)),
+                             ('down', (124, 146, 142, 174)),
+                             ('left', (100, 132, 128, 150)),
+                             ('right', (138, 132, 166, 150))]:
+            rect(coords, fill='#2d404d', outline='', tags=name)
+        oval((123, 131, 143, 151), fill='#2d404d', outline='')
+        for name, x, y, symbol, color in [('triangle', 387, 114, '\u25b3', '#7cd9c2'),
+                                         ('square', 359, 142, '\u25a1', '#e4a0cf'),
+                                         ('circle', 415, 142, '\u25cb', '#edaa99'),
+                                         ('cross', 387, 170, '\u00d7', '#9fc8ee')]:
+            oval((x - 13, y - 13, x + 13, y + 13), fill='#2d404d', outline='', tags=name)
+            label(x, y, symbol, color, 21)
+        for x, name in ((201, 'l3'), (319, 'r3')):
+            oval((x - 30, 177, x + 30, 237), fill='#111e28', outline='#6c8190', width=2)
+            oval((x - 22, 185, x + 22, 229), fill='#435765', outline='', tags=name)
+        oval((254, 173, 266, 185), fill=ACCENT, outline='')
+        label(189, 263, 'SCROLL', size=10)
+        label(331, 263, 'POINTER', size=10)
+        label(260, 309, 'LIVE INPUT', '#6f8c9d', 9)
+        self.update_frame(self.frame)
+
+    def draw_photo(self, scale, points):
+        from PIL import Image, ImageTk
+        photo = self.photo.copy()
+        photo.thumbnail((max(1, round(490 * scale)), max(1, round(290 * scale))),
+                        Image.Resampling.LANCZOS)
+        self.tk_photo = ImageTk.PhotoImage(photo, master=self)
+        cx, cy = points((260, 178))
+        self.create_image(cx, cy, image=self.tk_photo)
+        self.photo_box = (cx - photo.width / 2, cy - photo.height / 2, photo.width, photo.height)
+        self.update_frame(self.frame)
+
+    def update_photo_frame(self, frame):
+        self.delete('motion')
+        if frame is None:
+            return
+        x, y, w, h = self.photo_box
+        positions = {
+            'up': (.20, .18), 'down': (.20, .32), 'left': (.145, .255), 'right': (.255, .255),
+            'square': (.73, .255), 'triangle': (.80, .16), 'circle': (.875, .255),
+            'cross': (.80, .355), 'l3': (.34, .45), 'r3': (.655, .45),
+            'l1': (.20, .025), 'r1': (.80, .025), 'l2': (.17, .005), 'r2': (.83, .005),
+            'click': (.50, .16),
+        }
+        for name, (px, py) in positions.items():
+            value = getattr(frame, name)
+            pressed = value > .15 if name in ('l2', 'r2') else value
+            if pressed:
+                radius = max(7, w * (.10 if name == 'click' else .045))
+                cx, cy = x + px * w, y + py * h
+                self.create_oval(cx-radius, cy-radius, cx+radius, cy+radius,
+                                 outline=ACCENT, width=max(2, round(2*self._scale)), tags='motion')
+        for px, dx, dy in ((.34, 0, frame.left_y), (.655, frame.right_x, frame.right_y)):
+            if abs(dx) > .15 or abs(dy) > .15:
+                cx, cy = x + (px + dx*.02)*w, y + (.45 + dy*.03)*h
+                radius = max(3, 4*self._scale)
+                self.create_oval(cx-radius, cy-radius, cx+radius, cy+radius,
+                                 fill=ACCENT, outline='', tags='motion')
+        for _, px, py in frame.fingers:
+            cx, cy = x + (.32 + px*.36)*w, y + (.025 + py*.27)*h
+            radius = max(3, 4*self._scale)
+            self.create_oval(cx-radius, cy-radius, cx+radius, cy+radius,
+                             fill=ACCENT, outline='', tags='motion')
+
+    def update_frame(self, frame):
+        self.frame = frame
+        if not hasattr(self, '_points'):
+            return
+        if self.photo is not None:
+            self.update_photo_frame(frame)
+            return
+        for name in ('l1', 'r1', 'l2', 'r2', 'up', 'down', 'left', 'right',
+                     'square', 'triangle', 'circle', 'cross', 'l3', 'r3', 'click'):
+            default = ('#435765' if name in ('l3', 'r3', 'click') else
+                       '#6c8190' if name in ('l1', 'r1') else
+                       LINE if name in ('l2', 'r2') else '#2d404d')
+            value = getattr(frame, name, False) if frame else False
+            pressed = value > .15 if name in ('l2', 'r2') else bool(value)
+            self.itemconfigure(name, fill=ACCENT if pressed else default)
+        self.delete('motion')
+        if frame:
+            for x, dx, dy in ((201, 0, frame.left_y), (319, frame.right_x, frame.right_y)):
+                cx, cy = x + dx * 10, 207 + dy * 10
+                self.create_oval(*self._points((cx - 4, cy - 4, cx + 4, cy + 4)),
+                                 fill=ACCENT, outline='', tags='motion')
+            for _, x, y in frame.fingers:
+                cx, cy = 204 + x * 112, 97 + y * 50
+                self.create_oval(*self._points((cx - 4, cy - 4, cx + 4, cy + 4)),
+                                 fill=ACCENT, outline='', tags='motion')
+
+
+def build_interface(app):
+    root = app.root
+    root.configure(bg=BG)
+    font = 'Helvetica Neue' if sys.platform == 'darwin' else 'Segoe UI'
+    dpi_scale = float(root.tk.call('tk', 'scaling')) / (96 / 72)
+    style = ttk.Style(root)
+    style.theme_use('clam')
+    style.configure('.', font=(font, 10), background=BG, foreground=TEXT)
+    style.configure('TFrame', background=BG)
+    style.configure('Card.TFrame', background=PANEL)
+    style.configure('TLabel', background=BG, foreground=TEXT)
+    style.configure('Card.TLabel', background=PANEL)
+    style.configure('Muted.TLabel', foreground=MUTED)
+    style.configure('CardMuted.TLabel', background=PANEL, foreground=MUTED)
+    style.configure('Title.TLabel', font=(font, 26, 'bold'))
+    style.configure('Section.TLabel', background=PANEL, font=(font, 13, 'bold'))
+    style.configure('TButton', background=LINE, foreground=TEXT, borderwidth=0,
+                    padding=(16, 10), font=(font, 10, 'bold'))
+    style.map('TButton', background=[('pressed', '#4c6474'), ('active', '#3e5565')])
+    style.configure('Enable.TButton', background=ACCENT, foreground=BG)
+    style.map('Enable.TButton', background=[('pressed', '#44bd97'), ('active', '#a0f1d7')])
+    style.configure('TNotebook', background=BG, borderwidth=0, tabmargins=(0, 6, 0, 12))
+    style.configure('TNotebook.Tab', background=BG, foreground=MUTED, padding=(18, 9))
+    style.map('TNotebook.Tab', background=[('selected', PANEL)],
+              foreground=[('selected', ACCENT)])
+    style.configure('TCombobox', fieldbackground=INSET, background=LINE,
+                    foreground=TEXT, arrowcolor=ACCENT, padding=7)
+    style.map('TCombobox', fieldbackground=[('readonly', INSET), ('disabled', PANEL)],
+              foreground=[('disabled', MUTED), ('readonly', TEXT)],
+              selectbackground=[('readonly', INSET)], selectforeground=[('readonly', TEXT)])
+    root.option_add('*TCombobox*Listbox.background', INSET)
+    root.option_add('*TCombobox*Listbox.foreground', TEXT)
+    root.option_add('*TCombobox*Listbox.selectBackground', LINE)
+    style.configure('Horizontal.TScale', background=PANEL, troughcolor=INSET,
+                    bordercolor=PANEL, lightcolor=ACCENT, darkcolor=ACCENT)
+    style.configure('TCheckbutton', background=PANEL, foreground=TEXT, padding=(0, 7))
+    style.map('TCheckbutton', background=[('active', PANEL)],
+              indicatorbackground=[('selected', ACCENT), ('!selected', LINE)])
+
+    set_window_icon(app)
+
+    outer = ttk.Frame(root, padding=(24, 18, 24, 12))
+    outer.pack(fill='both', expand=True)
+    header = ttk.Frame(outer)
+    header.pack(fill='x', pady=(0, 14))
+    app.header_icon = ttk.Label(header, image=app.icon_images[1])
+    app.header_icon.pack(side='left', padx=(0, 14))
+    title = ttk.Frame(header)
+    title.pack(side='left')
+    ttk.Label(title, text='RoSense', style='Title.TLabel').pack(anchor='w')
+    ttk.Label(title, text='Your controller. Your desktop.', style='Muted.TLabel').pack(anchor='w')
+    app.toggle = ttk.Button(header, text='Enable productivity mode', style='Enable.TButton',
+                            command=app.switch)
+    app.toggle.pack(side='right', padx=(18, 0))
+    app.state_badge = tk.Label(header, text='  DISABLED  ', bg=LINE, fg=MUTED,
+                              font=(font, 9, 'bold'), pady=6)
+    app.state_badge.pack(side='right')
+
+    notebook = ttk.Notebook(outer)
+    notebook.pack(fill='both', expand=True)
+    dashboard = ttk.Frame(notebook)
+    preferences = ttk.Frame(notebook)
+    notebook.add(dashboard, text='Controller')
+    notebook.add(preferences, text='Preferences')
+    dashboard.columnconfigure(0, weight=3)
+    dashboard.columnconfigure(1, weight=2)
+    dashboard.rowconfigure(0, weight=1)
+
+    hero = ttk.Frame(dashboard, style='Card.TFrame', padding=18)
+    hero.grid(row=0, column=0, sticky='nsew', padx=(0, 12))
+    heading = ttk.Frame(hero, style='Card.TFrame')
+    heading.pack(fill='x')
+    ttk.Label(heading, text='DualSense', style='Section.TLabel').pack(side='left')
+    ttk.Label(heading, text='macOS' if sys.platform == 'darwin' else 'Windows',
+              style='CardMuted.TLabel').pack(side='right')
+    app.controller_view = ControllerView(hero)
+    app.controller_view.pack(fill='both', expand=True, pady=(4, 0))
+    finish_row = ttk.Frame(hero, style='Card.TFrame')
+    finish_row.pack(fill='x', pady=(0, 14))
+    ttk.Label(finish_row, text='Finish (manual)', style='CardMuted.TLabel').pack(side='left')
+    app.finish = tk.StringVar(value=app.controller_view.finish)
+    finish_combo = ttk.Combobox(finish_row, values=list(FINISHES), textvariable=app.finish,
+                                state='readonly', width=16)
+    finish_combo.pack(side='right')
+
+    def change_finish(event=None):
+        app.controller_view.set_finish(app.finish.get())
+        set_window_icon(app, app.controller_view.photo)
+        app.header_icon.config(image=app.icon_images[1])
+        try:
+            save_finish(app.finish.get())
+        except OSError:
+            app.diagnostics.set('Finish changed for this session. Could not save the appearance preference.')
+
+    finish_combo.bind('<<ComboboxSelected>>', change_finish)
+    app.finish_combo = finish_combo
+    # Use a real DualSense product image for the local icon when available.
+    set_window_icon(app, app.controller_view.photo)
+    app.header_icon.config(image=app.icon_images[1])
+    app.activity = tk.StringVar(value='Ready when you are')
+    ttk.Label(hero, textvariable=app.activity, style='Section.TLabel').pack(anchor='w')
+    ttk.Label(hero, textvariable=app.status, style='CardMuted.TLabel',
+              wraplength=round(440 * dpi_scale)).pack(anchor='w', pady=(6, 10))
+    meters = ttk.Frame(hero, style='Card.TFrame')
+    meters.pack(fill='x')
+    ttk.Label(meters, text='R2', style='CardMuted.TLabel').pack(side='left', padx=(0, 10))
+    app.trigger_meter = tk.Canvas(meters, bg=INSET, height=6, width=230,
+                                  highlightthickness=0)
+    app.trigger_meter.pack(side='left', fill='x', expand=True)
+    app.trigger_value = ttk.Label(meters, text='0%', style='CardMuted.TLabel', width=5, anchor='e')
+    app.trigger_value.pack(side='right')
+    app.controller_hint = tk.StringVar()
+    ttk.Label(hero, textvariable=app.controller_hint,
+              style='CardMuted.TLabel', wraplength=round(440 * dpi_scale)).pack(anchor='w', pady=(12, 0))
+
+    guide = ttk.Frame(dashboard, style='Card.TFrame', padding=(20, 18))
+    guide.grid(row=0, column=1, sticky='nsew')
+    ttk.Label(guide, text='At your fingertips', style='Section.TLabel').pack(anchor='w', pady=(0, 14))
+    mappings = [
+        ('R2', 'Dictate with Wispr Flow', 'Hold to speak. Release to finish.'),
+        ('L2', 'Switch apps', 'Hold to cycle. Release to select.'),
+        ('L1 / R1', 'ChatGPT / Claude', 'Open or focus your AI apps.'),
+        ('L3 / R3', 'Cancel / Screenshot', 'R3 again starts and finishes the region.'),
+        ('\u00d7 / \u25cb', 'Enter / Backspace', '\u25a1 Copy    \u25b3 Paste'),
+        ('D-PAD', 'Your app shortcuts', 'Up Browser  /  Down Outlook  /  Left ' +
+         ('Finder' if sys.platform == 'darwin' else 'Explorer')),
+        ('RIGHT', 'Minimize / Close', 'Once minimizes. Three quick presses close.'),
+    ]
+    for key, title_text, detail in mappings:
+        row = ttk.Frame(guide, style='Card.TFrame')
+        row.pack(fill='x', pady=(0, 13))
+        tk.Label(row, text=key, bg=INSET, fg=ACCENT, width=8, pady=5,
+                 font=(font, 9, 'bold')).pack(side='left', anchor='n', padx=(0, 12))
+        info = ttk.Frame(row, style='Card.TFrame')
+        info.pack(side='left', fill='x', expand=True)
+        ttk.Label(info, text=title_text, style='Card.TLabel',
+                  font=(font, 10, 'bold')).pack(anchor='w')
+        ttk.Label(info, text=detail, style='CardMuted.TLabel',
+                  wraplength=round(275 * dpi_scale)).pack(anchor='w')
+
+    preferences.columnconfigure(0, weight=1, uniform='settings')
+    preferences.columnconfigure(1, weight=1, uniform='settings')
+    preferences.rowconfigure(0, weight=1)
+    voice = ttk.Frame(preferences, style='Card.TFrame', padding=24)
+    voice.grid(row=0, column=0, sticky='nsew', padx=(0, 12))
+    motion = ttk.Frame(preferences, style='Card.TFrame', padding=24)
+    motion.grid(row=0, column=1, sticky='nsew')
+    ttk.Label(voice, text='Voice & trigger', style='Section.TLabel').pack(anchor='w')
+    ttk.Label(voice, text='Use the same push-to-talk shortcut as Wispr Flow.',
+              style='CardMuted.TLabel', wraplength=round(330 * dpi_scale)).pack(anchor='w', pady=(8, 22))
+    ttk.Label(voice, text='Push-to-talk shortcut', style='Card.TLabel').pack(anchor='w', pady=(0, 8))
+    shortcuts = ['CTRL+ALT', 'CTRL+SHIFT', 'ALT+SHIFT', 'FN'] if sys.platform == 'darwin' else [
+        'CTRL+WIN', 'CTRL+ALT', 'CTRL+SHIFT', 'ALT+SHIFT']
+    app.combo = ttk.Combobox(voice, textvariable=app.shortcut, values=shortcuts, state='readonly')
+    app.combo.pack(fill='x', pady=(0, 20))
+    ttk.Label(voice, text='Disable productivity mode to change the shortcut.',
+              style='CardMuted.TLabel', wraplength=round(330 * dpi_scale)).pack(anchor='w')
+
+    def slider(parent, title_text, var, lo, hi, suffix=''):
+        row = ttk.Frame(parent, style='Card.TFrame')
+        row.pack(fill='x', pady=(22, 8))
+        ttk.Label(row, text=title_text, style='Card.TLabel').pack(side='left')
+        value = ttk.Label(row, text=f'{var.get():.0f}{suffix}', style='CardMuted.TLabel')
+        value.pack(side='right')
+        ttk.Scale(parent, from_=lo, to=hi, variable=var,
+                  command=lambda n: value.config(text=f'{float(n):.0f}{suffix}')).pack(fill='x')
+
+    slider(voice, 'R2 activation', app.threshold, 35, 95, '%')
+    ttk.Label(voice, text='Release threshold is 25 percentage points lower.',
+              style='CardMuted.TLabel', wraplength=round(330 * dpi_scale)).pack(anchor='w', pady=(10, 0))
+    ttk.Label(motion, text='Pointer & scrolling', style='Section.TLabel').pack(anchor='w')
+    ttk.Label(motion, text='Touchpad for gestures. Left stick to scroll. Right stick to point.',
+              style='CardMuted.TLabel', wraplength=round(330 * dpi_scale)).pack(anchor='w', pady=(8, 0))
+    slider(motion, 'Touchpad sensitivity', app.gain, 400, 3200)
+    slider(motion, 'Scroll sensitivity', app.scroll, 4, 40)
+    ttk.Checkbutton(motion, text='Tap to click', variable=app.tap).pack(anchor='w', pady=(20, 0))
+    ttk.Checkbutton(motion, text='Natural scrolling', variable=app.natural_scroll).pack(anchor='w')
+    ttk.Label(motion, text='Preferences apply to this session.', style='CardMuted.TLabel').pack(anchor='w', pady=18)
+
+    footer = ttk.Frame(outer)
+    footer.pack(fill='x', pady=(14, 0))
+    ttk.Label(footer, textvariable=app.diagnostics, style='Muted.TLabel',
+              wraplength=round(730 * dpi_scale)).pack(side='left', fill='x', expand=True)
+    ttk.Button(footer, text='Exit RoSense', command=app.close).pack(side='right', padx=(16, 0))
+    root.protocol('WM_DELETE_WINDOW', app.close)
+    root.update_idletasks()
+    width, height = root.winfo_reqwidth(), root.winfo_reqheight()
+    # Let the expanding illustration yield vertical space on smaller displays.
+    root.minsize(width, max(600, height - 120))
+    root.geometry(f'{width}x{max(640, height - 80)}')
+
+
+def set_window_icon(app, photo=None):
+    assets = Path(__file__).with_name('assets')
+    icon_file = assets / 'controller.ico'
+    if photo is not None:
+        from PIL import Image, ImageDraw, ImageTk
+        icon = Image.new('RGBA', (256, 256))
+        ImageDraw.Draw(icon).rounded_rectangle((4, 4, 252, 252), radius=54, fill=BG)
+        controller = photo.copy()
+        controller.thumbnail((238, 210), Image.Resampling.LANCZOS)
+        icon.alpha_composite(controller, ((256-controller.width)//2, (256-controller.height)//2))
+        app.icon_images = [ImageTk.PhotoImage(icon.resize((n, n), Image.Resampling.LANCZOS),
+                                             master=app.root) for n in (32, 64, 256)]
+        if sys.platform == 'win32':
+            try:
+                CACHE.mkdir(exist_ok=True)
+                icon_file = CACHE / 'window.ico'
+                icon.save(icon_file, format='ICO', sizes=[(16,16), (32,32), (48,48), (64,64), (256,256)])
+            except OSError:
+                icon_file = assets / 'controller.ico'
+    else:
+        app.icon_images = [tk.PhotoImage(master=app.root, file=str(assets / f'controller-{n}.png'))
+                           for n in (32, 64, 256)]
+    app.root.iconphoto(True, *app.icon_images)
+    if sys.platform == 'win32':
+        app.root.iconbitmap(str(icon_file))
+
+
+def refresh_interface(app, frame=None, force=False):
+    # Painting is capped independently of the input poll rate.
+    now = time.monotonic()
+    if not force and now - getattr(app, '_paint_at', 0) < 1 / 30:
+        return
+    app._paint_at = now
+    active = app.enabled and frame is not None
+    ready = active and app.engine.armed
+    text, color = ('READY', ACCENT) if ready else ('CONNECTING', AMBER) if app.enabled else ('DISABLED', MUTED)
+    app.state_badge.config(text=f'  {text}  ', fg=color)
+    app.toggle.config(style='TButton' if app.enabled else 'Enable.TButton')
+    activity = {
+        'IDLE': 'Desktop navigation', 'APP_SWITCHER': 'Switching apps',
+        'SNIP_OPENING': 'Opening screenshot', 'SNIP_READY': 'Choose the first corner',
+        'SNIP_DRAGGING': 'Choose the opposite corner',
+    }.get(app.engine.mode, app.engine.mode.replace('_', ' ').capitalize())
+    if app.engine.trigger:
+        activity = 'Dictating with Wispr Flow'
+    elif app.engine.trigger_blocked:
+        activity = 'Release R2 and keyboard modifiers'
+    elif not app.enabled:
+        activity = 'Ready when you are'
+    elif not active:
+        activity = 'Waiting for your controller'
+    elif not ready:
+        activity = 'Release controls to begin'
+    app.activity.set(activity)
+    app.controller_hint.set('Touchpad: move, tap/click, drag, two-finger scroll.' if active else
+                            'Pair over Bluetooth and release all controls to connect.' if app.enabled else
+                            'Enable productivity mode to connect and see live input.')
+    app.controller_view.update_frame(frame if active else None)
+    value = frame.r2 if active else 0
+    app.trigger_value.config(text=f'{value:.0%}')
+    meter = app.trigger_meter
+    meter.delete('all')
+    width = meter.winfo_width()
+    meter.create_rectangle(0, 0, width * value, 6, fill=ACCENT, outline='')
+    threshold = width * app.threshold.get() / 100
+    meter.create_line(threshold, 0, threshold, 6, fill=AMBER)

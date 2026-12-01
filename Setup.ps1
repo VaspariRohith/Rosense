@@ -59,9 +59,12 @@ try {
         }
     }
 
+    & $interpreter -m pip install -r requirements.txt --disable-pip-version-check
+    if ($LASTEXITCODE -ne 0) { throw 'Could not install the controller artwork renderer.' }
+    & $interpreter controller_art.py
     & $interpreter -m unittest discover -s tests -v
     if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }
-    & $interpreter -m py_compile app.py engine.py sdl_backend.py windows_input.py shortcuts.py chat_cancel.py
+    & $interpreter -m py_compile app.py ui.py controller_art.py engine.py sdl_backend.py windows_input.py shortcuts.py chat_cancel.py
     if ($LASTEXITCODE -ne 0) { throw 'Syntax checks failed.' }
     & $interpreter -c 'from sdl_backend import SDL; sdl = SDL(); sdl.close()'
     if ($LASTEXITCODE -ne 0) { throw 'SDL could not initialize.' }

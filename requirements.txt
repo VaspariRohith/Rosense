@@ -1,0 +1,2 @@
+# Optional photographic controller rendering. Input mapping uses the standard library.
+Pillow==13.0.0

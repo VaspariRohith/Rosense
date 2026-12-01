@@ -46,9 +46,12 @@ def main():
     library.SDL_GetVersion.restype = ctypes.c_int
     if library.SDL_GetVersion() != 3_004_020:
         raise RuntimeError('Expected SDL 3.4.20')
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-r', 'requirements.txt'],
+                   cwd=ROOT, check=True)
+    subprocess.run([sys.executable, 'controller_art.py'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'],
                    cwd=ROOT, check=True)
-    subprocess.run([sys.executable, '-m', 'py_compile', 'app.py', 'engine.py',
+    subprocess.run([sys.executable, '-m', 'py_compile', 'app.py', 'ui.py', 'controller_art.py', 'engine.py',
                     'sdl_backend.py', 'mac_input.py', 'mac_shortcuts.py', 'shortcuts.py', 'chat_cancel.py'],
                    cwd=ROOT, check=True)
     (ROOT / '.python-path.macos').write_text(sys.executable, encoding='utf-8')

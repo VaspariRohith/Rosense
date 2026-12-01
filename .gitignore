@@ -18,3 +18,6 @@ local_settings.macos.json
 .instance.lock
 SDL3.framework/
 .DS_Store
+.artwork/
+.appearance.json
+.appearance.tmp
