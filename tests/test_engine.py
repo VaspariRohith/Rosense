@@ -50,7 +50,8 @@ class TestEngine(unittest.TestCase):
         self.step(.1,click=True,fingers=((0,.2,.3),(1,.4,.3)));self.step(.2);self.assertEqual(self.events,[('mouse','RIGHT',True),('mouse','RIGHT',False)])
     def test_cleanup_mouse(self):
         self.step(.1,click=True);self.e.cleanup();self.assertEqual(self.events,[('mouse','LEFT',True),('mouse','LEFT',False)])
-    def test_pinch_does_not_scroll(self):
+    def test_disabled_pinch_does_not_scroll(self):
+        self.e.pinch_enabled = False
         self.step(.1,fingers=((0,.2,.3),(1,.4,.3)));self.step(.2,fingers=((0,.1,.3),(1,.5,.3)));self.step(.3);self.assertFalse(self.events)
     def test_two_finger_transition_no_jump(self):
         self.step(.1,fingers=((0,.2,.3),(1,.4,.3)))

@@ -52,6 +52,10 @@ class App:
             self.engine.switch_shortcut = ('CMD', 'TAB')
             self.engine.snip_shortcut = ('CTRL', 'CMD', 'SHIFT', '4')
         self.natural_scroll = tk.BooleanVar(value=True)
+        self.pinch = tk.BooleanVar(value=True)
+        self.pinch_sensitivity = tk.DoubleVar(value=100)
+        if mac:
+            self.engine.zoom_shortcuts = (('CMD','SHIFT','='), ('CMD','-'))
         build_interface(self)
         refresh_interface(self, force=True)
     def switch(self):
@@ -70,6 +74,8 @@ class App:
             self.chat_cancel.poll()
             self.engine.threshold=self.threshold.get()/100;self.engine.release_threshold=max(.10,self.engine.threshold-.25);self.engine.pointer_gain=self.gain.get();self.engine.scroll_gain=self.scroll.get();self.engine.tap_enabled=self.tap.get()
             self.engine.natural_scroll = self.natural_scroll.get()
+            self.engine.pinch_enabled = self.pinch.get()
+            self.engine.pinch_step = .04 * 100 / self.pinch_sensitivity.get()
             frame=self.sdl.poll();self.status.set(self.sdl.status())
             if frame is None:
                 if self.engine.armed or self.engine.held_keys or self.engine.held_mouse:self.engine.cleanup()

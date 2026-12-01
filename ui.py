@@ -373,6 +373,8 @@ def build_interface(app):
               style='CardMuted.TLabel', wraplength=round(330 * dpi_scale)).pack(anchor='w', pady=(8, 0))
     slider(motion, 'Touchpad sensitivity', app.gain, 400, 3200)
     slider(motion, 'Scroll sensitivity', app.scroll, 4, 40)
+    slider(motion, 'Pinch sensitivity', app.pinch_sensitivity, 50, 200, '%')
+    ttk.Checkbutton(motion, text='Pinch to zoom', variable=app.pinch).pack(anchor='w', pady=(12, 0))
     ttk.Checkbutton(motion, text='Tap to click', variable=app.tap).pack(anchor='w', pady=(20, 0))
     ttk.Checkbutton(motion, text='Natural scrolling', variable=app.natural_scroll).pack(anchor='w')
     ttk.Label(motion, text='Preferences apply to this session.', style='CardMuted.TLabel').pack(anchor='w', pady=18)
@@ -466,6 +468,9 @@ def refresh_interface(app, frame=None, force=False):
         activity = 'Dictating with Wispr Flow'
     elif app.engine.trigger_blocked:
         activity = 'Release R2 and keyboard modifiers'
+    elif (app.engine.pinch_enabled and app.engine.gesture
+          and (app.engine.gesture.get('two') or {}).get('kind') == 'pinch'):
+        activity = 'Pinch to zoom'
     elif not app.enabled:
         activity = 'Ready when you are'
     elif not active:
@@ -473,7 +478,7 @@ def refresh_interface(app, frame=None, force=False):
     elif not ready:
         activity = 'Release controls to begin'
     app.activity.set(activity)
-    app.controller_hint.set('Touchpad: move, tap/click, drag, two-finger scroll.' if active else
+    app.controller_hint.set('Touchpad: point, tap/click, scroll, pinch to zoom.' if active else
                             'Pair over Bluetooth and release all controls to connect.' if app.enabled else
                             'Enable productivity mode to connect and see live input.')
     app.controller_view.update_frame(app.controller_view.visual_state.snapshot(now))

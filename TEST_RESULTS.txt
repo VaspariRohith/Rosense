@@ -169,3 +169,20 @@ CHANGED: Previous ring highlights/axis dots and archival active-button names
          dots remain on the touchpad. L2/R2 keep existing status/meter feedback.
 NOT TESTED: Physical controller feel after this change, actual desktop appearance,
             and MacBook/Retina performance. Desktop capture/control was not used.
+
+Pinch-to-zoom update
+
+PASS: 120 automated tests on Windows. Cases cover spread/close, a stationary
+      anchor finger, vertical aspect-ratio compensation, incremental movement,
+      exact step thresholds, jitter, pan/pinch separation, slot replacement,
+      disabling zoom, dictation/physical-modifier/screenshot/drag suppression,
+      disconnect, bounded report jumps, and modifier release on injection errors.
+      Mac native zoom chords, key codes and CoreGraphics flags are covered.
+CHANGED: Pinch motion was previously filtered out without any zoom action.
+         It now emits brief Ctrl+wheel steps on Windows and Command+Plus/Minus
+         chords on Mac. Pinch is enabled by default with adjustable sensitivity.
+LIMIT: Uses stepped application zoom. It does not emulate an OS Precision
+       Touchpad's continuous magnification. Lift both contacts between zoom and
+       scrolling. The target app must support the standard zoom shortcuts.
+NOT TESTED: Physical Bluetooth pinch tracking, zoom in the user's live browser,
+            and actual MacBook behavior. User testing remains necessary.

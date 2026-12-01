@@ -78,8 +78,25 @@ and physical-controller testing left to the user.
 | Left stick up/down | Scroll vertically. Tilt farther to scroll faster. Release to stop. This direction is independent of the touchpad's natural-scrolling setting. |
 | One finger | Move the pointer. Tap or physically click for left click. Hold the physical click and move one finger to drag. Double-tap within Windows click timing. |
 | Two fingers | Tap or physically click for right click. Move both fingers together to scroll vertically or horizontally. |
+| Pinch | Spread two fingers apart to zoom in. Bring them together to zoom out. Lift both fingers before switching between pinch and scrolling. |
 
-The mouse button is selected when the physical switch goes down and held until release. The app exposes pointer and scroll sensitivity, natural scrolling, tap-to-click, and the R2 activation point. A second finger and subsequent lift reset movement baselines.
+The mouse button is selected when the physical switch goes down and held until release. The app exposes pointer, scroll and pinch sensitivity, natural scrolling, tap-to-click, a pinch-to-zoom toggle, and the R2 activation point. A second finger and subsequent lift reset movement baselines.
+
+Pinch recognition is enabled by default. RoSense distinguishes changing finger
+separation from moving both fingers together, then keeps that gesture type until
+the contact pair changes. This avoids mixing zoom and page scrolling. Pinch
+sensitivity is adjustable from 50% to 200% in Preferences. Natural-scroll direction
+does not reverse zoom. Tiny movement is filtered, and large report jumps are bounded.
+
+Zoom uses ordinary application shortcuts rather than a Precision Touchpad driver.
+Windows sends brief Ctrl+wheel steps. Mac sends Command+Plus/Minus. It changes page
+zoom in steps in apps supporting those actions, rather than reproducing native
+continuous touchpad magnification. See [Microsoft Edge zoom support](https://support.microsoft.com/en-us/accessibility/edge/accessibility-features-in-microsoft-edge)
+and [Safari zoom shortcuts](https://support.apple.com/en-au/guide/safari/cpsh003/27.0/mac/27).
+Zoom is suppressed during dictation, screenshot selection, mouse dragging, the app
+switcher and preheld keyboard modifiers. Each zoom pulse releases its owned keys
+immediately, including on an injection failure. Physical Bluetooth pinch behavior
+and actual Mac zoom remain pending user testing.
 
 [Wispr Flow's documentation](https://docs.wisprflow.ai/articles/6391241694-use-flow-hands-free) describes double-tapping its push-to-talk binding within half a second. Check how your installed version stops a hands-free session and whether it accepts Windows synthetic input. Finish any hands-free session in Flow before exiting. RoSense skips a new R2 activation if a keyboard modifier is already down. Avoid pressing physical modifiers during an active R2 hold because Windows shares their key state. Enter and Backspace are suppressed during the simulated shortcut.
 
