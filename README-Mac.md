@@ -22,6 +22,22 @@ Choose Control+Option as Wispr Flow's push-to-talk shortcut to match this
 build's default, or select Fn in RoSense and verify that Flow accepts it.
 Synthetic Fn recognition and native hands-free timing need Mac testing.
 
+## Interface & appearance
+
+The Mac source includes the same dashboard, live DualSense view, Preferences
+tab, and manual Chroma Pearl / Classic White / Midnight Black finish selector.
+Setup installs Pillow 13.0.0 and caches optional Sony product photos directly
+from their media CDN. Cached images work offline. The built-in illustration
+remains available if downloading fails. Sources and attribution are in
+[ARTWORK.md](ARTWORK.md). Photos and locally generated photo icons are excluded
+from the source archive and repositories.
+
+The selected finish is remembered per installation. Shell color and current LED
+RGB are not detected automatically. Choose the finish again when changing to
+a different physical controller. Product-photo lighting does not show live LED
+telemetry. The window icon uses the selected photograph when available. Actual
+Mac window/Dock behavior and Retina layout still require MacBook testing.
+
 ## Mac mappings
 
 The controller assignments match Windows. Square uses Command+C, Triangle
