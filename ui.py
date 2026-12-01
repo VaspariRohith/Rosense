@@ -482,8 +482,9 @@ def refresh_interface(app, frame=None, force=False):
     app.toggle.config(style='TButton' if app.enabled else 'Enable.TButton')
     activity = {
         'IDLE': 'Desktop navigation', 'APP_SWITCHER': 'Switching apps',
-        'SNIP_OPENING': 'Opening screenshot', 'SNIP_READY': 'Choose the first corner',
-        'SNIP_DRAGGING': 'Choose the opposite corner',
+        'SNIP_OPENING': 'Opening capture · L3 cancels',
+        'SNIP_READY': 'R3 for first corner, or click and drag · L3 cancels',
+        'SNIP_DRAGGING': 'R3 or release touchpad to finish · L3 cancels',
     }.get(app.engine.mode, app.engine.mode.replace('_', ' ').capitalize())
     if app.engine.trigger:
         activity = 'Dictating with '+app.provider_name.get()
@@ -501,7 +502,7 @@ def refresh_interface(app, frame=None, force=False):
     elif not active:
         activity = 'Waiting for your controller'
     elif not ready:
-        activity = 'Release controls to begin'
+        activity = 'Lift fingers and release controls to begin'
     app.activity.set(activity)
     app.controller_hint.set('Touchpad: point, tap/click, scroll, pinch to zoom.' if active else
                             'Pair over Bluetooth and release all controls to connect.' if app.enabled else

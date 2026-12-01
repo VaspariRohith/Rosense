@@ -7,18 +7,23 @@ from windows_input import WindowsInput
 
 
 class TestApplications(unittest.TestCase):
-    def test_single_r3_launches_native_rectangle_capture(self):
+    def test_single_r3_sends_capture_shortcut_through_owned_keyboard_input(self):
         output = WindowsInput.__new__(WindowsInput)
         events = []
-        engine = Engine(lambda *event: events.append(event), start_screenshot=output.start_screenshot)
-        with patch('windows_input.os.startfile', create=True) as launch:
-            engine.step(Frame(), 0)
-            engine.step(Frame(r3=True), .1)
-            engine.step(Frame(), .15)
-            engine.step(Frame(r3=True), .2)
-        launch.assert_called_once_with(
-            'ms-screenclip://capture/image?rectangle&api-version=1.2&user-agent=RoSense')
-        self.assertEqual(events, [])
+        output.send = Mock()
+        def emit(*event):
+            events.append(event)
+            output(*event)
+        engine = Engine(emit)
+        engine.step(Frame(), 0)
+        engine.step(Frame(r3=True), .1)
+        engine.step(Frame(), .15)
+        engine.step(Frame(r3=True), .2)
+        self.assertEqual(events, [('key', 'WIN', True), ('key', 'SHIFT', True),
+                                 ('key', 'S', True), ('key', 'S', False),
+                                 ('key', 'SHIFT', False), ('key', 'WIN', False)])
+        self.assertEqual(output.send.call_count, 6)
+        self.assertFalse(engine.held_keys)
         self.assertEqual(engine.mode, 'SNIP_OPENING')
 
     def setUp(self):
