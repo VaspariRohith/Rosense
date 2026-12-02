@@ -3,8 +3,8 @@ import ctypes as C
 import unittest
 from unittest.mock import Mock
 
-from engine import Engine
-from sdl_backend import SDL
+from rosense.core.engine import Engine
+from rosense.controller.sdl import SDL
 
 
 class TestSDLMapping(unittest.TestCase):

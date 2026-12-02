@@ -6,13 +6,13 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from commands import Application, Catalogue, Command, CommandError, load_preferences, parse, save_preferences
-from command_actions import DesktopActions
-from command_helper import CommandWindow
-from command_mode import CommandMode
-from command_protocol import Capture, Peer
-from command_surfshark import choose_location, location_shown, read_state
-from engine import Engine, Frame
+from rosense.commands.parser import Application, Catalogue, Command, CommandError, load_preferences, parse, save_preferences
+from rosense.commands.actions import DesktopActions
+from rosense.commands.helper import CommandWindow
+from rosense.commands.mode import CommandMode
+from rosense.commands.protocol import Capture, Peer
+from rosense.commands.surfshark import choose_location, location_shown, read_state
+from rosense.core.engine import Engine, Frame
 
 
 class TestParser(unittest.TestCase):
@@ -305,7 +305,7 @@ class TestCommandLifecycle(unittest.TestCase):
         self.assertEqual(self.events, [])
 
     def test_cooldown_avoids_turning_r2_into_wispr_hands_free(self):
-        with patch('command_mode.monotonic', return_value=10):
+        with patch('rosense.commands.mode.monotonic', return_value=10):
             self.engine.last_dictation_down = 9.8
             with patch.object(self.mode, 'helper_foreground', return_value=True):
                 self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': self.shortcut})
@@ -370,7 +370,7 @@ class TestDesktopActionGuards(unittest.TestCase):
     def test_search_encodes_text_as_url_data(self):
         self.desktop.browser = Mock(return_value=self.window)
         self.desktop.navigate = Mock()
-        with patch('command_actions.sys.platform', 'win32'):
+        with patch('rosense.commands.actions.sys.platform', 'win32'):
             self.desktop.execute(parse('search for C++ & Python'))
         self.desktop.navigate.assert_called_once_with(self.window, 'CTRL',
             'https://www.google.com/search?q=C%2B%2B+%26+Python')
@@ -387,7 +387,7 @@ class TestDesktopActionGuards(unittest.TestCase):
         apps = [Application('Word', 'shell:AppsFolder\\word', 'winword.exe'),
                 Application('Microsoft Word', 'C:/Office/Winword.exe', 'winword.exe'),
                 Application('New Game', 'shell:AppsFolder\\game')]
-        with patch('command_actions.discover_apps', return_value=apps):
+        with patch('rosense.commands.actions.discover_apps', return_value=apps):
             result = DesktopActions.discover()
         self.assertEqual(result, apps[1:])
 
@@ -395,7 +395,7 @@ class TestDesktopActionGuards(unittest.TestCase):
         self.desktop.catalogue = Mock()
         self.desktop.activate = Mock(return_value=123)
         self.desktop.pulse = Mock()
-        with patch('command_actions.sys.platform', 'darwin'):
+        with patch('rosense.commands.actions.sys.platform', 'darwin'):
             self.desktop.execute(parse('New Word document'))
         self.desktop.catalogue.resolve.assert_called_once_with('word')
         self.desktop.pulse.assert_called_once_with(123, ('CMD', 'N'))
@@ -404,7 +404,7 @@ class TestDesktopActionGuards(unittest.TestCase):
         self.desktop.browser = Mock(return_value=123)
         self.desktop.identity = Mock(return_value='safari')
         self.desktop.pulse = Mock()
-        with patch('command_actions.sys.platform', 'darwin'):
+        with patch('rosense.commands.actions.sys.platform', 'darwin'):
             self.desktop.execute(parse('Open Safari and go to history'))
         self.desktop.pulse.assert_called_once_with(123, ('CMD', 'Y'))
 
@@ -456,7 +456,7 @@ class TestCaptureWindowLifecycle(unittest.TestCase):
 
 class TestUnicodeOutput(unittest.TestCase):
     def test_windows_unicode_preserves_surrogate_pairs_and_releases_each_unit(self):
-        from windows_input import WindowsInput
+        from rosense.platform.windows.input import WindowsInput
         output = WindowsInput.__new__(WindowsInput)
         sent = []
         output.send = lambda item: sent.append((item.ki.wVk, item.ki.wScan, item.ki.dwFlags))
@@ -466,7 +466,7 @@ class TestUnicodeOutput(unittest.TestCase):
                                 (0, 0xde42, 4), (0, 0xde42, 6)])
 
     def test_windows_failed_unicode_down_still_attempts_release(self):
-        from windows_input import WindowsInput
+        from rosense.platform.windows.input import WindowsInput
         output = WindowsInput.__new__(WindowsInput)
         flags = []
         def send(item):
@@ -479,7 +479,7 @@ class TestUnicodeOutput(unittest.TestCase):
         self.assertEqual(flags, [4, 6])
 
     def test_mac_unicode_uses_native_utf16_with_no_clipboard(self):
-        from mac_input import MacInput
+        from rosense.platform.macos.input import MacInput
         output = MacInput.__new__(MacInput)
         output.cg, output.post = Mock(), Mock()
         output.cg.CGEventCreateKeyboardEvent.side_effect = [1, 2, 3, 4]
@@ -519,10 +519,10 @@ class TestSurfsharkAdapter(unittest.TestCase):
         self.clock += seconds
 
     def execute(self, command):
-        from command_surfshark import run
+        from rosense.commands.surfshark import run
         with patch.dict('sys.modules', {'pythoncom': self.pythoncom,
                                        'pywinauto': SimpleNamespace(Desktop=lambda **kw: self.wrapper)}), \
-                patch('command_surfshark.monotonic', side_effect=lambda:self.clock):
+                patch('rosense.commands.surfshark.monotonic', side_effect=lambda:self.clock):
             return run(command, (123, 456), self.desktop)
 
     def test_exact_location_connection_is_verified(self):
@@ -601,7 +601,7 @@ class TestEditorCommands(unittest.TestCase):
         self.desktop.identity = Mock(return_value='notepad.exe')
 
     def test_notepad_tab_and_window_have_distinct_shortcuts(self):
-        with patch('command_actions.sys.platform', 'win32'):
+        with patch('rosense.commands.actions.sys.platform', 'win32'):
             self.desktop.execute(parse('Open a new tab in Notepad'))
             self.desktop.execute(parse('Open Notepad in a new window'))
         self.assertEqual([call.args for call in self.desktop.pulse.call_args_list],
@@ -609,35 +609,35 @@ class TestEditorCommands(unittest.TestCase):
         self.desktop.browser.assert_not_called()
 
     def test_unqualified_new_tab_uses_original_notepad(self):
-        with patch('command_actions.sys.platform', 'win32'):
+        with patch('rosense.commands.actions.sys.platform', 'win32'):
             self.desktop.execute(parse('Open a new tab'), origin=(123,456))
         self.desktop.editor.assert_called_once_with('current', (123,456))
         self.desktop.pulse.assert_called_once_with((123,456), ('CTRL','N'))
         self.desktop.browser.assert_not_called()
 
     def test_explicit_browser_tab_does_not_target_notepad(self):
-        with patch('command_actions.sys.platform', 'win32'):
+        with patch('rosense.commands.actions.sys.platform', 'win32'):
             self.desktop.execute(parse('Open a new tab in the same browser'), origin=(123,456))
         self.desktop.editor.assert_not_called()
         self.desktop.pulse.assert_called_once_with((789,100), ('CTRL','T'))
 
     def test_browser_tab_and_window_continue_to_work(self):
         self.desktop.identity.return_value = 'msedge.exe'
-        with patch('command_actions.sys.platform', 'win32'):
+        with patch('rosense.commands.actions.sys.platform', 'win32'):
             self.desktop.execute(parse('Open a new tab'), origin=(789,100))
             self.desktop.execute(parse('Open a new window'), origin=(789,100))
         self.assertEqual([call.args for call in self.desktop.pulse.call_args_list],
                          [((789,100), ('CTRL','T')), ((789,100), ('CTRL','N'))])
 
     def test_mac_new_editor_window_explicitly_bypasses_tab_preference(self):
-        with patch('command_actions.sys.platform', 'darwin'):
+        with patch('rosense.commands.actions.sys.platform', 'darwin'):
             self.desktop.execute(parse('Open a new window in TextEdit'))
         self.desktop.pulse.assert_called_once_with((123,456), ('ALT','CMD','N'))
 
     def test_mac_new_tab_uses_file_menu_and_not_show_fonts_shortcut(self):
         self.desktop.editor.return_value = 123
         self.desktop.guard = Mock()
-        with patch('command_actions.sys.platform', 'darwin'), patch('command_actions.subprocess.run') as run:
+        with patch('rosense.commands.actions.sys.platform', 'darwin'), patch('rosense.commands.actions.subprocess.run') as run:
             run.return_value.returncode = 0
             self.desktop.execute(parse('Open a new tab in TextEdit'))
         self.assertIn('menu item "New Tab"', run.call_args.args[0][2])
@@ -652,7 +652,7 @@ class TestEditorCommands(unittest.TestCase):
         self.desktop.windows = SimpleNamespace(capture_window=lambda:(123,456))
         self.desktop.guard = Mock()
         self.desktop.activate = Mock()
-        with patch('command_actions.sys.platform', 'win32'):
+        with patch('rosense.commands.actions.sys.platform', 'win32'):
             self.assertEqual(self.desktop.editor('notepad', (123,456)), (123,456))
         self.desktop.activate.assert_not_called()
         self.desktop.focus_window.assert_called_once_with((123,456))

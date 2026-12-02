@@ -2,8 +2,8 @@
 import unittest
 from unittest.mock import Mock
 
-from engine import Engine, Frame
-from windows_input import WindowsInput
+from rosense.core.engine import Engine, Frame
+from rosense.platform.windows.input import WindowsInput
 
 
 class TestInputRecovery(unittest.TestCase):

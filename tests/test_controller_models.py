@@ -2,7 +2,7 @@ import ctypes as C
 import unittest
 from unittest.mock import Mock, patch
 
-from sdl_backend import SDL, SONY_VENDOR, DUALSENSE_EDGE_PRODUCT, controller_model
+from rosense.controller.sdl import SDL, SONY_VENDOR, DUALSENSE_EDGE_PRODUCT, controller_model
 
 
 class TestControllerModels(unittest.TestCase):
@@ -41,11 +41,11 @@ class TestControllerModels(unittest.TestCase):
         backend.SDL_GetGamepadButton = Mock(return_value=False)
         backend.SDL_GetGamepadAxis = Mock(return_value=0)
         backend.SDL_CloseGamepad = Mock()
-        with patch('sdl_backend.monotonic', return_value=0):
+        with patch('rosense.controller.sdl.monotonic', return_value=0):
             self.assertIsNone(backend.poll())
         self.assertEqual(backend.model, 'edge')
         backend.SDL_GetGamepadAxis.side_effect = lambda pad, axis: 16384 if axis == 0 else 0
-        with patch('sdl_backend.monotonic', return_value=1):
+        with patch('rosense.controller.sdl.monotonic', return_value=1):
             frame = backend.poll()
             self.assertTrue(frame.neutral())
             self.assertEqual(frame.left_x, .5)

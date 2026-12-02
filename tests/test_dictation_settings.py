@@ -2,7 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from dictation_settings import (defaults,load_preferences,save_preferences,
+from rosense.dictation.settings import (defaults,load_preferences,save_preferences,
                                  compile_profile,parse_shortcut)
 
 

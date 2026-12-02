@@ -11,10 +11,10 @@ import sys
 import tempfile
 from unittest.mock import Mock, patch
 
-from app import App
-import app as app_module
-from engine import Engine, Frame
-from windows_access import WindowsIntegrity, request_administrator
+from rosense.app import App
+import rosense.app as app_module
+from rosense.core.engine import Engine, Frame
+from rosense.platform.windows.access import WindowsIntegrity, request_administrator
 
 
 class TestIntegrityBoundary(unittest.TestCase):
@@ -146,7 +146,7 @@ class TestAdministratorLaunch(unittest.TestCase):
     def test_uses_normal_windows_runas_consent_with_quoted_paths(self):
         shell=Mock()
         shell.ShellExecuteW.return_value=42
-        with patch('windows_access.C.WinDLL',create=True,return_value=shell),patch('windows_access.Path.is_file',return_value=False):
+        with patch('rosense.platform.windows.access.C.WinDLL',create=True,return_value=shell),patch('rosense.platform.windows.access.Path.is_file',return_value=False):
             request_administrator()
         args=shell.ShellExecuteW.call_args.args
         self.assertEqual(args[1],'runas')
@@ -156,7 +156,7 @@ class TestAdministratorLaunch(unittest.TestCase):
     def test_cancelled_elevation_does_not_fall_back_to_an_ineffective_launch(self):
         shell=Mock()
         shell.ShellExecuteW.return_value=5
-        with patch('windows_access.C.WinDLL',create=True,return_value=shell),self.assertRaisesRegex(OSError,'declined'):
+        with patch('rosense.platform.windows.access.C.WinDLL',create=True,return_value=shell),self.assertRaisesRegex(OSError,'declined'):
             request_administrator()
 
     def run_main(self, arguments, already_running=0):
@@ -165,7 +165,7 @@ class TestAdministratorLaunch(unittest.TestCase):
         def launch():
             # The elevated child must never race the parent's instance lock.
             kernel.CloseHandle.assert_called_once_with(123)
-        with patch('app.configure_diagnostics'),patch('app.sys.platform','win32'),patch('app.sys.argv',arguments),patch('app.ctypes.WinDLL',create=True,return_value=kernel),patch('app.ctypes.get_last_error',create=True,return_value=already_running),patch('windows_access.is_elevated',return_value=False),patch('windows_access.request_administrator',side_effect=launch) as elevate,patch('app.run_window') as window:
+        with patch('rosense.app.configure_diagnostics'),patch('rosense.app.sys.platform','win32'),patch('rosense.app.sys.argv',arguments),patch('rosense.app.ctypes.WinDLL',create=True,return_value=kernel),patch('rosense.app.ctypes.get_last_error',create=True,return_value=already_running),patch('rosense.platform.windows.access.is_elevated',return_value=False),patch('rosense.platform.windows.access.request_administrator',side_effect=launch) as elevate,patch('rosense.app.run_window') as window:
             if already_running:
                 with self.assertRaisesRegex(SystemExit,'already running'):
                     app_module.main()

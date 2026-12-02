@@ -59,7 +59,7 @@ def main():
     subprocess.run([sys.executable, '-m', 'pip', 'install', '-r', 'requirements.txt'],
                    cwd=ROOT, check=True)
     if not args.skip_artwork:
-        subprocess.run([sys.executable, 'controller_art.py'], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, '-m', 'rosense.controller.artwork'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'],
                    cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'compileall', '-q', '-x', r'[.]runtime|[.]git|[.]venv', '.'],

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from shortcuts import Applications, discover_windows_apps, load_settings, refresh_native_targets
+from rosense.platform.windows.apps import Applications, discover_windows_apps, load_settings, refresh_native_targets
 
 
 class TestAppDiscovery(unittest.TestCase):
@@ -12,17 +12,17 @@ class TestAppDiscovery(unittest.TestCase):
         entries = [{'Name': 'ChatGPT', 'AppID': 'OpenAI.Codex_family!App'},
                    {'Name': 'Codex', 'AppID': 'Other.Codex!App'},
                    {'Name': 'ChatGPT Chrome native host', 'AppID': 'OpenAI.Codex_family!Host'}]
-        with patch('shortcuts.subprocess.run', return_value=Mock(returncode=0, stdout=json.dumps(entries))):
+        with patch('rosense.platform.windows.apps.subprocess.run', return_value=Mock(returncode=0, stdout=json.dumps(entries))):
             self.assertEqual(discover_windows_apps(), {'chatgpt':'shell:AppsFolder\\OpenAI.Codex_family!App'})
 
     def test_startapps_single_result_and_invalid_entries(self):
         for entries, expected in (({'Name':'ChatGPT','AppID':'Native!App'}, {'chatgpt':'shell:AppsFolder\\Native!App'}),
                                   ([None, {'Name':'ChatGPT'}, {'Name':'Claude','AppID':None}], {})):
-            with self.subTest(entries=entries), patch('shortcuts.subprocess.run', return_value=Mock(returncode=0, stdout=json.dumps(entries))):
+            with self.subTest(entries=entries), patch('rosense.platform.windows.apps.subprocess.run', return_value=Mock(returncode=0, stdout=json.dumps(entries))):
                 self.assertEqual(discover_windows_apps(), expected)
 
     def test_discovery_failure_preserves_existing_targets(self):
-        with patch('shortcuts.subprocess.run', side_effect=OSError('unavailable')):
+        with patch('rosense.platform.windows.apps.subprocess.run', side_effect=OSError('unavailable')):
             self.assertEqual(discover_windows_apps(), {})
         apps={'chatgpt':{'target':'https://chatgpt.com'}}
         self.assertFalse(refresh_native_targets(apps, {}))
@@ -33,7 +33,7 @@ class TestAppDiscovery(unittest.TestCase):
             config=Path(directory)/'settings.json'
             config.write_text(json.dumps({'applications':{'chatgpt':{'target':'https://chatgpt.com','titles':['ChatGPT']}}}))
             target='shell:AppsFolder\\OpenAI.Codex_family!App'
-            with patch('shortcuts.CONFIG',config), patch('shortcuts.sys.platform','win32'), patch('shortcuts.discover_windows_apps',return_value={'chatgpt':target}):
+            with patch('rosense.platform.windows.apps.CONFIG',config), patch('rosense.platform.windows.apps.sys.platform','win32'), patch('rosense.platform.windows.apps.discover_windows_apps',return_value={'chatgpt':target}):
                 self.assertEqual(load_settings()['applications']['chatgpt']['target'],target)
                 self.assertEqual(load_settings()['applications']['chatgpt']['target'],target)
             self.assertEqual(json.loads(config.read_text())['applications']['chatgpt']['target'],target)
@@ -70,7 +70,7 @@ class TestNativeChatGPTActivation(unittest.TestCase):
 
     def test_browser_tab_is_ignored_when_desktop_app_is_closed(self):
         self.enumerate(11)
-        with patch('shortcuts.os.startfile',create=True) as web,patch('shortcuts.subprocess.Popen') as launch:
+        with patch('rosense.platform.windows.apps.os.startfile',create=True) as web,patch('rosense.platform.windows.apps.subprocess.Popen') as launch:
             self.apps.activate('chatgpt')
         web.assert_not_called()
         launch.assert_called_once()
@@ -79,7 +79,7 @@ class TestNativeChatGPTActivation(unittest.TestCase):
 
     def test_desktop_app_is_focused_even_with_chatgpt_browser_tab_first(self):
         self.enumerate(11,22)
-        with patch('shortcuts.os.startfile',create=True) as web,patch('shortcuts.subprocess.Popen') as launch:
+        with patch('rosense.platform.windows.apps.os.startfile',create=True) as web,patch('rosense.platform.windows.apps.subprocess.Popen') as launch:
             self.apps.activate('chatgpt')
         self.apps.user32.SetForegroundWindow.assert_called_once_with(22)
         launch.assert_not_called()
@@ -89,7 +89,7 @@ class TestNativeChatGPTActivation(unittest.TestCase):
         self.enumerate(22)
         self.apps.user32.IsIconic.return_value=True
         self.apps.user32.SetForegroundWindow.return_value=False
-        with patch('shortcuts.subprocess.Popen') as launch:
+        with patch('rosense.platform.windows.apps.subprocess.Popen') as launch:
             self.apps.activate('chatgpt')
         self.apps.user32.ShowWindowAsync.assert_called_once_with(22,9)
         launch.assert_not_called()

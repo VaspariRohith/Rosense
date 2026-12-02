@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock
 
-from dictation_settings import defaults,compile_profile
-from engine import Engine,Frame
+from rosense.dictation.settings import defaults,compile_profile
+from rosense.core.engine import Engine,Frame
 
 
 class TestDictationModes(unittest.TestCase):

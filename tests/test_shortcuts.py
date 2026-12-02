@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import Mock, patch
-from shortcuts import Applications
-from mac_shortcuts import MacApplications
-from engine import Engine, Frame
-from windows_input import WindowsInput
+from rosense.platform.windows.apps import Applications
+from rosense.platform.macos.apps import MacApplications
+from rosense.core.engine import Engine, Frame
+from rosense.platform.windows.input import WindowsInput
 
 
 class TestApplications(unittest.TestCase):
@@ -41,7 +41,7 @@ class TestApplications(unittest.TestCase):
         self.apps.window_executable = Mock(return_value=r'C:\Browser\browser.exe')
 
     def test_existing_browser_is_focused_repeatedly_without_launch(self):
-        with patch('shortcuts.os.startfile', create=True) as launch:
+        with patch('rosense.platform.windows.apps.os.startfile', create=True) as launch:
             self.apps.activate('browser')
             self.apps.activate('browser')
         self.assertEqual(self.apps.user32.SetForegroundWindow.call_count, 2)
@@ -49,7 +49,7 @@ class TestApplications(unittest.TestCase):
 
     def test_focus_denial_does_not_open_another_tab(self):
         self.apps.user32.SetForegroundWindow.return_value = False
-        with patch('shortcuts.os.startfile', create=True) as launch:
+        with patch('rosense.platform.windows.apps.os.startfile', create=True) as launch:
             self.apps.activate('browser')
         launch.assert_not_called()
         self.assertIn('blocked focus', self.apps.notice)
@@ -57,16 +57,16 @@ class TestApplications(unittest.TestCase):
     def test_invisible_title_character_is_ignored(self):
         self.apps.window_executable.return_value = ''
         self.apps.user32.GetWindowTextW.side_effect = lambda window, text, size: setattr(text, 'value', 'Page - Microsoft\u200b Edge')
-        with patch('shortcuts.os.startfile', create=True) as launch:
+        with patch('rosense.platform.windows.apps.os.startfile', create=True) as launch:
             self.apps.activate('browser')
         self.apps.user32.SetForegroundWindow.assert_called_once_with(123)
         launch.assert_not_called()
 
     def test_mac_browser_activates_application_without_url(self):
-        with patch('mac_shortcuts.subprocess.run') as run:
+        with patch('rosense.platform.macos.apps.subprocess.run') as run:
             run.return_value.returncode = 0
             run.return_value.stdout = '/Applications/Safari.app\n'
             apps = MacApplications({'applications': {'browser': {'target': 'https://www.google.com'}}})
-        with patch('mac_shortcuts.subprocess.Popen') as launch:
+        with patch('rosense.platform.macos.apps.subprocess.Popen') as launch:
             apps.activate('browser')
         launch.assert_called_once_with(['open', '-a', '/Applications/Safari.app'])

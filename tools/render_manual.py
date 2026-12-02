@@ -13,12 +13,12 @@ if sys.platform != 'win32':
     raise SystemExit('Documentation HWND capture is Windows-only; no desktop capture fallback.')
 sys.path.insert(0,str(ROOT))
 from PIL import ImageGrab
-from app import App
-from command_helper import CommandWindow
-from dictation_settings import defaults
-from commands import load_preferences
-from shortcut_guide import button_artwork
-import shortcuts
+from rosense.app import App
+from rosense.commands.helper import CommandWindow
+from rosense.dictation.settings import defaults
+from rosense.commands.parser import load_preferences
+from rosense.ui.guide import button_artwork
+import rosense.platform.windows.apps as shortcuts
 
 DEST = ROOT/'docs/images'
 DEST.mkdir(parents=True,exist_ok=True)
@@ -61,13 +61,13 @@ with tempfile.TemporaryDirectory() as temp:
     root=tk.Tk(); root.withdraw(); root.tk.call('tk','scaling',4/3)
     output=Mock(); output.modifiers_clear.return_value=True
     apps=Mock(); apps.notice=''; apps.capture_window.return_value=None
-    with patch('app.DesktopInput',return_value=output), \
-         patch('app.DesktopApplications',return_value=apps), \
-         patch('app.load_settings',return_value=settings), \
-         patch('app.load_preferences',return_value=defaults()), \
-         patch('windows_access.is_elevated',return_value=False), \
-         patch('ui.load_photo',return_value=None), \
-         patch('ui.selected_finish',return_value='Chroma Pearl'):
+    with patch('rosense.app.DesktopInput',return_value=output), \
+         patch('rosense.app.DesktopApplications',return_value=apps), \
+         patch('rosense.app.load_settings',return_value=settings), \
+         patch('rosense.app.load_preferences',return_value=defaults()), \
+         patch('rosense.platform.windows.access.is_elevated',return_value=False), \
+         patch('rosense.ui.dashboard.load_photo',return_value=None), \
+         patch('rosense.ui.dashboard.selected_finish',return_value='Chroma Pearl'):
         app=App(root)
     try:
         app.diagnostics.set('Documentation preview · input disabled · built-in illustration')
@@ -84,8 +84,8 @@ with tempfile.TemporaryDirectory() as temp:
     root=tk.Tk(); root.withdraw(); root.tk.call('tk','scaling',4/3)
     peer=Mock(); peer.poll.return_value=[]
     desktop=Mock()
-    with patch('command_helper.DesktopActions',return_value=desktop), \
-         patch('command_helper.load_preferences',return_value=load_preferences(directory/'commands.json')):
+    with patch('rosense.commands.helper.DesktopActions',return_value=desktop), \
+         patch('rosense.commands.helper.load_preferences',return_value=load_preferences(directory/'commands.json')):
         panel=CommandWindow(root,peer)
     try:
         panel.capture.phase='preview'

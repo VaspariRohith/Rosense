@@ -29,7 +29,7 @@ gaming; OS permissions and controller/game compatibility still matter.
 
 - [Windows/source repository](https://github.com/VaspariRohith/Rosense)
 - [Mac beta repository](https://github.com/VaspariRohith/Rosense-Mac)
-- [User manual, screenshots, every button and command examples](https://github.com/VaspariRohith/Rosense/blob/main/USER_GUIDE.md)
+- [User manual, screenshots, every button and command examples](https://github.com/VaspariRohith/Rosense/blob/main/docs/USER_GUIDE.md)
 
 I'd appreciate feedback on what feels natural, what breaks, which everyday
 commands people actually want, and Mac setup/permissions/gesture behavior.

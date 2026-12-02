@@ -5,10 +5,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from command_surfshark import (activate_location, choose_location, location_shown,
+from rosense.commands.surfshark import (activate_location, choose_location, location_shown,
                                read_state, wait_for_location)
-from commands import CommandError
-from windows_input import WindowsInput
+from rosense.commands.parser import CommandError
+from rosense.platform.windows.input import WindowsInput
 
 
 class Control:
@@ -92,7 +92,7 @@ class TestSurfsharkResultRows(unittest.TestCase):
         hidden.is_visible.return_value = False
         self.desktop.wait.side_effect = lambda seconds:clock.__setitem__(0,clock[0]+seconds)
         self.app.descendants.side_effect = lambda:[hidden]+([self.city] if clock[0]>=.3 else [])
-        with patch('command_surfshark.monotonic',side_effect=lambda:clock[0]):
+        with patch('rosense.commands.surfshark.monotonic',side_effect=lambda:clock[0]):
             self.assertIs(wait_for_location(self.app,'Denver',self.search,self.window,self.desktop),self.city)
         self.assertGreaterEqual(self.app.descendants.call_count,3)
 

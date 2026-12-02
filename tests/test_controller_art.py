@@ -5,7 +5,7 @@ import unittest
 from PIL import Image,ImageDraw
 from unittest.mock import Mock, patch
 
-import controller_art as art
+import rosense.controller.artwork as art
 
 
 class TestControllerArtwork(unittest.TestCase):
@@ -56,7 +56,7 @@ class TestControllerArtwork(unittest.TestCase):
         response.read.assert_called_once_with(3_000_001)
 
     def test_verified_download_is_cached_and_next_run_is_offline(self):
-        data = (Path(__file__).resolve().parents[1] / 'assets/controller-32.png').read_bytes()
+        data = (Path(__file__).resolve().parents[1] / 'rosense/assets/controller-32.png').read_bytes()
         finishes = {'Test': {'asset': 'Test', 'sha256': hashlib.sha256(data).hexdigest(),
                              'url': 'https://example.com/test.png'}}
         response = Mock()
@@ -90,7 +90,7 @@ class TestControllerArtwork(unittest.TestCase):
         self.assertEqual(art.selected_finish('dualsense'), 'Chroma Pearl')
 
     def test_one_missing_asset_does_not_stop_other_downloads(self):
-        data = (Path(__file__).resolve().parents[1] / 'assets/controller-32.png').read_bytes()
+        data = (Path(__file__).resolve().parents[1] / 'rosense/assets/controller-32.png').read_bytes()
         finishes = {
             'Missing': {'asset':'missing', 'url':'https://example.com/missing', 'sha256':'0'*64},
             'Available': {'asset':'available', 'url':'https://example.com/available',

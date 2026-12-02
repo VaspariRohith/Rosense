@@ -1,9 +1,9 @@
 import ctypes
 import unittest
 from unittest.mock import Mock
-from engine import Engine, Frame
-from shortcuts import Applications
-from mac_shortcuts import MacApplications
+from rosense.core.engine import Engine, Frame
+from rosense.platform.windows.apps import Applications
+from rosense.platform.macos.apps import MacApplications
 
 
 class TestWindowGestures(unittest.TestCase):

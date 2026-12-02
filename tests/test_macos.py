@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from engine import Engine, Frame
-from mac_input import MacInput, Point
+from rosense.core.engine import Engine, Frame
+from rosense.platform.macos.input import MacInput, Point
 
 
 class TestMacOutput(unittest.TestCase):
@@ -15,7 +15,7 @@ class TestMacOutput(unittest.TestCase):
         self.cg.CGEventCreateScrollWheelEvent2.return_value = 103
         self.cg.CGEventGetLocation.return_value = Point(-200, 100)
         self.cg.CGPreflightPostEventAccess.return_value = True
-        with patch('mac_input.C.CDLL', side_effect=[self.cg, self.cf]):
+        with patch('rosense.platform.macos.input.C.CDLL', side_effect=[self.cg, self.cf]):
             self.output = MacInput()
 
     def test_dragged_mouse_events_use_global_coordinates(self):

@@ -1,5 +1,5 @@
 import unittest
-from engine import Engine, Frame
+from rosense.core.engine import Engine, Frame
 
 
 class TestAppSwitching(unittest.TestCase):

@@ -70,7 +70,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Could not install the Python dependencies. Check the preceding pip error.' }
     & $interpreter -c 'import PIL, pywinauto, pythoncom'
     if ($LASTEXITCODE -ne 0) { throw 'A required Python/native dependency could not be imported.' }
-    if (-not $SkipArtwork) { & $interpreter controller_art.py }
+    if (-not $SkipArtwork) { & $interpreter -m rosense.controller.artwork }
     & $interpreter -m unittest discover -s tests -v
     if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }
     & $interpreter -m compileall -q -x '[.]runtime|[.]git|[.]venv' .
@@ -78,7 +78,7 @@ try {
     if ($SkipControllerCheck) {
         & $interpreter -c 'import ctypes; from pathlib import Path; lib=ctypes.CDLL(str(Path(''SDL3.dll'').resolve())); lib.SDL_GetVersion.restype=ctypes.c_int; assert lib.SDL_GetVersion()==3_004_020; print(''SDL version verified; controller initialization skipped.'')'
     } else {
-        & $interpreter -c 'from sdl_backend import SDL; sdl = SDL(); sdl.close()'
+        & $interpreter -c 'from rosense.controller.sdl import SDL; sdl = SDL(); sdl.close()'
     }
     if ($LASTEXITCODE -ne 0) { throw 'SDL verification failed.' }
 

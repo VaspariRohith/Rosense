@@ -1,9 +1,9 @@
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
-from engine import Engine, Frame
-from chat_cancel import ChatCancel
-from app import App
+from rosense.core.engine import Engine, Frame
+from rosense.services.chat_cancel import ChatCancel
+from rosense.app import App
 
 
 class TestChatCancel(unittest.TestCase):
@@ -31,7 +31,7 @@ class TestChatCancel(unittest.TestCase):
         helper = ChatCancel(applications)
         process = Mock()
         process.poll.return_value = None
-        with patch('chat_cancel.subprocess.Popen', return_value=process):
+        with patch('rosense.services.chat_cancel.subprocess.Popen', return_value=process):
             helper.request()
             helper.request()
         helper.close()
@@ -56,7 +56,7 @@ class TestChatCancel(unittest.TestCase):
         process.poll.return_value = None
         helper.process = process
         helper.started_at = 0
-        with patch('chat_cancel.monotonic', return_value=4):
+        with patch('rosense.services.chat_cancel.monotonic', return_value=4):
             helper.poll()
         process.kill.assert_called_once()
         self.assertIn('timed out', applications.notice)

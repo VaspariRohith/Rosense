@@ -8,7 +8,7 @@ from pathlib import Path
 import struct
 import zlib
 
-ASSETS = Path(__file__).resolve().parents[1] / 'assets'
+ASSETS = Path(__file__).resolve().parents[1] / 'rosense' / 'assets'
 
 
 def png(size):

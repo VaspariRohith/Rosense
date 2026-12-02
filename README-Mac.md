@@ -1,12 +1,16 @@
 # RoSense for Mac — EARLY BETA
 
+> **Existing Git checkout?** Repository history was cleaned for privacy. Clone
+> into a new folder instead of merging an old checkout; preserve local settings
+> privately first. [Cleanup and update instructions](docs/PRIVACY_AND_SECURITY.md#history-cleanup-and-existing-clones).
+
 **This version has only been tested roughly. It has bugs and incomplete behaviors, and needs much more testing before it can be considered reliable.**
 
 The author is sharing it for community/Reddit feedback so it can improve across Mac models and macOS versions. Windows behavior and automated CI results must not be taken as proof that a feature works on a MacBook. Report what you tried, including things that do work.
 
 RoSense uses the same controller engine and source as the Windows version, with Mac input and application adapters. Apple silicon and Intel support is prepared through the official universal SDL framework; real-device coverage is limited. **Surfshark connection automation is not supported on Mac.**
 
-[Full user manual](USER_GUIDE.md) · [Controller map](USER_GUIDE.md#every-controller-button) · [Command reference](USER_GUIDE.md#voice-command-reference) · [Report feedback](CONTRIBUTING.md)
+[Full user manual](docs/USER_GUIDE.md) · [Controller map](docs/USER_GUIDE.md#every-controller-button) · [Command reference](docs/USER_GUIDE.md#voice-command-reference) · [Report feedback](docs/CONTRIBUTING.md)
 
 ## Install and start
 
@@ -44,7 +48,7 @@ If using a different Python environment later, rerun setup from that environment
 | Notepad voice commands | Map to TextEdit. New window uses Option+Command+N; new tab uses the English File → New Tab menu when exposed. |
 | PS / Options / mute / Edge extras | No new RoSense assignments. Other apps/system software can still use them. |
 
-The rest of the [button map](USER_GUIDE.md#every-controller-button) applies. The command vocabulary is shared, but native launch/focus, permissions, menu language and application shortcuts can differ. TextEdit's New Tab currently needs an English menu. Window-specific targeting on Mac is less mature than Windows and should be tested with multiple windows.
+The rest of the [button map](docs/USER_GUIDE.md#every-controller-button) applies. The command vocabulary is shared, but native launch/focus, permissions, menu language and application shortcuts can differ. TextEdit's New Tab currently needs an English menu. Window-specific targeting on Mac is less mature than Windows and should be tested with multiple windows.
 
 ## What still needs testing
 
@@ -63,12 +67,12 @@ These are test areas, not a claim that each is broken or verified. The author's 
 
 *Windows capture of the shared interface using the built-in illustration, not a screenshot or validation of the Mac app. Mac labels/shortcuts differ and the running Mac UI is marked BETA.*
 
-The [manual's interface tour](USER_GUIDE.md#interface-tour) explains the controller card, model/finish selectors, dictation preferences, pointer settings and command panel.
+The [manual's interface tour](docs/USER_GUIDE.md#interface-tour) explains the controller card, model/finish selectors, dictation preferences, pointer settings and command panel.
 
 ## Feedback and updates
 
-Please share issues and successes with the Mac model/chip, macOS version, Python version, controller/model, connection type and exact reproduction steps. Do not upload private transcripts or account data. [Contribution/feedback guide](CONTRIBUTING.md).
+Please share issues and successes with the Mac model/chip, macOS version, Python version, controller/model, connection type and exact reproduction steps. Do not upload private transcripts or account data. [Contribution/feedback guide](docs/CONTRIBUTING.md).
 
-For a clean Git clone, run `bash Update.command`, rerun setup if dependencies changed, then restart. If you downloaded a ZIP, use a fresh source download and copy over only your deliberate local preferences. The repositories synchronize pushed source periodically, not running applications or local uncommitted changes. Follow [manual update instructions](USER_GUIDE.md#update-or-remove-rosense).
+For a clean Git clone, run `bash Update.command`, rerun setup if dependencies changed, then restart. If you downloaded a ZIP, use a fresh source download and copy over only your deliberate local preferences. The repositories synchronize pushed source periodically, not running applications or local uncommitted changes. Follow [manual update instructions](docs/USER_GUIDE.md#update-or-remove-rosense).
 
-Original source is [MIT](LICENSE); SDL, other dependencies and optional third-party artwork retain their own licenses. [Artwork attribution](ARTWORK.md).
+Original source is [MIT](LICENSE); SDL, other dependencies and optional third-party artwork retain their own licenses. [Artwork attribution](docs/ARTWORK.md).

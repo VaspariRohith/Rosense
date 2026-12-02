@@ -2,8 +2,8 @@ import unittest
 
 from PIL import Image, ImageChops, ImageDraw
 
-from controller_visual import PhotoControllerRenderer, VisualState, stick_offset
-from engine import Engine, Frame
+from rosense.controller.visual import PhotoControllerRenderer, VisualState, stick_offset
+from rosense.core.engine import Engine, Frame
 
 
 class TestVisualState(unittest.TestCase):

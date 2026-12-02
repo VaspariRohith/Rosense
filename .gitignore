@@ -26,3 +26,16 @@ dictation_settings*.json
 dictation_settings*.tmp
 command_settings*.json
 command_settings*.tmp
+
+# Private recovery material, credentials and local databases
+*.bundle
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+.ssh/
+.aws/
+id_rsa
+id_ed25519

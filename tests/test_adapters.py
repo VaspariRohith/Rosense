@@ -4,9 +4,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from app import App
-from sdl_backend import SDL, SDL_VERSION
-from windows_input import INPUT, WindowsInput
+from rosense.app import App
+from rosense.controller.sdl import SDL, SDL_VERSION
+from rosense.platform.windows.input import INPUT, WindowsInput
 
 
 class TestAdapters(unittest.TestCase):
@@ -38,7 +38,7 @@ class TestAdapters(unittest.TestCase):
         dll.SDL_SetHint.return_value = True
         dll.SDL_Init.return_value = False
         dll.SDL_GetError.return_value = b'init failed'
-        with patch('sdl_backend.C.CDLL', return_value=dll):
+        with patch('rosense.controller.sdl.C.CDLL', return_value=dll):
             with self.assertRaisesRegex(RuntimeError, 'init failed'):
                 SDL()
         dll.SDL_Quit.assert_called_once()

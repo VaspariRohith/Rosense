@@ -1,7 +1,7 @@
 import unittest
 
-from engine import Engine, Frame
-from mac_input import MacInput
+from rosense.core.engine import Engine, Frame
+from rosense.platform.macos.input import MacInput
 
 
 class TestPinch(unittest.TestCase):
