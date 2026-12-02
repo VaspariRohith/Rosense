@@ -75,3 +75,15 @@ This report records a source/bootstrap/documentation review and its actual
 checks, not a certification that all native behaviors work. Use the
 [user manual](USER_GUIDE.md), [manual test checklist](COMMAND_TESTING.md) and
 [feedback guide](CONTRIBUTING.md) when trying the community preview.
+
+## First public CI follow-up
+
+The new native Mac bootstrap check exposed an existing installer assumption: it
+searched every `SDL3.framework` in the DMG and expected exactly one. SDL ships
+multiple Apple-platform slices in `SDL3.xcframework`. Setup now selects the
+`macos-arm64_x86_64` universal desktop slice explicitly and checks its binary.
+Two regression tests cover selection among multiple platforms and rejection of
+a missing Mac binary. The suite now contains 287 tests.
+
+The upstream layout is documented in [SDL's pinned release workflow](https://github.com/libsdl-org/SDL/blob/release-3.4.20/.github/workflows/release.yml).
+Native CI is rerun after this fix; current job results remain the source of truth.

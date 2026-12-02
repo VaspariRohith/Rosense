@@ -14,6 +14,14 @@ SHA256 = '36b7e4cefcf7d55d227b3df5e686f8f33ab34193173a976445d1b57c80009e44'
 ROOT = Path(__file__).resolve().parent
 
 
+def find_macos_framework(mount):
+    """Choose the universal desktop slice, never an iOS/tvOS framework."""
+    framework = Path(mount) / 'SDL3.xcframework' / 'macos-arm64_x86_64' / 'SDL3.framework'
+    if not (framework / 'SDL3').is_file():
+        raise RuntimeError('Official SDL disk image is missing its universal macOS framework: ' + str(framework))
+    return framework
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skip-artwork', action='store_true', help='Use the built-in illustration; skip optional product-image downloads.')
@@ -37,10 +45,8 @@ def main():
             subprocess.run(['hdiutil', 'attach', '-readonly', '-nobrowse',
                             '-mountpoint', str(mount), str(disk_image)], check=True)
             try:
-                candidates = list(mount.rglob('SDL3.framework'))
-                if len(candidates) != 1:
-                    raise RuntimeError('Expected one universal SDL3.framework in the official disk image')
-                shutil.copytree(candidates[0], framework, symlinks=True)
+                source = find_macos_framework(mount)
+                shutil.copytree(source, framework, symlinks=True)
                 licenses = list(mount.glob('**/LICENSE.txt'))
                 if licenses:
                     shutil.copyfile(licenses[0], ROOT / 'SDL-LICENSE.txt')

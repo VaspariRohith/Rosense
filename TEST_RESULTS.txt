@@ -349,3 +349,9 @@ See RELEASE_AUDIT.md for scope, evidence and open limitations.
 PASS: Additional full bootstrap under a Unicode path, including ASCII-safe JSON
       interpreter discovery, UTF-8 startup-preview output/path verification and
       285 tests. Task Scheduler definitions only; no task registered or run.
+
+2026-12-02 native CI installer follow-up:
+- Native Mac clean bootstrap caught a multi-platform SDL DMG selection failure.
+- Select the explicit universal macOS xcframework slice, not every Apple platform.
+- Two regression cases added; total suite 287.
+- Check GitHub Actions for native bootstrap results after this follow-up commit.
