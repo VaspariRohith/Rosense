@@ -94,3 +94,9 @@ macOS has a smaller socketpair buffer than the Windows test environment. The
 fixture now interleaves bounded writes and reads, with a writer timeout. The
 production transport was already nonblocking. CI has a ten-minute job limit
 and lets the two OS results finish independently.
+
+Four command-lifecycle fixtures also assumed the Windows Ctrl+Win default on
+Mac, where Win is correctly rejected. They now use the platform's real default
+(Ctrl+Option on Mac) and verify ownership and reverse release for those keys.
+The lifecycle fixtures are checked locally with both platform defaults before
+the native CI rerun.

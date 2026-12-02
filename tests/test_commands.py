@@ -259,6 +259,8 @@ class TestCaptureAndTransport(unittest.TestCase):
 
 class TestCommandLifecycle(unittest.TestCase):
     def setUp(self):
+        self.shortcut = load_preferences(Path("nonexistent"))["shortcut"]
+        self.keys = tuple(self.shortcut.split("+"))
         self.events = []
         self.engine = Engine(lambda *event: self.events.append(event))
         self.engine.step(Frame(), 0)
@@ -275,15 +277,15 @@ class TestCommandLifecycle(unittest.TestCase):
 
     def ready(self):
         with patch.object(self.mode, 'helper_foreground', return_value=True):
-            self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': 'CTRL+WIN'})
+            self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': self.shortcut})
             self.mode.poll()
 
     def test_ready_checks_focus_holds_keys_then_finish_releases_in_reverse(self):
         self.ready()
         self.assertEqual(self.mode.phase, 'listening')
-        self.assertEqual(self.engine.held_keys, {'CTRL', 'WIN'})
+        self.assertEqual(self.engine.held_keys, set(self.keys))
         self.mode.request('finish')
-        self.assertEqual(self.events[-2:], [('key', 'WIN', False), ('key', 'CTRL', False)])
+        self.assertEqual(self.events[-len(self.keys):], [('key', key, False) for key in reversed(self.keys)])
         self.assertFalse(self.engine.held_keys)
         self.assertEqual(self.mode.phase, 'transcribing')
 
@@ -291,7 +293,7 @@ class TestCommandLifecycle(unittest.TestCase):
         self.ready()
         self.mode.cancel()
         self.mode.handle({'event': 'done', 'session': 1, 'message': 'must not appear'})
-        self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': 'CTRL+WIN'})
+        self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': self.shortcut})
         self.assertIsNone(self.mode.session)
         self.assertFalse(self.engine.held_keys)
         self.assertNotEqual(self.mode.notice, 'must not appear')
@@ -299,14 +301,14 @@ class TestCommandLifecycle(unittest.TestCase):
     def test_cannot_start_microphone_into_another_window(self):
         with patch.object(self.mode, 'helper_foreground', return_value=False):
             with self.assertRaises(CommandError):
-                self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': 'CTRL+WIN'})
+                self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': self.shortcut})
         self.assertEqual(self.events, [])
 
     def test_cooldown_avoids_turning_r2_into_wispr_hands_free(self):
         with patch('command_mode.monotonic', return_value=10):
             self.engine.last_dictation_down = 9.8
             with patch.object(self.mode, 'helper_foreground', return_value=True):
-                self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': 'CTRL+WIN'})
+                self.mode.handle({'event': 'ready', 'session': 1, 'shortcut': self.shortcut})
                 self.mode.poll()
             self.assertEqual(self.events, [])
 
