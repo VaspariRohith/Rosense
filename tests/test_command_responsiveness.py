@@ -35,7 +35,8 @@ class TestCommandResponsiveness(unittest.TestCase):
         self.engine.step(Frame(l2=.8, **held), 10.12)
 
     def test_next_command_accepts_fresh_l2_with_finger_resting_and_stick_tilted(self):
-        held = {'fingers': ((0, .2, .3),), 'left_x': .8}
+        held = {'fingers': ((0, .2, .3),), 'left_x': .8,
+                'cross': True, 'create': True, 'r3': True, 'click': True}
         self.finish_with(Frame(**held))
         self.assertTrue(self.engine.command_rearm)
         self.double_l2(**held)

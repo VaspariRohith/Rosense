@@ -433,7 +433,7 @@ class Engine:
                 if f.l3 and not self.prev.l3:
                     self.cancel()
                     return
-                self.command_input(f, now)
+                self.command_input(Frame(l2=f.l2, r2=f.r2), now)
             self.prev = f
             return
         p = self.prev
