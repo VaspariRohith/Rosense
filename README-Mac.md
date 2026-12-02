@@ -1,16 +1,23 @@
-# RoSense for Mac — EARLY BETA
+<p align="center"><img src="docs/images/hero.svg" alt="RoSense — Your desktop. On a controller." width="1280"></p>
 
-> **Existing Git checkout?** Repository history was cleaned for privacy. Clone
-> into a new folder instead of merging an old checkout; preserve local settings
-> privately first. [Cleanup and update instructions](docs/PRIVACY_AND_SECURITY.md#history-cleanup-and-existing-clones).
+# Your Mac. Your controller. A different kind of flow.
 
-**This version has only been tested roughly. It has bugs and incomplete behaviors, and needs much more testing before it can be considered reliable.**
+**Lean back and keep creating.** Turn your DualSense into a desktop remote: move the pointer, scroll through ideas, switch apps, dictate prompts and speak simple commands. Give vibe coding a little of that gamepad feeling.
 
-The author is sharing it for community/Reddit feedback so it can improve across Mac models and macOS versions. Windows behavior and automated CI results must not be taken as proof that a feature works on a MacBook. Report what you tried, including things that do work.
+**Mac · EARLY BETA.** Roughly tested so far; bugs and incomplete behaviors are expected. We need more MacBook, macOS and controller testing. [Known issues](docs/KNOWN_ISSUES.md).
 
-RoSense uses the same controller engine and source as the Windows version, with Mac input and application adapters. Apple silicon and Intel support is prepared through the official universal SDL framework; real-device coverage is limited. **Surfshark connection automation is not supported on Mac.**
+[Every button](README.md#your-controller-cheat-sheet) · [Try dictation and commands](README.md#try-it-vibe-code-from-your-controller) · [Full manual](docs/USER_GUIDE.md) · [Feedback](https://github.com/VaspariRohith/Rosense-Mac/issues)
 
-[Full user manual](docs/USER_GUIDE.md) · [Controller map](docs/USER_GUIDE.md#every-controller-button) · [Command reference](docs/USER_GUIDE.md#voice-command-reference) · [Report feedback](docs/CONTRIBUTING.md)
+## A two-button voice workflow
+
+| Want to… | Do this |
+| :--- | :--- |
+| Write a prompt or message | Focus the text field → **hold R2** → speak → release. |
+| Open an app or search | **Double-tap L2** → wait for Listening → say a command → **press L2 once**. |
+| Switch apps | Hold **Create**, then release on the app you want. |
+| Copy / paste | **Square** copies; **Triangle** pastes. |
+
+**Try it:** double-tap L2 and say **“Open TextEdit”**, then press L2 once. When TextEdit is focused, hold R2 and dictate **“Three ideas for my next project.”** Release R2 to see your words appear. Voice uses Wispr Flow or a separately configured compatible provider.
 
 ## Install and start
 
@@ -25,7 +32,7 @@ RoSense uses the same controller engine and source as the Windows version, with 
    bash Launch.command
    ```
 
-4. Setup downloads/verifies the official universal SDL 3.4.20 framework, installs requirements and runs tests. Optional artwork may download; the built-in illustration works without those images.
+4. Setup downloads/verifies the official universal SDL 3.4.20 framework, installs requirements and runs tests. Optional controller skins download during setup.
 5. Grant Accessibility to the launching Terminal/Python under **System Settings → Privacy & Security → Accessibility**. Restart afterward. Some app operations may also request Automation permission for System Events. If macOS requests controller access, approve it.
 6. Pair DualSense over Bluetooth (hold Create + PS until flashing), unplug USB and click **Enable productivity mode**. Release controls/lift fingers to arm.
 7. Match Wispr Flow's normal hold-to-talk shortcut to **Control+Option** by default. Command capture has its own matching shortcut under Commands → Settings. Stop external hands-free before commands or exit.
@@ -65,7 +72,7 @@ These are test areas, not a claim that each is broken or verified. The author's 
 
 ![Shared RoSense dashboard design, captured on Windows](docs/images/dashboard.png)
 
-*Windows capture of the shared interface using the built-in illustration, not a screenshot or validation of the Mac app. Mac labels/shortcuts differ and the running Mac UI is marked BETA.*
+*Current Windows interface with the Chroma Pearl skin. Mac shares the design, uses Mac shortcuts and is marked BETA.*
 
 The [manual's interface tour](docs/USER_GUIDE.md#interface-tour) explains the controller card, model/finish selectors, dictation preferences, pointer settings and command panel.
 

@@ -18,6 +18,7 @@ from rosense.commands.helper import CommandWindow
 from rosense.dictation.settings import defaults
 from rosense.commands.parser import load_preferences
 from rosense.ui.guide import button_artwork
+from rosense.controller.artwork import load_photo
 import rosense.platform.windows.apps as shortcuts
 
 DEST = ROOT/'docs/images'
@@ -58,6 +59,8 @@ with tempfile.TemporaryDirectory() as temp:
          patch.object(shortcuts,'discover_windows_apps',return_value={}), \
          patch.object(shortcuts.winreg,'OpenKey',side_effect=OSError('Preview uses defaults')):
         settings=shortcuts.load_settings()
+    if load_photo('Chroma Pearl') is None:
+        raise SystemExit('Chroma Pearl artwork is required for the current dashboard capture. Run artwork setup first.')
     root=tk.Tk(); root.withdraw(); root.tk.call('tk','scaling',4/3)
     output=Mock(); output.modifiers_clear.return_value=True
     apps=Mock(); apps.notice=''; apps.capture_window.return_value=None
@@ -66,11 +69,11 @@ with tempfile.TemporaryDirectory() as temp:
          patch('rosense.app.load_settings',return_value=settings), \
          patch('rosense.app.load_preferences',return_value=defaults()), \
          patch('rosense.platform.windows.access.is_elevated',return_value=False), \
-         patch('rosense.ui.dashboard.load_photo',return_value=None), \
          patch('rosense.ui.dashboard.selected_finish',return_value='Chroma Pearl'):
         app=App(root)
     try:
-        app.diagnostics.set('Documentation preview · input disabled · built-in illustration')
+        app.diagnostics.set('Your controller. Your desktop. Ready when you are.')
+        assert app.controller_view.photo is not None
         capture(root,'dashboard.png')
         def descendants(widget):
             yield widget

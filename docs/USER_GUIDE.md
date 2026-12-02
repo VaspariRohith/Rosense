@@ -1,13 +1,28 @@
-# RoSense user manual
+# RoSense — your controller, your desktop
 
-RoSense maps a DualSense controller to desktop actions **only while productivity
-mode is enabled**. It is a source-based community preview, not a game driver or
-a finished universal voice assistant. **Mac is early beta; expect bugs. Surfshark
-connection controls are experimental and currently do not reliably connect.**
+Browse from the couch. Dictate a prompt. Jump back to your editor. RoSense turns
+your DualSense into a remote for everyday desktop work and vibe coding.
 
-This guide describes implemented behavior and how to try it. The author's Windows
-workflow has been used in practice; Mac has only rough testing. A command appearing
-in this manual does not mean it has passed hardware testing on every app/OS version.
+[Install](#install-and-start) · [Interface tour](#interface-tour) ·
+[Every button](#every-controller-button) · [Voice commands](#voice-command-reference)
+
+## Try your first flow
+
+| Step | Controller action | What to expect |
+| :--- | :--- | :--- |
+| 1 | Connect and **Enable productivity mode**; release all controls. | Wait for READY. |
+| 2 | **L2 double-tap**, wait for Listening, say **“Open Notepad”**, then **L2 once**. | Notepad opens; Mac uses TextEdit. |
+| 3 | Focus the document with the touchpad; **hold R2** and say **“Three ideas for my next project.”** | Your dictation provider listens. |
+| 4 | **Release R2**. | The words appear in the document. |
+| 5 | **Hold Create**, cycle, then release. | Switch to another app. |
+
+For vibe coding, open ChatGPT with **L1** or Claude with **R1**, focus its prompt
+box, then hold R2 and describe what you want to build. Review the transcription;
+**Cross / X** sends when the app uses Enter to send. RoSense handles input and
+navigation; your chosen assistant does the coding.
+
+Voice needs a separately installed, configured dictation provider. Mac is early
+beta and needs broader testing. [Known issues](KNOWN_ISSUES.md).
 
 ## Install and start
 
@@ -64,9 +79,7 @@ assume Windows screenshots or passing CI prove that a feature works on your Mac.
 
 ![RoSense controller dashboard](images/dashboard.png)
 
-*Actual Windows UI capture from an isolated documentation preview. Input is
-disabled; the illustration is built in. This is not a photo of a connected device
-or a Mac validation screenshot. No personal desktop/settings are included.*
+*Current Windows interface with the Chroma Pearl controller skin. Mac shares the layout and has its own beta labels/shortcuts.*
 
 | Area or button | What it means / how to use it |
 | --- | --- |
@@ -113,11 +126,11 @@ dictation method/shortcuts; re-enable afterward.
 
 ### Desktop command panel
 
-![Private desktop command panel with experimental Surfshark notice](images/commands.png)
+![Desktop command panel](images/commands.png)
 
 | Control/area | How to use it |
 | --- | --- |
-| Experimental/beta notice | Surfshark automatic connection is unreliable. On Mac, native actions are beta and VPN connection automation is unsupported. |
+| Beta notices | Check platform-specific and experimental feature status in [Known issues](KNOWN_ISSUES.md). |
 | Status line | Preparing, Listening, waiting for transcript, action progress or an error/result. Wait for Listening before speaking. |
 | Private text box | Receives command transcription instead of your document. Also accepts typed test commands. Return does not execute it. |
 | Finish speaking | Same recording-finish request as L2 once; enabled while listening. |
@@ -191,7 +204,7 @@ first to separate command parsing from speech/provider issues.
 | Say | Intended action / requirements |
 | --- | --- |
 | Open Notepad / Launch Notepad / Start Notepad | Open/focus the installed app. No extra blank document requested just by activation. Mac maps Notepad to TextEdit. |
-| Open Edge / Open Chrome / Open Firefox / Open Surfshark | Open/focus the named installed app. Missing apps produce a lookup error; no silent web fallback for general voice app launching. |
+| Open Edge / Open Chrome / Open Firefox | Open/focus the named installed app. Missing apps produce a lookup error; no silent web fallback for general voice app launching. |
 | Open browser | Reuse the original supported browser or activate default/configured browser. |
 | Open a new tab in Notepad / New Notepad tab | Add a blank tab using Ctrl+N. Modern tabbed Notepad required. |
 | Open a new window in Notepad / Open Notepad in a new window | Separate Notepad window, Ctrl+Shift+N. |
@@ -207,20 +220,6 @@ first to separate command parsing from speech/provider issues.
 | Open file budget | Open the file saved under spoken alias budget in Command settings. Not a scan of private folders. |
 | Open a new tab in TextEdit / Open a new window in TextEdit | Mac beta equivalents. Tab requires exposed English File → New Tab menu; window uses Option+Command+N. |
 
-### Experimental Surfshark vocabulary — known failing connection
-
-| Say | Current status |
-| --- | --- |
-| Connect to Denver / Connect to Denver on Surfshark | Recognized and reaches location search. **Author's latest test still does not connect. Under development.** |
-| Surfshark connect to Denmark / Open Surfshark and connect to Denver | Same experimental location handler; exact available labels/aliases needed. |
-| Connect Surfshark / Surfshark quick connect | Attempts configured Quick-connect. **Not verified reliable.** An existing connection is left alone. |
-| Disconnect Surfshark / Disconnect VPN | Experimental disconnect/status handler; **not verified reliable**. |
-
-Use Surfshark's own UI to connect and verify the real location/state. Never assume
-that searching, clicking or RoSense's text alone proves VPN protection. These
-controls are **Windows-only**, with no automatic fallback to another country.
-The manual WireGuard alternative is research only, not installed/configured by RoSense.
-
 ### Aliases and new applications
 
 Commands → Settings lets you:
@@ -228,7 +227,6 @@ Commands → Settings lets you:
 - Set the command hold shortcut and default browser (e.g. Microsoft Edge).
 - Add an application alias for a local exe, launcher-created lnk or Mac app bundle.
 - Add a file alias for docx/xlsx/doc/xls/txt/pdf/csv/pptx, then say “Open file NAME”.
-- Add an experimental Surfshark location alias; this does not fix current connection bugs.
 - Refresh apps. Discovery also refreshes after an unknown-name lookup.
 
 Use the app's displayed Start-menu name on Windows. Portable apps/games may need
@@ -270,7 +268,7 @@ An already launched app or accepted VPN request cannot be undone by cancellation
 | L2 does nothing | Two distinct quick squeezes/releases, not one hold. Stop external hands-free; wait for Listening. |
 | Voice fails but typed preview works | Provider shortcut, transcription delivery or focus issue. Keep the private box focused. |
 | App opens but action fails | Check status/result, app dialogs and exact phrase. Test via typed command. Focus is verified before follow-up keys. |
-| Surfshark searches but won't connect | Known experimental issue; connect manually. Report exact status if helping test. |
+| An experimental integration does not complete an action | Check [Known issues](KNOWN_ISSUES.md) and use the target app directly. |
 | Mac feature fails | Early beta: check Accessibility/Automation, English menus where required, exact version and reproduction steps. |
 | Wrong/missing skin | Finish is manual. Missing optional image uses illustration. Cached skins work offline; shell/LED color is not detected. |
 | No pinch zoom | Enable pinch; spread apart, lift both fingers between gestures; target app must support shortcut zoom. |
@@ -307,6 +305,6 @@ can contain selected local paths, so review anything before sharing it.
 
 Please report successes and bugs through [CONTRIBUTING.md](CONTRIBUTING.md).
 Mac beta, controller variants and different app versions particularly need testers.
-The goal of the community/Reddit release is feedback and improvement, not to
-claim complete validation. [Manual acceptance tests](COMMAND_TESTING.md) and
+Help make controller-first desktop use feel more natural. Share what worked,
+what interrupted your flow and what you would like to do next. [Manual acceptance tests](COMMAND_TESTING.md) and
 [test history](TEST_RESULTS.txt) distinguish automated checks from hardware reports.

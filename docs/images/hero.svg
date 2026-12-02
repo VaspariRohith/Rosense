@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title desc">
+<title id="title">RoSense — Your desktop. On a controller.</title>
+<desc id="desc">Lean back. Browse, dictate, switch apps and build with your DualSense. R2 for text, L2 double-tap for commands, Create to switch apps. Windows and Mac beta.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0a1727"/><stop offset="1" stop-color="#121029"/></linearGradient>
+ <linearGradient id="accent"><stop stop-color="#76f5cd"/><stop offset="1" stop-color="#73b7ff"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#6459dc" stop-opacity=".25"/><stop offset="1" stop-color="#6459dc" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#adcaff" stroke-opacity=".045"/></pattern>
+</defs>
+<rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+<rect width="1280" height="420" rx="24" fill="url(#grid)"/>
+<ellipse cx="1020" cy="200" rx="440" ry="310" fill="url(#glow)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+ <rect x="48" y="38" width="8" height="25" rx="4" fill="#76f5cd"/>
+ <text x="69" y="59" fill="#eaf2ff" font-size="25" font-weight="700">RoSense</text>
+ <text x="218" y="57" fill="#95abc5" font-size="12" letter-spacing="2">THE DESKTOP CONTROLLER REMOTE</text>
+ <text x="48" y="154" fill="#f4f7ff" font-size="66" font-weight="750" letter-spacing="-2">Your desktop.</text>
+ <text x="48" y="228" fill="url(#accent)" font-size="66" font-weight="750" letter-spacing="-2">On a controller.</text>
+ <text x="51" y="281" fill="#b6c7de" font-size="20">Lean back. Browse, speak, switch. Keep building.</text>
+ <rect x="49" y="317" width="131" height="35" rx="17" fill="#153b3b" stroke="#2b6c63"/>
+ <text x="114" y="340" fill="#98f8d9" font-size="13" font-weight="650" text-anchor="middle">WINDOWS</text>
+ <rect x="192" y="317" width="142" height="35" rx="17" fill="#282141" stroke="#574172"/>
+ <text x="263" y="340" fill="#d4b5ff" font-size="13" font-weight="650" text-anchor="middle">MAC · BETA</text>
+ <text x="51" y="388" fill="#7c91ae" font-size="12" letter-spacing="2">DUALSENSE + YOUR VOICE = A NEW WAY TO FLOW</text>
+ <rect x="821" y="67" width="407" height="287" rx="23" fill="#0e192b" stroke="#36425c"/>
+ <circle cx="847" cy="90" r="4" fill="#76f5cd"/>
+ <text x="861" y="95" fill="#91a8c7" font-size="12" letter-spacing="1.8">LESS REACHING. MORE MAKING.</text>
+ <path d="M842 111H1205" stroke="#29364e"/>
+ <rect x="846" y="131" width="77" height="48" rx="12" fill="#143a3b" stroke="#4fbaa1"/>
+ <text x="884" y="162" fill="#96ffe0" font-size="23" font-weight="700" text-anchor="middle">R2</text>
+ <text x="946" y="151" fill="#f1f5ff" font-size="19" font-weight="650">Say it. Type it.</text>
+ <text x="946" y="174" fill="#8fa5c2" font-size="14">Dictate prompts and messages.</text>
+ <rect x="846" y="201" width="77" height="48" rx="12" fill="#182e4b" stroke="#527eb5"/>
+ <text x="884" y="231" fill="#9bceff" font-size="20" font-weight="700" text-anchor="middle">L2 ×2</text>
+ <text x="946" y="221" fill="#f1f5ff" font-size="19" font-weight="650">Speak an action.</text>
+ <text x="946" y="244" fill="#8fa5c2" font-size="14">Open apps. Search. Start fresh.</text>
+ <rect x="846" y="271" width="77" height="48" rx="12" fill="#30233f" stroke="#9569b3"/>
+ <text x="884" y="300" fill="#deb8ff" font-size="13" font-weight="700" text-anchor="middle">CREATE</text>
+ <text x="946" y="291" fill="#f1f5ff" font-size="19" font-weight="650">Switch your scene.</text>
+ <text x="946" y="314" fill="#8fa5c2" font-size="14">Hold to cycle. Release to choose.</text>
+</g></svg>

@@ -1,123 +1,159 @@
-# RoSense
+<p align="center"><img src="docs/images/hero.svg" alt="RoSense — Your desktop. On a controller. Lean back, browse, speak, switch and keep building." width="1280"></p>
 
-> **Existing Git checkout?** Repository history was cleaned for privacy. Clone
-> into a new folder instead of merging an old checkout; preserve local settings
-> privately first. [Cleanup and update instructions](docs/PRIVACY_AND_SECURITY.md#history-cleanup-and-existing-clones).
+<p align="center"><a href="#get-started">Get started</a> · <a href="#your-controller-cheat-sheet">Controller map</a> · <a href="#try-it-vibe-code-from-your-controller">Try vibe coding</a> · <a href="#speak-a-command-make-something-happen">Voice commands</a> · <a href="README-Mac.md">Mac beta</a></p>
 
-<p align="center"><img src="rosense/assets/controller-128.png" alt="RoSense controller icon" width="96" height="96"></p>
+<p align="center"><a href="https://github.com/VaspariRohith/Rosense/actions/workflows/test.yml"><img src="https://github.com/VaspariRohith/Rosense/actions/workflows/test.yml/badge.svg" alt="Windows and macOS checks"></a> · Windows preview · Mac beta · MIT</p>
 
-<p align="center"><a href="https://github.com/VaspariRohith/Rosense/actions/workflows/test.yml"><img src="https://github.com/VaspariRohith/Rosense/actions/workflows/test.yml/badge.svg" alt="Windows and macOS checks"></a> · MIT · Windows preview · Mac beta</p>
+# Vibe coding, now with a gamepad.
 
-Use a DualSense or DualSense Edge as a desktop mouse, dictation remote and simple voice-command controller.
+**Turn your DualSense into a remote for your PC or Mac.** Kick back, move the cursor, scroll through ideas, dictate your next prompt and jump between apps—without reaching for a keyboard and mouse for every little action.
 
-**Windows: community preview. macOS: early beta. Surfshark connection controls: experimental and currently unreliable.**
+RoSense brings the fun of a controller to the things you do between gaming sessions. Browse from the couch. Talk through an idea. Capture a UI bug and paste it into your AI chat. Keep the flow going.
 
-This is a personal, open-source project being shared for community and Reddit feedback. The core Windows workflow has been used by its author; this is not a finished, universally tested controller utility. The Mac version has only been tested roughly, has known rough edges, and needs much broader testing.
+| 🎙️ Speak your next move | 🕹️ Navigate from your seat | ⚡ Keep creating |
+| :--- | :--- | :--- |
+| Dictate text with **R2**. Give desktop commands with **L2 ×2**. | Touchpad pointer, stick scrolling, clicks, dragging and pinch zoom. | Switch apps, copy/paste, open your AI apps and capture screenshots. |
 
-![RoSense dashboard with the built-in controller illustration](docs/images/dashboard.png)
+## This is RoSense
 
-*Actual RoSense UI captured in an isolated Windows preview, with input disabled and the built-in illustration. No desktop or personal data is shown. Optional controller skins change the artwork. This is not a Mac screenshot or evidence of hardware validation.*
+<p align="center"><img src="docs/images/dashboard.png" alt="Current RoSense interface with the Chroma Pearl DualSense skin and colored button guide" width="960"></p>
 
-## Start here
+<p align="center"><sub>Current Windows interface · Chroma Pearl finish · Mac shares the layout and is in beta.</sub></p>
 
-| Platform | Setup | Documentation |
-| --- | --- | --- |
-| Windows 11 x64 | Install 64-bit Python 3.12+ with Tk, extract the whole source, run `Setup.bat`, then `Launch-Standard.bat`. | [Complete user manual](docs/USER_GUIDE.md) |
-| macOS — BETA | Install Python 3.12+ with Tk, then run `bash Setup.command` and `bash Launch.command`. Grant Accessibility when needed. | [Mac beta setup and limitations](README-Mac.md) |
+Choose a controller finish and see button presses, stick motion and touch contacts on the controller itself. DualSense and DualSense Edge have their own visual catalogs. Finish selection is manual; physical shell color is not detected.
 
-Download the source with GitHub's **Code → Download ZIP**, or clone the repository. There is no signed standalone installer yet. Keep the folder writable. Setup downloads the pinned official SDL runtime, installs the Python requirements, checks the source, and attempts to cache optional controller artwork. A failed artwork download falls back to the built-in illustration.
+## Your controller cheat sheet
 
-For an isolated Python environment, see the [manual's setup section](docs/USER_GUIDE.md#install-and-start). `Launch.bat` requests administrator access for Task Manager/elevated windows; `Launch-Standard.bat` avoids that prompt and pauses over protected windows. Approve OS consent prompts yourself.
+**Enable productivity mode first.** These mappings work while it is enabled. L3/R3 mean clicking the stick. **Create** is the small button to the left of the touchpad.
 
-Pair the controller over Bluetooth, unplug USB for wireless testing, open RoSense and click **Enable productivity mode**. Release the sticks, triggers and buttons, and lift fingers from the touchpad. RoSense always starts disabled. Close it before gaming.
+### Voice, apps and flow
 
-## What you can do
+| Button | What you do | What happens |
+| :--- | :--- | :--- |
+| **R2** | Hold → speak → release | Dictate into the focused text field with Wispr Flow or your configured provider. |
+| **R2 ×2** | Double-press, when hands-free is enabled | Start compatible hands-free dictation. Optional; custom providers start with this off. |
+| **L2 ×2** | Double-tap → wait for Listening → speak | Start a **desktop command**, such as “Open Notepad.” |
+| **L2** during a command | Press once | Finish speaking and run the recognized command. |
+| **Create** | Tap, or hold and release | Switch apps/windows. Hold to cycle; release to choose. Mac cycles running apps. |
+| **L1** | Press | Open or focus **ChatGPT**. Installed app preferred; web fallback if unavailable. |
+| **R1** | Press | Open or focus **Claude**. Installed app preferred; web fallback if unavailable. |
+| **L3** | Press | Cancel command/capture. While idle, request ChatGPT Stop where its accessible control is available. |
+| **R3** | Press; wait for crosshair, then R3 for each corner | Open region capture, mark the first corner, then the opposite corner. Paste with Triangle. |
 
-- Move the pointer with the touchpad or right stick; scroll with the left stick.
-- Use touchpad taps, physical clicks, dragging, two-finger scrolling and stepped pinch zoom.
-- Hold R2 for Wispr Flow dictation, or configure another compatible shortcut-based provider.
-- Double-tap L2 to speak a desktop command; press L2 once to finish. R2 remains ordinary text dictation.
-- Switch apps with Create, open/focus AI apps with L1/R1, and use face buttons for Enter, Backspace, Copy and Paste.
-- Capture a screenshot region with R3 and paste it with Triangle.
-- Choose a controller finish and see live button/stick/touch feedback. Finish selection is manual; physical shell color and LED RGB are not detected.
+### The familiar four
 
-RoSense does not load another LLM or recognize speech itself. Voice commands use your dictation provider's transcription and a defined Python command vocabulary. Wispr Flow must be installed and configured separately; its service/account and microphone requirements still apply. The [manual](docs/USER_GUIDE.md) explains every button, tile, setting and command.
+| Button | Action | Use it for |
+| :--- | :--- | :--- |
+| <img src="docs/images/cross.png" width="28" height="28" alt="Blue Cross"> **Cross / X** | **Enter** | Confirm, or send a prompt when the app uses Enter to send. |
+| <img src="docs/images/circle.png" width="28" height="28" alt="Red Circle"> **Circle / O** | **Backspace** | Fix the last character; hold to repeat. |
+| <img src="docs/images/square.png" width="28" height="28" alt="Pink Square"> **Square** | **Copy** | Copy selected text, a file or a supported image. |
+| <img src="docs/images/triangle.png" width="28" height="28" alt="Green Triangle"> **Triangle** | **Paste** | Paste clipboard text or a screenshot into the focused app. |
 
-## Example: command, then dictation
+### D-pad shortcuts
 
-1. Match the command shortcut in **Commands → Settings** to Wispr's normal hold-to-talk shortcut (Windows default: Ctrl+Win).
-2. Double-tap L2, wait for **Listening**, say **“Open Notepad”**, then press L2 once.
-3. After Notepad is focused, hold R2 and dictate your note; release R2 to finish.
-4. To create another blank tab, use L2 with **“Open a new tab in Notepad.”** For a separate window, say **“Open Notepad in a new window.”**
+| Button | Action |
+| :--- | :--- |
+| <img src="docs/images/dpad_up.png" width="26" height="26" alt="D-pad Up"> **D-pad Up** | Open or focus your **browser**. |
+| <img src="docs/images/dpad_down.png" width="26" height="26" alt="D-pad Down"> **D-pad Down** | Open or focus **Outlook**. |
+| <img src="docs/images/dpad_left.png" width="26" height="26" alt="D-pad Left"> **D-pad Left** | Open or focus **File Explorer** on Windows / **Finder** on Mac. |
+| <img src="docs/images/dpad_right.png" width="26" height="26" alt="D-pad Right"> **D-pad Right — 1 press** | **Minimize** the current window. |
+| <img src="docs/images/dpad_right.png" width="26" height="26" alt="D-pad Right"> **D-pad Right — 3 quick presses** | **Close** the window on Windows / **quit** the app on Mac. Save prompts still apply. |
 
-Other implemented phrases include **“Open Edge and go to history,” “Open a new tab in the same browser,” “Search for electric cars,” “New Word document,” “New Excel workbook,”** and **“Open file budget”** after setting a file alias. These are supported command forms, not a promise that every app/version has been hardware-validated. See the [full command reference](docs/USER_GUIDE.md#voice-command-reference).
+### Pointer and gestures
 
-## Current status and known limitations
+| Control | Action |
+| :--- | :--- |
+| **Touchpad · one finger** | Move the pointer. Tap to click when enabled. |
+| **Touchpad · physical click** | Left-click; hold and move to drag. |
+| **Touchpad · two-finger tap/click** | Right-click. |
+| **Touchpad · two fingers moving together** | Scroll vertically or horizontally. |
+| **Touchpad · pinch / spread** | Zoom out / in using app zoom shortcuts. |
+| **Left stick · up/down** | Scroll. Tilt farther to move faster. |
+| **Right stick** | Move the pointer, including screenshot corners. |
 
-| Area | Status |
-| --- | --- |
-| Windows core navigation, dictation, app launches and browser commands | Author-tested workflow; wider hardware/app testing welcome. |
-| Notepad tab/window and Office commands | Implemented with automated tests; app versions, dialogs and cold starts need manual verification. |
-| Surfshark connection/disconnection | **Experimental / under development.** Launch and location search work in the author's test; connecting to Denver still fails. Quick-connect/disconnect are not verified. Use Surfshark manually and check its real connection state. |
-| macOS | **Early beta, roughly tested.** Bugs and feature differences are expected. Needs more MacBook, OS, Accessibility and Bluetooth testing. |
-| DualSense Edge extra buttons | Standard mappings/model artwork supported; back paddles, Fn buttons, PS, Options and mute have no RoSense assignments. Edge hardware needs more testing. |
-| Bluetooth/game compatibility | SDL enhanced reports can affect other apps until the controller is powered off/reconnected. No universal game-compatibility guarantee. |
-| Speech cancellation | Owned shortcuts are released and command sessions invalidated. RoSense cannot guarantee cancellation of text already processing inside an external dictation provider. |
+PS, Options, mute, Edge paddles/Fn and left-stick horizontal motion have no RoSense action. PS may still invoke Steam through Steam's own settings. [Full mappings and timing](docs/USER_GUIDE.md#every-controller-button).
 
-The Surfshark commands are retained for experiments, clearly labeled in the command panel. **Do not rely on RoSense to establish a VPN connection.** Mac Surfshark connection automation is unsupported.
+## Try it: vibe code from your controller
 
-## Screenshots and help
+**Your voice writes the prompt. Your controller handles the flow.**
 
-- [Dashboard, Preferences and command-window walkthrough](docs/USER_GUIDE.md#interface-tour)
-- [Full controller map](docs/USER_GUIDE.md#every-controller-button)
-- [All voice commands and practical examples](docs/USER_GUIDE.md#voice-command-reference)
-- [Manual acceptance tests](docs/COMMAND_TESTING.md)
-- [Windows permissions and optional startup](docs/WINDOWS_ACCESS.md)
-- [Dictation provider behavior](docs/DICTATION.md)
-- [Command architecture and safeguards](docs/COMMAND_MODE.md)
+1. **Press L1** for ChatGPT, or **R1** for Claude. Use the touchpad to focus the prompt box. You can also open your preferred coding assistant yourself.
+2. **Hold R2** and say:
 
-## Feedback and contributing
+   > Build a dark-mode dashboard with three cards, a search bar and a clean mobile layout.
 
-Please try the beta with a harmless document first. Open a GitHub issue with your OS version, controller model, USB/Bluetooth connection, exact command/button sequence, expected result and actual result. Mention whether the typed-command preview works. Don't include sensitive dictation, account details or unredacted screenshots/logs. [Feedback guide](docs/CONTRIBUTING.md).
+3. **Release R2.** Your provider transcribes the words into the prompt box. Review them, then press **Cross / X** to send if that app uses Enter to send.
+4. **Scroll with the left stick.** Hold **Create** to cycle to your editor or preview, then release to select it.
+5. Want to show the assistant a UI problem? **R3** opens region capture. Mark both corners with R3, return to the chat and press **Triangle** to paste. Hold R2 to explain what you want changed.
 
-Reddit feedback is welcome: what feels natural, what breaks, which apps people use, and which Mac behaviors need attention. A [Reddit post draft](docs/REDDIT_POST.md) is included for sharing the project; nothing is posted automatically.
+RoSense handles navigation and dictation; your chosen AI assistant handles the coding. Voice needs a separately installed dictation provider. The default R2 behavior is **hold to talk**; toggle and compatible hands-free modes are available in Preferences.
 
-## Development, updates and license
+## Speak a command. Make something happen.
+
+**R2 writes text. L2 ×2 asks your desktop to do something.**
+
+Double-tap **L2** → wait for **Listening** → say one command → press **L2 once** to finish. Keep the command panel focused until transcription completes. **L3 cancels.**
+
+| Say this | Try this result |
+| :--- | :--- |
+| **“Open Notepad”** | Start a note. Mac opens TextEdit instead. |
+| **“Open Edge”** / **“Open Chrome”** | Open or focus an installed browser. |
+| **“Search for mechanical keyboard layouts”** | Open a browser search. |
+| **“Open Edge and go to history”** | Go straight to browser history. |
+| **“Open a new tab in the same browser”** | Add a blank browser tab. |
+| **“Open a new tab in Notepad”** | Add a blank tab in modern tabbed Notepad. |
+| **“Open Notepad in a new window”** | Create a separate Notepad window. |
+| **“New Word document”** | Open Word and request a blank document. |
+| **“New Excel workbook”** | Open Excel and request a blank workbook. |
+| **“Open file budget”** | Open the file you assigned to the alias **budget**. |
+
+**Try a complete flow:** say **“Open Notepad”** with L2, then hold **R2** and dictate **“Three ideas for my next project…”** Release R2 and watch the text appear. You have just launched an app and written a note from your controller.
+
+Installed apps can be launched by name. **Commands → Settings** lets you add aliases for portable apps or files. These are defined commands, not an autonomous desktop agent; app dialogs and versions can affect results. [More examples](docs/USER_GUIDE.md#voice-command-reference).
+
+## Get started
+
+You need a **DualSense or DualSense Edge**, **64-bit Python 3.12+ with Tk**, and Windows 11 x64 or macOS. Connect by **USB or Bluetooth**. For voice, install Wispr Flow or another compatible shortcut-based provider separately.
+
+| Windows | Mac · beta |
+| :--- | :--- |
+| [Download Windows source](https://github.com/VaspariRohith/Rosense/archive/refs/heads/main.zip) | [Download Mac source](https://github.com/VaspariRohith/Rosense-Mac/archive/refs/heads/main.zip) |
+| Extract → run **Setup.bat** → **Launch-Standard.bat**. | Follow the [Mac setup guide](README-Mac.md), including Accessibility permission. |
+| For Task Manager/elevated apps, **Launch.bat** requests administrator consent. | **Early beta:** roughly tested, bugs expected, more MacBook testing needed. |
+
+1. Connect your controller. For Bluetooth pairing, hold **Create + PS** until the lights flash, then select Wireless Controller.
+2. Click **Enable productivity mode**. Release all controls and lift your fingers until **READY** appears.
+3. In **Preferences**, match the dictation shortcut to your provider. Wispr defaults: **Ctrl+Win** on Windows, **Control+Option** on Mac.
+4. In **Commands → Settings**, match the command shortcut to the provider's **normal hold-to-talk** shortcut too. This is separate from the R2 profile.
+5. Try the Notepad flow above. Stop external hands-free dictation before entering command mode or closing RoSense.
+
+No signed installer/app bundle yet; this is a source-based preview. Setup installs dependencies and downloads the verified SDL runtime and optional artwork. [Detailed setup](docs/USER_GUIDE.md#install-and-start).
+
+## A few things to know
+
+**Windows is a community preview. Mac is an early beta.** App/OS differences still need testing. Close RoSense before gaming; normal exit disables remapping. Pinch uses stepped app zoom, and Mac app switching cycles apps rather than individual windows. [Known issues and experimental integrations](docs/KNOWN_ISSUES.md).
+
+Found something awkward—or a setup that works beautifully? [Open an issue](https://github.com/VaspariRohith/Rosense/issues) with your OS, controller and steps. Keep private dictation, account details and local settings out of reports.
+
+<details>
+<summary><strong>For builders: source, checks, privacy and updating</strong></summary>
+
+The `rosense/` package groups controller, core, commands, dictation, UI, platform and service modules. [Architecture](docs/ARCHITECTURE.md) · [Contributing](docs/CONTRIBUTING.md).
 
 ```text
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
+python tools/check_publication.py --history
 ```
 
-The current suite has 295 automated tests. These validate software behavior, not every physical controller/app interaction. [Test history and limits](docs/TEST_RESULTS.txt) · [Clean-source readiness review](docs/RELEASE_AUDIT.md). GitHub Actions bootstraps and tests Windows and macOS; CI is not MacBook validation.
+The suite contains 295 automated tests; physical-controller and app testing remain separate. Both repositories share source and synchronize by fast-forwarding existing commits. Local edits and running apps do not update automatically.
 
-The [Windows repository](https://github.com/VaspariRohith/Rosense) and [Mac beta repository](https://github.com/VaspariRohith/Rosense-Mac) share the same cross-platform source. Scheduled workflows fast-forward pushed changes and test before synchronizing, without creating automation-authored commits. Schedules may be delayed; divergent histories stop synchronization for maintainer review. Local uncommitted edits and running apps are not updated automatically. See [updating](docs/USER_GUIDE.md#update-or-remove-rosense).
+**Older checkout?** History was cleaned for privacy. Use a fresh clone rather than merging old history; preserve local preferences privately. [Privacy and updates](docs/PRIVACY_AND_SECURITY.md).
 
-Original source and built-in illustrations: [MIT](LICENSE). SDL and Python dependencies have separate licenses. Optional third-party controller photos are downloaded to a local ignored cache and are not covered by the source's MIT license or bundled in this repository. See [artwork sources](docs/ARTWORK.md). RoSense is an independent project, not affiliated with Sony/PlayStation, Wispr, or Surfshark.
+</details>
 
-## Source layout
+---
 
-```text
-rosense/
-  core/          Controller state machine and keyboard codes
-  controller/    SDL adapter, artwork, finish catalog and visual feedback
-  dictation/     Provider preferences and activation behavior
-  commands/      Voice vocabulary, capture, transport and desktop actions
-  platform/
-    windows/     Windows input, permissions and app activation
-    macos/       Mac input and app activation (beta)
-  services/      Chat cancellation and local diagnostics
-  ui/            Dashboard, provider settings and button guide
-  assets/        Original controller icons
-docs/            Illustrated manual, testing, architecture and RCA
-scripts/windows/ Native helper scripts
-tests/           Automated regression and integration checks
-tools/           Documentation rendering, icons and publication checks
-```
+[User manual](docs/USER_GUIDE.md) · [Dictation setup](docs/DICTATION.md) · [Known issues](docs/KNOWN_ISSUES.md) · [MIT license](LICENSE)
 
-`app.py` is a small compatibility launcher. You can also run `python -m rosense`;
-existing launch buttons and startup tasks continue to work. Detailed setup scripts
-remain at the root for easy first-time use. Settings and downloaded runtimes stay
-local at the installation root and are excluded from Git.
-
-[Architecture](docs/ARCHITECTURE.md) · [Privacy and security](docs/PRIVACY_AND_SECURITY.md) · [Contributor/CI root-cause analysis](docs/REPOSITORY_RCA.md).
+Independent project. PlayStation/DualSense and other product names belong to their owners. Screenshot artwork and dependencies have separate attribution in [artwork notes](docs/ARTWORK.md).

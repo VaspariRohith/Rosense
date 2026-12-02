@@ -6,7 +6,7 @@ photos, video thumbnails, exploded views or separate control diagrams.
 
 Product artwork comes from attributed PlayStation and retailer product pages.
 Sources, crops, reviewed silhouette polygons, calibration and SHA-256 digests are
-recorded in `controller_catalog.json`. Original downloads and prepared cutouts
+recorded in `rosense/controller/catalog.json`. Original downloads and prepared cutouts
 stay in `.artwork/`, excluded from Git and source archives. Product imagery and
 trademarks belong to their respective owners and are not covered by the project's
 MIT license. RoSense is an independent project.
@@ -94,7 +94,7 @@ No visible desktop automation, controller input injection or hardware test was
 used. The catalog is a verified snapshot, not every possible regional release.
 
 `tools/build_icon.py` generates the original fallback controller mark using
-only the Python standard library. Those original PNG/ICO assets are in `assets/`.
+only the Python standard library. Those original PNG/ICO assets are in `rosense/assets/`.
 When product photos are cached, the application derives its local window icon
 from the selected photo. That derived icon is also excluded from Git.
 
@@ -110,3 +110,8 @@ RGB values are output effects rather than fields exposed to this application
 in an input snapshot. See the [SDL PS5 driver](https://github.com/libsdl-org/SDL/blob/release-3.4.20/src/joystick/hidapi/SDL_hidapi_ps5.c)
 and [LED setter](https://wiki.libsdl.org/SDL3/SDL_SetGamepadLED).
 RoSense does not set hardware LED colors as part of choosing an appearance.
+
+Documentation screenshots show the current app with a cached Chroma Pearl skin.
+Controller product imagery within those UI captures retains its original
+attribution above; the screenshot is not a separately licensed product asset.
+The capture tool requires that skin and no longer substitutes the fallback drawing.
