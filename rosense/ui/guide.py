@@ -64,9 +64,30 @@ class ShortcutGuide(ttk.Frame):
         self.font = font
         self.wrap = round(252*scale)
         ttk.Label(self, text='At your fingertips', style='Section.TLabel').pack(anchor='w')
+        ttk.Label(self, text='Productivity mode shortcuts · scroll for all controls',
+                  style='CardMuted.TLabel', font=(font, 9)).pack(anchor='w', pady=(4, 10))
+
+        viewport = ttk.Frame(self, style='Card.TFrame')
+        viewport.pack(fill='both', expand=True)
+        self.canvas = tk.Canvas(viewport, bg=PANEL, highlightthickness=0,
+                                width=round(320*scale), height=round(510*scale), takefocus=True)
+        scrollbar = ttk.Scrollbar(viewport, orient='vertical', command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side='right', fill='y', padx=(7, 0))
+        self.canvas.pack(side='left', fill='both', expand=True)
+        self.content = ttk.Frame(self.canvas, style='Card.TFrame')
+        window = self.canvas.create_window(0, 0, anchor='nw', window=self.content)
+        self.content.bind('<Configure>', lambda event:
+                          self.canvas.configure(scrollregion=self.canvas.bbox('all')))
+        self.canvas.bind('<Configure>', lambda event:
+                         self.canvas.itemconfigure(window, width=event.width))
+
+        switch_title = 'Switch apps' if sys.platform == 'darwin' else 'Switch apps / windows'
+        self.row('CREATE', switch_title,
+                 'Small button left of the touchpad. Tap: previous app. Hold: cycle; release: select.')
 
         self.section('FACE BUTTONS')
-        faces = ttk.Frame(self, style='Card.TFrame')
+        faces = ttk.Frame(self.content, style='Card.TFrame')
         faces.pack(fill='x')
         faces.columnconfigure((0, 1), weight=1, uniform='face_actions')
         for index, (button, action, name) in enumerate((
@@ -82,25 +103,53 @@ class ShortcutGuide(ttk.Frame):
             ttk.Label(info, text=name, style='CardMuted.TLabel',
                       font=(font, 9)).pack(anchor='w')
 
-        ttk.Frame(self, style='Card.TFrame', height=8).pack()
+        self.section('VOICE & APPS')
         for key, title, detail in (
                 ('R2', app.dictation_title, app.dictation_hint),
-                ('L2 ×2', 'Desktop command', 'Double-tap to speak. Press once to finish.'),
-                ('CREATE', 'Switch apps', 'Small left button. Hold to cycle; release to select.'),
-                ('L1 / R1', 'ChatGPT / Claude', 'Open or focus your AI apps.'),
-                ('L3 / R3', 'Cancel / Screenshot', 'R3 opens capture; press again for each corner.')):
+                ('L2 ×2', 'Desktop command', 'Double-tap L2, wait for Listening, speak. Press L2 once to finish.'),
+                ('L1', 'Open / focus ChatGPT', None),
+                ('R1', 'Open / focus Claude', None),
+                ('L3', 'Cancel / stop', 'Cancel command or capture. Request ChatGPT Stop when available.'),
+                ('R3', 'Screenshot region', 'Press; wait for crosshair. R3: first corner. R3 again: finish.')):
             self.row(key, title, detail)
 
         self.section('D-PAD')
-        explorer = 'Finder' if sys.platform == 'darwin' else 'File Explorer'
+        mac = sys.platform == 'darwin'
+        explorer = 'Finder' if mac else 'File Explorer'
         for direction, action in (('up', 'Browser'), ('down', 'Outlook'),
-                                  ('left', explorer), ('right', 'Minimize / Close')):
-            detail = ('1 press: minimize  ·  3 quick presses: close'
+                                  ('left', explorer), ('right', 'Minimize / Quit' if mac else 'Minimize / Close')):
+            detail = (('1 press: minimize · 3 quick presses: quit app' if mac else
+                       '1 press: minimize · 3 quick presses: close window')
                       if direction == 'right' else None)
             self.row('D-pad '+direction, action, detail, icon='dpad_'+direction)
 
+        self.section('STICKS & TOUCHPAD')
+        for key, title, detail in (
+                ('LEFT STICK', 'Scroll up / down', 'Tilt farther to scroll faster.'),
+                ('RIGHT STICK', 'Move pointer', 'Also positions screenshot corners.'),
+                ('TOUCHPAD', 'Point / click / drag', 'One finger: move. Tap or click: left-click. Hold click and move: drag.'),
+                ('2 FINGERS', 'Right-click / scroll / zoom', 'Tap or click: right-click. Move together: scroll. Spread / pinch: zoom.')):
+            self.row(key, title, detail)
+        ttk.Label(self.content, text='PS, Options, mute and Edge Fn/paddles have no RoSense mapping.',
+                  style='CardMuted.TLabel', font=(font, 9),
+                  wraplength=round(320*scale)).pack(anchor='w', pady=(8, 0))
+
+        # Bind only this guide, leaving the Preferences pane and desktop wheel alone.
+        def bind_wheel(widget):
+            widget.bind('<MouseWheel>', self.scroll, add='+')
+            for child in widget.winfo_children():
+                bind_wheel(child)
+        bind_wheel(self.canvas)
+        self.canvas.bind('<Prior>', lambda event: self.canvas.yview_scroll(-1, 'pages'))
+        self.canvas.bind('<Next>', lambda event: self.canvas.yview_scroll(1, 'pages'))
+
+    def scroll(self, event):
+        if event.delta:
+            self.canvas.yview_scroll(-1 if event.delta > 0 else 1, 'units')
+        return 'break'
+
     def section(self, text):
-        ttk.Label(self, text=text, style='CardMuted.TLabel',
+        ttk.Label(self.content, text=text, style='CardMuted.TLabel',
                   font=(self.font, 8, 'bold')).pack(anchor='w', pady=(10, 6))
 
     def icon(self, parent, button, size=34):
@@ -109,7 +158,7 @@ class ShortcutGuide(ttk.Frame):
         return tk.Label(parent, image=photo, bg=PANEL, borderwidth=0, highlightthickness=0)
 
     def row(self, key, title, detail, icon=None):
-        row = ttk.Frame(self, style='Card.TFrame')
+        row = ttk.Frame(self.content, style='Card.TFrame')
         row.pack(fill='x', pady=(0, 6))
         badge = ttk.Frame(row, style='Card.TFrame', width=round((36 if icon else 76)*self.scale))
         badge.pack(side='left', anchor='n', padx=(0, 10))
@@ -130,9 +179,18 @@ class ShortcutGuide(ttk.Frame):
             ttk.Label(title_parent, text=key, style='CardMuted.TLabel',
                       font=(self.font, 9)).pack(side='left', padx=(0, 10))
         args = {'textvariable': title} if isinstance(title, tk.Variable) else {'text': title}
-        ttk.Label(title_parent, **args, style='Card.TLabel', font=(self.font, 10, 'bold'),
-                  wraplength=self.wrap).pack(**({'side': 'left'} if icon else {'anchor': 'w'}))
+        title_label = ttk.Label(title_parent, **args, style='Card.TLabel',
+                                font=(self.font, 10, 'bold'), wraplength=self.wrap)
+        title_label.pack(**({'side': 'left'} if icon else {'anchor': 'w'}))
+        detail_label = None
         if detail is not None:
             args = {'textvariable': detail} if isinstance(detail, tk.Variable) else {'text': detail}
-            ttk.Label(info, **args, style='CardMuted.TLabel', font=(self.font, 9),
-                      wraplength=self.wrap).pack(anchor='w')
+            detail_label = ttk.Label(info, **args, style='CardMuted.TLabel',
+                                     font=(self.font, 9), wraplength=self.wrap)
+            detail_label.pack(anchor='w')
+        def fit_labels(event):
+            width = max(100, event.width - 4)
+            title_label.configure(wraplength=max(80, width - (100 if icon else 0)))
+            if detail_label is not None:
+                detail_label.configure(wraplength=width)
+        info.bind('<Configure>', fit_labels)

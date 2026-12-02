@@ -167,8 +167,12 @@ class DictationPreferences(ttk.Frame):
         self.behavior.set(text)
         self.app.provider_name.set(PROVIDERS[self.current_provider])
         self.app.dictation_title.set('Dictate with '+PROVIDERS[self.current_provider])
-        self.app.dictation_hint.set('Hold to speak. Release to finish.' if hold else
-                                   'Press R2 to start. Press again to stop.')
+        if hold:
+            hint = 'Hold to speak. Release to finish.'
+            hint += ' Double-press: hands-free.' if self.hands_free.get() else ' Double-press: off.'
+        else:
+            hint = 'Press R2 to start. Press again to stop.'
+        self.app.dictation_hint.set(hint)
         self.set_locked(self.locked)
 
     def set_locked(self, locked):

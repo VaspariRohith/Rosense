@@ -323,6 +323,7 @@ def build_interface(app):
     update_artwork_caption(app)
 
     guide = ShortcutGuide(dashboard, app, font, dpi_scale)
+    app.shortcut_guide = guide
     guide.grid(row=0, column=1, sticky='nsew')
 
     preferences.columnconfigure(0, weight=1, uniform='settings')
@@ -389,7 +390,7 @@ def build_interface(app):
     root.protocol('WM_DELETE_WINDOW', app.close)
     root.update_idletasks()
     width, height = root.winfo_reqwidth(), root.winfo_reqheight()
-    # The illustration can yield space; the complete shortcut guide must fit.
+    # Keep the illustration and scrollable guide viewport within the window.
     chrome = height - dashboard.winfo_reqheight()
     minimum_height = max(600, chrome + guide.winfo_reqheight())
     root.minsize(width, minimum_height)

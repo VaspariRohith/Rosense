@@ -75,6 +75,9 @@ with tempfile.TemporaryDirectory() as temp:
         app.diagnostics.set('Your controller. Your desktop. Ready when you are.')
         assert app.controller_view.photo is not None
         capture(root,'dashboard.png')
+        app.shortcut_guide.canvas.yview_moveto(1)
+        capture(root,'controls.png')
+        app.shortcut_guide.canvas.yview_moveto(0)
         def descendants(widget):
             yield widget
             for child in widget.winfo_children(): yield from descendants(child)

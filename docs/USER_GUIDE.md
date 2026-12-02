@@ -93,11 +93,18 @@ assume Windows screenshots or passing CI prove that a feature works on your Mac.
 | Finish (manual) | Select the visual finish. Remembered per model locally. Physical shell color and live LEDs are not detected. |
 | Activity/status text | Shows connection, dictation, screenshot/command state or a result/error. Check it when a command seems to do nothing. |
 | R2 bar and percentage | Current trigger travel, with activation threshold marker. It is not a microphone-volume meter. |
-| At your fingertips tile, right | Reference for face buttons, voice/app controls and each D-pad direction. It is a legend, not a set of clickable action buttons. |
+| At your fingertips tile, right | Create is first: the small button left of the touchpad switches apps/windows. Scroll this guide for individual voice/app buttons, D-pad actions, sticks and touchpad gestures. It is a reference, not a set of clickable action buttons. |
 | Bottom message | Guidance, action result or diagnostic status. Logs contain state/errors, not transcribed text. |
 | Exit RoSense | Stops remapping, closes controller access/helpers and exits normally. End external hands-free dictation first. |
 
 ### Preferences tab
+
+<details>
+<summary>See the guide's D-pad, stick and touchpad controls</summary>
+
+![In-app guide scrolled to D-pad, sticks and touchpad gestures](images/controls.png)
+
+</details>
 
 ![Dictation and pointer preferences](images/preferences.png)
 
