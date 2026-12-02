@@ -1,2 +1,6 @@
 # Optional photographic controller rendering. Input mapping uses the standard library.
 Pillow==13.0.0
+pywinauto==0.6.9; sys_platform == "win32"
+comtypes==1.5.0; sys_platform == "win32"
+pywin32==312; sys_platform == "win32"
+six==1.17.0; sys_platform == "win32"

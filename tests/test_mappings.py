@@ -70,9 +70,9 @@ class TestMappings(unittest.TestCase):
         self.assertEqual([e for e in self.events if e[0] == 'mouse'], [('mouse','LEFT',True)])
         self.assertTrue(any(e[0] == 'move' for e in self.events))
 
-    def test_trigger_switches_once_per_press_with_hysteresis(self):
+    def test_create_switches_once_per_press(self):
         for now, value in ((.1,.8),(.2,.8),(.3,.5),(.4,.3),(.5,.8)):
-            self.step(now, l2=value)
+            self.step(now, create=value > .4)
         self.step(.6)
         self.assertEqual(self.events.count(('key','TAB',True)), 2)
         self.assertEqual(self.engine.held_keys, set())

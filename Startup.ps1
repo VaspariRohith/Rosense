@@ -15,13 +15,14 @@ if ($Action -eq 'Status') {
     exit 0
 }
 if ($Action -eq 'Preview' -or $Action -eq 'Install') {
-    $python=Get-Content -LiteralPath (Join-Path $PSScriptRoot '.python-path') -TotalCount 1
+    $python=Get-Content -LiteralPath (Join-Path $PSScriptRoot '.python-path') -TotalCount 1 -Encoding UTF8
     if (-not (Test-Path -LiteralPath $python -PathType Leaf)) { throw 'Run Setup.bat first.' }
     $windowless=Join-Path (Split-Path -Parent $python) 'pythonw.exe'
     if (Test-Path -LiteralPath $windowless -PathType Leaf) { $python=$windowless }
     $arguments='"'+$scriptPath+'"'
 }
 if ($Action -eq 'Preview') {
+    [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
     [pscustomobject]@{TaskName=$taskName;TaskPath=$taskPath;User=$sid;RunLevel='Highest';
         LogonType='Interactive';Execute=$python;Arguments=$arguments;WorkingDirectory=$PSScriptRoot;
         Trigger='Current user logon';StartsRemapping=$false;RestartsAfterExit=$false} | ConvertTo-Json

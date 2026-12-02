@@ -228,7 +228,7 @@ class Applications:
             if self.user32.IsIconic(window):
                 self.user32.ShowWindowAsync(window, 9)
             focused = self.user32.SetForegroundWindow(window)
-            self.notice = f'{name}: focused' if focused else f'{name}: Windows blocked focus; use L2'
+            self.notice = f'{name}: focused' if focused else f'{name}: Windows blocked focus; use Create'
             return
         now = monotonic()
         if now - self.last_launch.get(name, -10) < 3:

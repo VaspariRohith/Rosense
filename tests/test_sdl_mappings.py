@@ -72,7 +72,7 @@ class TestSDLMapping(unittest.TestCase):
         self.assertEqual(self.windows[-1], ('close', (123, 456)))
 
     def test_touchpad_switch_is_not_raw_ps5_b11_or_microphone_b15(self):
-        for index in (4, 5, 6, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25):
+        for index in (5, 6, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25):
             self.buttons.add(index)
             self.step(.1)
             self.buttons.clear()
@@ -92,12 +92,12 @@ class TestSDLMapping(unittest.TestCase):
         self.axes[5] = 0
         self.step(.2)
         self.assertFalse(self.engine.held_keys)
-        self.axes[4] = 26000
+        self.buttons.add(4)
         self.step(.3)
         self.step(1)
         self.step(1.4)
         self.assertEqual(self.events.count(('key', 'TAB', True)), 3)
-        self.axes[4] = 0
+        self.buttons.clear()
         self.step(1.5)
         self.assertFalse(self.engine.held_keys)
 

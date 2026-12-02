@@ -252,3 +252,100 @@ PASS: 202 unit tests, including white detail/source preservation, cache revision
       legacy-layout rejection and shared touch/press projection.
 No input mappings changed. No visible windows, desktop automation or controller
 input injection used. Physical controller and Mac hardware checks remain manual.
+
+2026-12-01: Local desktop command-mode test build (not committed/pushed)
+PASS: 248 unit tests on Windows, including 46 new command-related tests plus
+      updated Create mappings. Parser, activation edges, analog hysteresis,
+      push-to-talk interlock, cancellation, stale results, helper authentication,
+      JSON bounds/EOF, focus guards, Unicode key releases, mocked Mac actions
+      and mocked Surfshark status verification are covered.
+PASS: Syntax compilation for the complete source; pip dependency consistency.
+PASS: pywinauto 0.6.9, comtypes 1.5.0, pywin32 312 and six 1.17.0 installed in
+      the existing local Python runtime; pywinauto imports on Python 3.14.
+PASS: Read-only native app discovery resolves Notepad, Microsoft Edge, Microsoft
+      Word, Microsoft Excel and Surfshark. Duplicate Office registrations fixed.
+PASS: Hidden native dashboard and capture/cancel widget checks. Dashboard minimum
+      962x860 at current scaling; command panel content fits its 650x360 minimum.
+PASS: Real normal-permission helper startup, JSON authentication and graceful
+      EOF cleanup with exit code 0. No recording, visible panel or action requested.
+PASS: Helper PowerShell syntax; read-only Explorer desktop COM object lookup.
+MEASURED: Idle hidden command helper working set 38.9 MiB, private memory 21.9 MiB.
+      This excludes Wispr, mapper, peak action-worker memory and GPU measurement.
+NOT TESTED: Elevated mapper to normal-permission helper handoff, live Wispr
+      transcript delivery/dismissal, physical L2/Create controller gestures,
+      real browser/Office app actions, installed Surfshark accessibility layout,
+      Task Manager regression, MacBook hardware and graceful exit with live audio.
+Manual test sequence and examples: COMMAND_TESTING.md. Architecture/limits:
+COMMAND_MODE.md. Source is maintained locally in both Windows/Mac checkouts;
+      no GitHub publication or CI run was requested before the user's tests.
+
+2026-12-02: Command vocabulary corrections after user testing
+USER-REPORTED: Notepad/browser/Surfshark launch and browser tab creation work.
+USER-REPORTED: Notepad tab/window phrases and bare "Connect to Denver" do nothing.
+CONFIRMED: Parser lacked app-qualified Notepad operations and required a Surfshark
+      suffix for location commands. No real Surfshark control failure was observed
+      during development; the bare phrase would not reach that adapter.
+CHANGED: Explicit Notepad tab/window commands; known-editor targeting for bare
+      new-tab/new-window commands; original-window reuse; Mac TextEdit equivalents.
+CHANGED: Bare location commands route to Surfshark; separate Quick-connect command;
+      accessible Locations navigation/search IDs; visible/enabled controls only;
+      combined connection status labels and no location-to-Quick-connect fallback.
+PASS: 260 automated tests on Windows; 12 new tests plus expanded parser cases.
+      Includes native shortcut dispatch, browser isolation, original editor window,
+      prepared Mac menu/window actions and mocked Surfshark status/Quick-connect.
+PASS: Complete source syntax compilation. Physical/controller/Wispr and Surfshark
+      connection verification for these changes remain user tests. Mac hardware
+      was not available. No visible desktop automation or network changes run.
+RESEARCH ONLY: Official Surfshark manual WireGuard setup and documented Windows
+      tunnel services. No credentials, VPN profiles, clients or services installed.
+Local source/test guide maintained in both checkouts. Not committed/pushed.
+
+2026-12-02: Surfshark country/city result activation
+USER-REPORTED / SCREENSHOT: Denver reaches the search field and appears beneath
+      United States, but does not connect. Search/transcription routing now works.
+CONFIRMED SOURCE LIMIT: The old adapter considered Button/ListItem controls whose
+      complete name was exactly Denver, then required Invoke. The actual UIA tree
+      has not been inspected; the screenshot establishes the visual row layout.
+CHANGED: Exact city labels/multiline country-city rows; search-column scoping;
+      composite-wrapper deduplication; bounded result retry; native Invoke or a
+      guarded click at live accessibility bounds, away from favorite controls.
+CHANGED: Physical screen-coordinate APIs; foreground/window-at-point checks;
+      physical-mouse guard; paired mouse-down/up with failed-release ownership
+      and helper-close retries. No pointer restoration after a submitted click.
+CHANGED: A city in the search results is no longer counted as connected-location
+      evidence. Existing connection elsewhere cannot verify the requested city.
+PASS: 284 automated tests on Windows, including 24 new result-row/input tests.
+      Fixtures cover country/city labels, row children, duplicate/ambiguous rows,
+      result loading, covered/moved targets, cancellation, partial input, release
+      retry, and separating current location from search text.
+PASS: Native physical-coordinate API bindings loaded without moving/clicking.
+      Real hidden idle helper authenticated and exited cleanly after the owned
+      mouse-release cleanup change; no recording or desktop action requested.
+NOT TESTED: Live Surfshark invocation/click/connection or these physical-coordinate
+      APIs on the user's monitor layout. No agent desktop clicks, controller
+      input injection or VPN/network changes were executed during development.
+Manual retest: COMMAND_TESTING.md, Country/city result-row fix. Both local repos
+      remain pending user testing and GitHub publication.
+
+2026-12-02: Public community-preview documentation and clean-source review
+USER-REPORTED: Latest Denver test still searches without connecting. Surfshark
+      remains known failing/experimental. Mac has only rough author testing,
+      many rough edges/bugs and requires much broader validation.
+CHANGED: New public user manual, full button/command tables, actual isolated UI
+      screenshots, Mac beta labels, experimental Surfshark notices, feedback form
+      and an unposted Reddit draft. Stale public validation claims removed.
+FIXED: Reproduced fresh PowerShell bootstrap failure caused by missing optional
+      Get-FileHash/Expand-Archive commands; replaced with .NET SHA-256/ZIP APIs.
+      Fixed UTF-8 interpreter paths and excluded virtualenvs from source compilation.
+PASS: Two reconstructed clean source trees with separate fresh Python environments
+      on Windows: actual setup, dependency imports/install, 285 tests, compile,
+      pip consistency, official SDL hash/load/version. No controller initialization.
+PASS: Official Mac SDL DMG download matches its pin; real Mac installation still
+      needs CI/real-device checks. No claim of broad Mac hardware validation.
+PASS: Three real app-only UI captures visually inspected using built-in art and
+      default/mock state; no desktop/private content or input injection. Relative
+      documentation links/images and candidate credential patterns checked.
+See RELEASE_AUDIT.md for scope, evidence and open limitations.
+PASS: Additional full bootstrap under a Unicode path, including ASCII-safe JSON
+      interpreter discovery, UTF-8 startup-preview output/path verification and
+      285 tests. Task Scheduler definitions only; no task registered or run.

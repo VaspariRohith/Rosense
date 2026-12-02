@@ -1,5 +1,9 @@
 # Touchpad click and screenshot lockout RCA
 
+Historical mapping note: the later local command-mode build moves app switching
+from L2 to Create and adds L2 double-tap command capture. The RCA below records
+the earlier failure and audit. Current behavior: [COMMAND_MODE.md](COMMAND_MODE.md).
+
 Date: 2026-12-01. Baseline: fa20acd. This report separates reproduced code
 defects from the physical-controller sequence, which has not been observed.
 

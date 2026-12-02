@@ -2,6 +2,10 @@
 
 Updated 2026-12-01.
 
+This file retains implementation/history notes. For current public setup,
+feature status and validation, use [USER_GUIDE.md](USER_GUIDE.md) and
+[RELEASE_AUDIT.md](RELEASE_AUDIT.md); older test counts below are historical.
+
 ## Task Manager and administrator windows
 
 Windows restricts SendInput to processes at the same or a lower integrity level.

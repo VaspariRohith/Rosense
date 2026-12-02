@@ -99,7 +99,7 @@ class TestInputRecovery(unittest.TestCase):
 
     def test_switching_apps_releases_a_held_touchpad_click(self):
         self.step(.1, click=True)
-        self.step(.2, click=True, l2=.8)
+        self.step(.2, click=True, create=True)
         self.step(.3)
         self.assertIsNone(self.engine.held_mouse)
         self.assertFalse(self.engine.held_keys)
@@ -134,12 +134,12 @@ class TestInputRecovery(unittest.TestCase):
         self.assertFalse(any(e[0] == 'mouse' for e in self.events))
 
     def test_l2_and_r2_escape_abandoned_capture_before_activating(self):
-        for trigger, expected in (('l2', {'ALT'}), ('r2', {'CTRL', 'WIN'})):
+        for trigger, expected in (('l2', set()), ('r2', {'CTRL', 'WIN'}), ('create', {'ALT'})):
             with self.subTest(trigger=trigger):
                 self.engine.cleanup()
                 self.step(0)
                 self.open_capture()
-                self.step(1.1, **{trigger: .8})
+                self.step(1.1, **{trigger: True if trigger == 'create' else .8})
                 self.assertEqual(self.engine.held_keys, expected)
                 self.engine.cleanup()
                 self.assertFalse(self.engine.held_keys)

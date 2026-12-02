@@ -65,7 +65,7 @@ class TestMacOutput(unittest.TestCase):
         engine.switch_shortcut = ('CMD', 'TAB')
         engine.snip_shortcut = ('CTRL', 'CMD', 'SHIFT', '4')
         engine.step(Frame(), 0)
-        engine.step(Frame(square=True, l2=.8), .1)
+        engine.step(Frame(square=True, create=True), .1)
         self.assertIn(('key','CMD',True), events)
         self.assertIn(('key','TAB',True), events)
         self.assertNotIn(('key','CTRL',True), events)

@@ -1,0 +1,54 @@
+name: Bug report or beta feedback
+description: Report a problem, a successful setup, or feedback for the Mac beta.
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing RoSense. Mac is early beta; Surfshark connection controls are experimental and known unreliable.
+        Do not include private dictation, documents, account details, serial numbers, VPN credentials or full local settings.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - macOS (early beta)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS, source version and launcher
+      description: OS version, commit/download date, and standard/admin/Mac launcher. Mac model/chip and Python version help.
+    validations:
+      required: true
+  - type: dropdown
+    id: controller
+    attributes:
+      label: Controller
+      options:
+        - DualSense
+        - DualSense Edge
+        - No controller / typed test only
+        - Other
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Bluetooth
+        - USB
+        - Not applicable
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result and actual result
+      description: Include the exact harmless phrase/button sequence, RoSense status/error, and whether typed Preview/Run works. Mention other remappers/Steam mappings.
+    validations:
+      required: true
+  - type: textarea
+    id: working
+    attributes:
+      label: What works on your setup?
+      description: Specific successes are useful, especially for Mac beta testing. Review/redact images or logs before sharing.

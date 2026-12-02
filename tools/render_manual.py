@@ -1,0 +1,102 @@
+"""Capture only an isolated RoSense preview HWND; never grab the desktop."""
+import ctypes as C
+from ctypes import wintypes as W
+from pathlib import Path
+import sys
+import tempfile
+import tkinter as tk
+from tkinter import ttk
+from unittest.mock import Mock, patch
+
+ROOT = Path(__file__).resolve().parents[1]
+if sys.platform != 'win32':
+    raise SystemExit('Documentation HWND capture is Windows-only; no desktop capture fallback.')
+sys.path.insert(0,str(ROOT))
+from PIL import ImageGrab
+from app import App
+from command_helper import CommandWindow
+from dictation_settings import defaults
+from commands import load_preferences
+from shortcut_guide import button_artwork
+import shortcuts
+
+DEST = ROOT/'docs/images'
+DEST.mkdir(parents=True,exist_ok=True)
+user = C.WinDLL('user32',use_last_error=True)
+for name,args,result in (
+    ('GetAncestor',[W.HWND,W.UINT],W.HWND),
+    ('GetWindowLongPtrW',[W.HWND,C.c_int],C.c_ssize_t),
+    ('SetWindowLongPtrW',[W.HWND,C.c_int,C.c_ssize_t],C.c_ssize_t),
+    ('SetWindowPos',[W.HWND,W.HWND,C.c_int,C.c_int,C.c_int,C.c_int,W.UINT],W.BOOL),
+):
+    fn=getattr(user,name); fn.argtypes=args; fn.restype=result
+
+
+def capture(root,name):
+    root.update_idletasks()
+    width=max(root.winfo_reqwidth(),root.minsize()[0])
+    height=max(root.winfo_reqheight(),root.minsize()[1])
+    hwnd=user.GetAncestor(root.winfo_id(),2)
+    style=user.GetWindowLongPtrW(hwnd,-20)
+    user.SetWindowLongPtrW(hwnd,-20,style|0x08000000|0x80)  # NOACTIVATE + TOOLWINDOW
+    root.attributes('-alpha',0.0)  # Invisible preview; no foreground or input capture.
+    root.geometry(f'{width}x{height}+100+100')
+    root.deiconify()
+    user.SetWindowPos(hwnd,None,100,100,width,height,0x0010|0x0004)
+    for _ in range(4): root.update()
+    picture=ImageGrab.grab(window=hwnd)  # Mandatory own HWND; no screen fallback.
+    if len(picture.getcolors(picture.width*picture.height) or []) < 30:
+        raise RuntimeError('Own-window capture did not contain the rendered UI')
+    picture.save(DEST/name,optimize=True)
+    root.withdraw()
+    print(name,picture.size)
+
+
+with tempfile.TemporaryDirectory() as temp:
+    directory=Path(temp)
+    with patch.object(shortcuts,'CONFIG',directory/'apps.json'), \
+         patch.object(shortcuts,'discover_windows_apps',return_value={}), \
+         patch.object(shortcuts.winreg,'OpenKey',side_effect=OSError('Preview uses defaults')):
+        settings=shortcuts.load_settings()
+    root=tk.Tk(); root.withdraw(); root.tk.call('tk','scaling',4/3)
+    output=Mock(); output.modifiers_clear.return_value=True
+    apps=Mock(); apps.notice=''; apps.capture_window.return_value=None
+    with patch('app.DesktopInput',return_value=output), \
+         patch('app.DesktopApplications',return_value=apps), \
+         patch('app.load_settings',return_value=settings), \
+         patch('app.load_preferences',return_value=defaults()), \
+         patch('windows_access.is_elevated',return_value=False), \
+         patch('ui.load_photo',return_value=None), \
+         patch('ui.selected_finish',return_value='Chroma Pearl'):
+        app=App(root)
+    try:
+        app.diagnostics.set('Documentation preview · input disabled · built-in illustration')
+        capture(root,'dashboard.png')
+        def descendants(widget):
+            yield widget
+            for child in widget.winfo_children(): yield from descendants(child)
+        notebook=next(widget for widget in descendants(root) if isinstance(widget,ttk.Notebook))
+        notebook.select(1)
+        capture(root,'preferences.png')
+        assert app.sdl is None and not app.enabled and output.call_count==0
+    finally: app.close()
+
+    root=tk.Tk(); root.withdraw(); root.tk.call('tk','scaling',4/3)
+    peer=Mock(); peer.poll.return_value=[]
+    desktop=Mock()
+    with patch('command_helper.DesktopActions',return_value=desktop), \
+         patch('command_helper.load_preferences',return_value=load_preferences(directory/'commands.json')):
+        panel=CommandWindow(root,peer)
+    try:
+        panel.capture.phase='preview'
+        panel.status.set('Typed preview · nothing executes until you choose Run typed command')
+        panel.text.insert('1.0','Open a new tab in Notepad')
+        panel.finish_button.configure(state='disabled')
+        capture(root,'commands.png')
+        desktop.execute.assert_not_called()
+        desktop.input.assert_not_called()
+    finally: panel.close()
+
+for button in ('cross','circle','square','triangle','dpad_up','dpad_down','dpad_left','dpad_right'):
+    button_artwork(button,32).save(DEST/(button+'.png'))
+print('Documentation images contain only the isolated RoSense preview; no input/recording/controller used.')

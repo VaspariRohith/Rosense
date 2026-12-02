@@ -198,11 +198,13 @@ class TestStartupPreview(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
             shutil.copyfile(Path(__file__).resolve().parent.parent/'Startup.ps1',root/'Startup.ps1')
-            (root/'.python-path').write_text(sys.executable)
+            (root/'.python-path').write_text(sys.executable,encoding='utf-8')
             result=subprocess.run(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass',
                                    '-File',str(root/'Startup.ps1'),'-Action','Preview'],
-                                  capture_output=True,text=True,check=True,timeout=20)
+                                  capture_output=True,encoding='utf-8',check=True,timeout=20)
             plan=json.loads(result.stdout)
+            expected=Path(sys.executable).with_name('pythonw.exe')
+            self.assertEqual(Path(plan['Execute']),expected if expected.exists() else Path(sys.executable))
             self.assertEqual(plan['RunLevel'],'Highest')
             self.assertEqual(plan['LogonType'],'Interactive')
             self.assertFalse(plan['StartsRemapping'])
@@ -213,7 +215,7 @@ class TestStartupPreview(unittest.TestCase):
             # Construct native CIM objects only. Never register, run or remove a task.
             command="""
 $ErrorActionPreference='Stop'
-$rosensePlan=Get-Content -LiteralPath $env:ROSENSE_TASK_PREVIEW | ConvertFrom-Json
+$rosensePlan=Get-Content -LiteralPath $env:ROSENSE_TASK_PREVIEW -Encoding UTF8 | ConvertFrom-Json
 $rosenseAction=New-ScheduledTaskAction -Execute $rosensePlan.Execute -Argument $rosensePlan.Arguments -WorkingDirectory $rosensePlan.WorkingDirectory
 $rosenseTrigger=New-ScheduledTaskTrigger -AtLogOn -User $rosensePlan.User
 $rosensePrincipal=New-ScheduledTaskPrincipal -UserId $rosensePlan.User -LogonType Interactive -RunLevel Highest

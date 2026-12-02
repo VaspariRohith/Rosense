@@ -1,5 +1,6 @@
 """Install the pinned official universal SDL framework beside RoSense."""
 import ctypes
+import argparse
 import hashlib
 from pathlib import Path
 import shutil
@@ -14,6 +15,9 @@ ROOT = Path(__file__).resolve().parent
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--skip-artwork', action='store_true', help='Use the built-in illustration; skip optional product-image downloads.')
+    args = parser.parse_args()
     if sys.platform != 'darwin' or sys.version_info < (3, 12) or sys.maxsize < 2**32:
         raise SystemExit('Use macOS with 64-bit Python 3.12+ from python.org, including Tk.')
     import tkinter
@@ -48,11 +52,11 @@ def main():
         raise RuntimeError('Expected SDL 3.4.20')
     subprocess.run([sys.executable, '-m', 'pip', 'install', '-r', 'requirements.txt'],
                    cwd=ROOT, check=True)
-    subprocess.run([sys.executable, 'controller_art.py'], cwd=ROOT, check=True)
+    if not args.skip_artwork:
+        subprocess.run([sys.executable, 'controller_art.py'], cwd=ROOT, check=True)
     subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'],
                    cwd=ROOT, check=True)
-    subprocess.run([sys.executable, '-m', 'py_compile', 'app.py', 'dictation_settings.py', 'dictation_ui.py', 'keycodes.py', 'ui.py', 'controller_art.py', 'controller_visual.py', 'engine.py',
-                    'sdl_backend.py', 'mac_input.py', 'mac_shortcuts.py', 'shortcuts.py', 'chat_cancel.py'],
+    subprocess.run([sys.executable, '-m', 'compileall', '-q', '-x', r'[.]runtime|[.]git|[.]venv', '.'],
                    cwd=ROOT, check=True)
     (ROOT / '.python-path.macos').write_text(sys.executable, encoding='utf-8')
     print('Setup complete. Open Launch.command. Enable Accessibility for Terminal/Python.')

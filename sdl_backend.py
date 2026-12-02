@@ -15,13 +15,14 @@ SDL_GAMEPAD_BUTTON_EAST = 1
 SDL_GAMEPAD_BUTTON_LEFT_STICK = 7
 SDL_GAMEPAD_BUTTON_RIGHT_STICK = 8
 SDL_GAMEPAD_BUTTON_TOUCHPAD = 20
+SDL_GAMEPAD_BUTTON_BACK = 4  # DualSense Create; GUIDE (5) remains unassigned.
 # Normalized SDL3 gamepad IDs, not the device's raw HID button numbers.
 # In the PS5 HID mapping raw b11 becomes normalized TOUCHPAD (20), not D-pad up.
 BUTTONS = {'cross': SDL_GAMEPAD_BUTTON_SOUTH, 'circle': SDL_GAMEPAD_BUTTON_EAST,
            'square': 2, 'triangle': 3, 'l3': SDL_GAMEPAD_BUTTON_LEFT_STICK,
            'r3': SDL_GAMEPAD_BUTTON_RIGHT_STICK, 'l1': 9, 'r1': 10,
            'up': 11, 'down': 12, 'left': 13, 'right': 14,
-           'click': SDL_GAMEPAD_BUTTON_TOUCHPAD}
+           'click': SDL_GAMEPAD_BUTTON_TOUCHPAD, 'create': SDL_GAMEPAD_BUTTON_BACK}
 SDL_JOYSTICK_CONNECTION_WIRED = 1
 SDL_JOYSTICK_CONNECTION_WIRELESS = 2
 SDL_VERSION = 3_004_020
