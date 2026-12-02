@@ -8,6 +8,8 @@
 
 [Every button](README.md#your-controller-cheat-sheet) · [Try dictation and commands](README.md#try-it-vibe-code-from-your-controller) · [Full manual](docs/USER_GUIDE.md) · [Feedback](https://github.com/VaspariRohith/Rosense-Mac/issues)
 
+[Why I built RoSense: from a voice remote idea to a PlayStation-powered desktop remote](README.md#why-i-built-rosense).
+
 ## A two-button voice workflow
 
 | Want to… | Do this |

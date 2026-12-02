@@ -22,6 +22,16 @@ RoSense brings the fun of a controller to the things you do between gaming sessi
 
 Choose a controller finish and see button presses, stick motion and touch contacts on the controller itself. DualSense and DualSense Edge have their own visual catalogs. Finish selection is manual; physical shell color is not detected.
 
+## Why I built RoSense
+
+It started with a simple idea: **a small remote with a voice button and an Enter button.** I wanted to speak a prompt, send it, and keep going without reaching for the keyboard every time.
+
+Then I thought, *what if I added a trackpad too?* That was when I realized my PlayStation controller already had a touchpad, sticks, triggers and plenty of buttons.
+
+**My PlayStation controller already had the pieces I was looking for.**
+
+So I turned it into RoSense. A voice button and Enter grew into a desktop remote for navigating, dictating, switching apps and giving commands. Now vibe coding feels a little more like playing a game.
+
 ## Your controller cheat sheet
 
 **Enable productivity mode first.** These mappings work while it is enabled. L3/R3 mean clicking the stick. **Create** is the small button to the left of the touchpad.
