@@ -85,7 +85,8 @@ class ShortcutGuide(ttk.Frame):
         ttk.Frame(self, style='Card.TFrame', height=8).pack()
         for key, title, detail in (
                 ('R2', app.dictation_title, app.dictation_hint),
-                ('L2', 'Switch apps', 'Hold to cycle. Release to select.'),
+                ('L2 ×2', 'Desktop command', 'Double-tap to speak. Press once to finish.'),
+                ('CREATE', 'Switch apps', 'Small left button. Hold to cycle; release to select.'),
                 ('L1 / R1', 'ChatGPT / Claude', 'Open or focus your AI apps.'),
                 ('L3 / R3', 'Cancel / Screenshot', 'R3 opens capture; press again for each corner.')):
             self.row(key, title, detail)

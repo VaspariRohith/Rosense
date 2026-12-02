@@ -26,22 +26,25 @@ class Frame:
     down: bool = False
     left: bool = False
     right: bool = False
+    create: bool = False  # SDL BACK: small Create button left of the touchpad.
     left_x: float = 0  # Visual telemetry only. Horizontal left-stick motion has no mapping.
 
     def neutral(self):
         return (self.r2 < .15 and self.l2 < .15 and abs(self.left_y) <= STICK_DEADZONE
                 and hypot(self.right_x, self.right_y) <= .15
                 and not any((self.cross,self.circle,self.l3,self.r3,self.click,self.fingers,
-                             self.l1,self.r1,self.square,self.triangle,self.up,self.down,self.left,self.right)))
+                             self.l1,self.r1,self.square,self.triangle,self.up,self.down,self.left,self.right,self.create)))
 
 class Engine:
     def __init__(self, emit, modifiers_clear=lambda: True, activate=lambda name: None,
                  start_screenshot=None, capture_window=lambda: None, control_window=lambda action, target: None,
-                 stop_chat=lambda: None, watch_screenshot=lambda: None):
+                 stop_chat=lambda: None, watch_screenshot=lambda: None,
+                 command_action=lambda action: None):
         self.emit = emit
         self.modifiers_clear = modifiers_clear
         self.activate = activate
         self.stop_chat = stop_chat
+        self.command_action = command_action
         self.capture_window = capture_window
         self.control_window = control_window
         self.window_press_window = .6
@@ -103,6 +106,10 @@ class Engine:
         self.snip_deadline = None
         self.snip_watch = None
         self.l2_pressed = False
+        self.command_first_tap = None
+        self.command_press_at = None
+        self.command_press_valid = False
+        self.command_double_window = .4
         self.switch_repeat_at = None
         self.pointer_at = None
         self.right_remainder = [0., 0.]
@@ -200,8 +207,7 @@ class Engine:
                 self.trigger_blocked = True
 
     def switch_apps(self, frame, now):
-        if frame.l2 <= self.release_threshold:
-            self.l2_pressed = False
+        if not frame.create:
             if self.mode == 'APP_SWITCHER':
                 for key in reversed(self.switch_shortcut[:-1]):
                     self.key(key, False)
@@ -213,8 +219,7 @@ class Engine:
                 self.pulse(self.switch_shortcut[-1])
                 self.switch_repeat_at = now + self.switch_repeat_interval
             return True
-        if frame.l2 >= self.threshold and not self.l2_pressed:
-            self.l2_pressed = True
+        if frame.create and not self.prev.create:
             if (self.mode == 'IDLE' and not self.trigger and not self.trigger_blocked
                     and frame.r2 < self.threshold and self.modifiers_clear()):
                 self.finish_drag()
@@ -227,7 +232,54 @@ class Engine:
                 return True
         return False
 
+    def command_input(self, frame, now):
+        if frame.l2 <= self.release_threshold and self.l2_pressed:
+            self.l2_pressed = False
+            if (self.mode == 'IDLE' and self.command_press_at is not None
+                    and self.command_press_valid
+                    and now-self.command_press_at <= .25):
+                self.command_first_tap = now
+            else:
+                self.command_first_tap = None
+            self.command_press_at = None
+            self.command_press_valid = False
+        if self.command_first_tap is not None and now-self.command_first_tap > self.command_double_window:
+            self.command_first_tap = None
+        if frame.l2 >= self.threshold and not self.l2_pressed:
+            self.l2_pressed = True
+            self.command_press_at = now
+            self.command_press_valid = False
+            if self.mode == 'COMMAND':
+                self.command_action('finish')
+            elif (self.mode == 'IDLE' and not self.trigger and not self.trigger_blocked
+                  and not self.r2_latched and not self.dictation_toggle_active
+                  and frame.r2 < self.release_threshold and self.modifiers_clear()):
+                self.command_press_valid = True
+                if self.command_first_tap is not None:
+                    self.command_first_tap = None
+                    self.command_press_at = None
+                    self.command_press_valid = False
+                    self.finish_drag()
+                    self.pending_dictation_at = self.dictation_double_at = None
+                    self.window_gesture = self.gesture = None
+                    self.repeat_at = None
+                    self.mode = 'COMMAND'
+                    self.command_action('start')
+            else:
+                self.command_first_tap = None
+        if self.mode == 'COMMAND':
+            self.prev = frame
+            return True
+        if (frame.r2 >= self.threshold or frame.create or any((frame.l1,frame.r1,frame.up,
+                frame.down,frame.left,frame.right,frame.cross,frame.circle,frame.square,frame.triangle,frame.r3))):
+            self.command_first_tap = None
+            self.command_press_valid = False
+        return False
+
     def cancel(self):
+        if self.mode == 'COMMAND':
+            self.cleanup()
+            return
         # Escape reaches the drag/overlay before mouse-up can commit selection.
         cancel_chat = (self.mode == 'IDLE' and not self.trigger and not self.trigger_blocked
                        and not self.dictation_toggle_active and self.pending_dictation_at is None
@@ -278,7 +330,7 @@ class Engine:
         if not (frame.r3 and not self.prev.r3):
             command = any(getattr(frame, name) and not getattr(self.prev, name)
                           for name in ('l1', 'r1', 'up', 'down', 'left', 'right',
-                                       'cross', 'circle', 'square', 'triangle'))
+                                       'cross', 'circle', 'square', 'triangle', 'create'))
             trigger = ((frame.l2 >= self.threshold and self.prev.l2 < self.threshold)
                        or (frame.r2 >= self.threshold and self.prev.r2 < self.threshold))
             if command or trigger:
@@ -339,6 +391,11 @@ class Engine:
         # Release only keys owned by this engine, modifiers in reverse order.
         self.armed = False
         errors = []
+        if self.mode == 'COMMAND':
+            try:
+                self.command_action('cancel')
+            except Exception as error:
+                errors.append(error)
         if self.mode.startswith('SNIP') or self.mode == 'APP_SWITCHER':
             try:
                 self.pulse('ESC')
@@ -367,6 +424,8 @@ class Engine:
             return
         if self.maintain_screenshot(f, now):
             self.prev = f
+            return
+        if self.command_input(f, now):
             return
         if self.switch_apps(f, now):
             self.window_gesture = None

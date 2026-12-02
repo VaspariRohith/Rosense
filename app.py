@@ -12,6 +12,7 @@ from shortcuts import Applications, load_settings
 from chat_cancel import ChatCancel
 from dictation_settings import load_preferences, PROVIDERS
 from diagnostics import log, state, configure as configure_diagnostics
+from command_mode import CommandMode
 if sys.platform == 'darwin':
     from mac_input import MacInput as DesktopInput
     from mac_shortcuts import MacApplications as DesktopApplications
@@ -22,11 +23,11 @@ else:
 class App:
     def __init__(self,root):
         self.root = root
-        root.title('RoSense | DualSense productivity')
+        root.title('RoSense Beta | macOS' if sys.platform == 'darwin' else 'RoSense | DualSense productivity')
         output = DesktopInput()
         self.output = output
         self.access_blocked = False
-        self.access_mode = 'macOS'
+        self.access_mode = 'macOS · BETA'
         if sys.platform == 'win32':
             from windows_access import is_elevated
             self.access_mode = 'Windows · ' + ('Administrator' if is_elevated() else 'Standard')
@@ -40,6 +41,8 @@ class App:
                                action, target, self.engine.shortcut_pulse),
                            self.chat_cancel.request,
                            getattr(output, 'watch_screenshot', lambda: None));self.sdl=None;self.enabled=False;self.closed=False;self.tick_id=None
+        self.commands = CommandMode(self.engine, self.applications)
+        self.engine.command_action = self.commands.request
         self.engine.window_press_window = settings['window_triple_press_ms'] / 1000
         self.engine.switch_initial_delay = settings['switch_initial_delay_ms'] / 1000
         self.engine.switch_repeat_interval = settings['switch_repeat_interval_ms'] / 1000
@@ -94,6 +97,11 @@ class App:
             previous = state(self.engine, self.sdl.pad is not None)
             frame=self.sdl.poll();self.status.set(self.sdl.status())
             self.diagnostics.set(self.process_frame(frame, time.monotonic()))
+            commands = getattr(self, 'commands', None)
+            if commands is not None and frame is not None and not self.access_blocked:
+                commands.poll()
+                if commands.notice:
+                    self.diagnostics.set(commands.notice)
             current = state(self.engine, frame is not None)
             if current != previous:
                 log.info('Input state (connected, armed, mode, key count, mouse, owner, blocked): %s -> %s',
@@ -117,12 +125,22 @@ class App:
             return ('Input paused over a protected window. Use administrator launch '
                     'for Task Manager; return to another window to resume.')
         if frame is None:
+            commands = getattr(self, 'commands', None)
+            if commands is not None and (commands.peer or commands.listener):
+                commands.close()
             if self.engine.armed or self.engine.held_keys or self.engine.held_mouse:
                 self.engine.cleanup()
             return 'Pair the controller over Bluetooth. Release all controls on reconnect.'
         self.engine.step(frame, now)
-        return (self.engine.notice or self.applications.notice or
+        return (getattr(getattr(self, 'commands', None), 'notice', '') or
+                self.engine.notice or self.applications.notice or
                 'Exit before gaming. Closing RoSense stops all remapping.')
+
+    def show_commands(self):
+        if not self.enabled or not self.sdl or self.sdl.pad is None:
+            messagebox.showinfo('Desktop commands', 'Enable productivity mode and connect your controller first.')
+            return
+        self.commands.show()
 
     def input_allowed(self):
         """Pause at an integrity boundary, retaining failed releases for retry."""
@@ -149,6 +167,12 @@ class App:
         tick_id, self.tick_id = self.tick_id, None
         backend, self.sdl = self.sdl, None
         errors = []
+        commands = getattr(self, 'commands', None)
+        if commands is not None:
+            try:
+                commands.close()
+            except Exception as error:
+                errors.append(f'Could not close command helper: {error}')
         chat_cancel = getattr(self, 'chat_cancel', None)
         if chat_cancel is not None:
             try:

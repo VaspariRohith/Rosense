@@ -27,6 +27,7 @@ class MacInput:
             'CGEventCreateScrollWheelEvent2': (C.c_void_p, [C.c_void_p, C.c_uint32,
                                                        C.c_uint32, C.c_int32, C.c_int32, C.c_int32]),
             'CGEventSetFlags': (None, [C.c_void_p, C.c_uint64]),
+            'CGEventKeyboardSetUnicodeString': (None, [C.c_void_p, C.c_ulong, C.POINTER(C.c_uint16)]),
             'CGEventSetIntegerValueField': (None, [C.c_void_p, C.c_uint32, C.c_int64]),
             'CGEventPost': (None, [C.c_uint32, C.c_void_p]),
             'CGEventSourceFlagsState': (C.c_uint64, [C.c_int32]),
@@ -71,6 +72,18 @@ class MacInput:
             self.cg.CGEventPost(0, event)
         finally:
             self.cf.CFRelease(event)
+
+    def type_text(self, text, guard=lambda: None):
+        for character in text:
+            guard()
+            encoded = character.encode('utf-16-le')
+            units = (C.c_uint16 * (len(encoded)//2)).from_buffer_copy(encoded)
+            for down in (True, False):
+                event = self.cg.CGEventCreateKeyboardEvent(None, 0, down)
+                if not event:
+                    raise OSError('Could not create Unicode keyboard input')
+                self.cg.CGEventKeyboardSetUnicodeString(event, len(units), units)
+                self.post(event, flags=0)
 
     def __call__(self, kind, a, b):
         if kind == 'key':

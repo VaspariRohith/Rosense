@@ -65,7 +65,7 @@ class ControllerView(tk.Canvas):
         oval((72, 272, 448, 306), fill=INSET, outline='')
         for x, name in ((113, 'l2'), (345, 'r2')):
             rect((x, 38, x + 62, 66), fill=LINE, outline='', tags=name)
-            label(x + 31, 25, 'L2 / SWITCH' if name == 'l2' else 'R2 / DICTATE', size=10)
+            label(x + 31, 25, 'L2 / COMMAND' if name == 'l2' else 'R2 / DICTATE', size=10)
         for x, name in ((102, 'l1'), (342, 'r1')):
             rect((x, 68, x + 76, 83), fill='#6c8190', outline='', tags=name)
             item = label(x+38, 75, name.upper(), TEXT, 9)
@@ -238,10 +238,12 @@ def build_interface(app):
     title = ttk.Frame(header)
     title.pack(side='left')
     ttk.Label(title, text='RoSense', style='Title.TLabel').pack(anchor='w')
-    ttk.Label(title, text='Your controller. Your desktop.', style='Muted.TLabel').pack(anchor='w')
+    ttk.Label(title, text='Mac beta · early testing' if sys.platform == 'darwin'
+              else 'Your controller. Your desktop.', style='Muted.TLabel').pack(anchor='w')
     app.toggle = ttk.Button(header, text='Enable productivity mode', style='Enable.TButton',
                             command=app.switch)
     app.toggle.pack(side='right', padx=(18, 0))
+    ttk.Button(header, text='Commands', command=app.show_commands).pack(side='right')
     app.state_badge = tk.Label(header, text='  DISABLED  ', bg=LINE, fg=MUTED,
                               font=(font, 9, 'bold'), pady=6)
     app.state_badge.pack(side='right')
@@ -461,6 +463,7 @@ def refresh_interface(app, frame=None, force=False):
     app.toggle.config(style='TButton' if app.enabled else 'Enable.TButton')
     activity = {
         'IDLE': 'Desktop navigation', 'APP_SWITCHER': 'Switching apps',
+        'COMMAND': 'Desktop command · L2 finishes · L3 cancels',
         'SNIP_OPENING': 'Opening capture · L3 cancels',
         'SNIP_READY': 'R3 for first corner, or click and drag · L3 cancels',
         'SNIP_DRAGGING': 'R3 or release touchpad to finish · L3 cancels',

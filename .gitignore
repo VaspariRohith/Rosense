@@ -24,3 +24,5 @@ SDL3.framework/
 .appearance.tmp
 dictation_settings*.json
 dictation_settings*.tmp
+command_settings*.json
+command_settings*.tmp
