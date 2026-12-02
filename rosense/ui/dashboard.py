@@ -209,9 +209,19 @@ def build_interface(app):
     style.configure('Enable.TButton', background=ACCENT, foreground=BG)
     style.map('Enable.TButton', background=[('pressed', '#44bd97'), ('active', '#a0f1d7')])
     style.configure('TNotebook', background=BG, borderwidth=0, tabmargins=(0, 6, 0, 12))
-    style.configure('TNotebook.Tab', background=BG, foreground=MUTED, padding=(18, 9))
-    style.map('TNotebook.Tab', background=[('selected', PANEL)],
-              foreground=[('selected', ACCENT)])
+    style.configure('TNotebook.Tab', background=BG, foreground=MUTED,
+                    borderwidth=0, relief='flat', padding=(16, 7))
+    # Clam's inherited selected-state padding overrides configure(), which made
+    # the active tab smaller. Set both states explicitly, including its edges.
+    style.map('TNotebook.Tab',
+              padding=[('selected', (24, 12)), ('!selected', (16, 7))],
+              font=[('selected', (font, 11, 'bold')), ('!selected', (font, 10))],
+              expand=[('selected', (0, 0, 0, 0)), ('!selected', (0, 0, 0, 0))],
+              background=[('selected', PANEL), ('active', INSET), ('!selected', BG)],
+              foreground=[('selected', ACCENT), ('active', TEXT), ('!selected', MUTED)],
+              bordercolor=[('selected', PANEL), ('!selected', BG)],
+              lightcolor=[('selected', PANEL), ('!selected', BG)],
+              darkcolor=[('selected', PANEL), ('!selected', BG)])
     style.configure('TCombobox', fieldbackground=INSET, background=LINE,
                     foreground=TEXT, arrowcolor=ACCENT, padding=7)
     style.map('TCombobox', fieldbackground=[('readonly', INSET), ('disabled', PANEL)],
