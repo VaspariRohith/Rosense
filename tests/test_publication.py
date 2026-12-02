@@ -1,5 +1,5 @@
 import unittest
-from tools.check_publication import inspect_path, inspect_text
+from tools.check_publication import inspect_identity, inspect_path, inspect_text
 
 
 class TestPublicationChecks(unittest.TestCase):
@@ -18,3 +18,10 @@ class TestPublicationChecks(unittest.TestCase):
             self.assertTrue(inspect_path(name), name)
         self.assertFalse(inspect_path('rosense/controller/catalog.json'))
         self.assertFalse(inspect_path('docs/USER_GUIDE.md'))
+
+    def test_commit_names_use_handles_and_emails_use_no_reply(self):
+        email = '1+RoSense@users.noreply.github.com'
+        self.assertEqual(inspect_identity('RoSense', email), set())
+        self.assertIn('commit name must use its public GitHub handle', inspect_identity('Private display name', email))
+        self.assertIn('commit identity must use GitHub no-reply email', inspect_identity('RoSense', 'person'+'@private.invalid'))
+        self.assertIn('automation must not author commits', inspect_identity('automation[bot]', email))

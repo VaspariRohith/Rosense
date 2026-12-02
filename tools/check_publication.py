@@ -41,6 +41,19 @@ def inspect_path(name):
             path.suffix.lower() in {'.log', '.pem', '.key', '.p12', '.pfx', '.bundle', '.sqlite', '.sqlite3'})
 
 
+def inspect_identity(name, email):
+    reasons = set()
+    if '[bot]' in name.lower():
+        reasons.add('automation must not author commits')
+    if not email.endswith('@users.noreply.github.com'):
+        reasons.add('commit identity must use GitHub no-reply email')
+    else:
+        handle = email.split('@')[0].split('+')[-1]
+        if name.casefold() != handle.casefold():
+            reasons.add('commit name must use its public GitHub handle')
+    return reasons
+
+
 def check(git='git', history=False):
     def run(*args):
         return subprocess.check_output([git, '-C', str(ROOT), *args], stderr=subprocess.PIPE)
@@ -56,10 +69,8 @@ def check(git='git', history=False):
         entries = run('log', '--all', '--format=%H%x00%an%x00%ae%x00%cn%x00%ce').decode('utf-8').splitlines()
         for entry in entries:
             sha, author, email, committer, committer_email = entry.split('\0')
-            if '[bot]' in author.lower() or '[bot]' in committer.lower():
-                problems.append(sha[:12] + ': automation must not author commits')
-            if any(not value.endswith('@users.noreply.github.com') for value in (email, committer_email)):
-                problems.append(sha[:12] + ': commit identity must use GitHub no-reply email')
+            reasons = inspect_identity(author, email) | inspect_identity(committer, committer_email)
+            problems.extend(sha[:12]+': '+reason for reason in sorted(reasons))
         # Inspect each historical blob once, without printing its contents.
         objects = [line.split(b' ', 1)[0] for line in run('rev-list', '--objects', '--all').splitlines()]
         if objects:

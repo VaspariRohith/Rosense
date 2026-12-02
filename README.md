@@ -89,7 +89,7 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-The current suite has 294 automated tests. These validate software behavior, not every physical controller/app interaction. [Test history and limits](docs/TEST_RESULTS.txt) · [Clean-source readiness review](docs/RELEASE_AUDIT.md). GitHub Actions bootstraps and tests Windows and macOS; CI is not MacBook validation.
+The current suite has 295 automated tests. These validate software behavior, not every physical controller/app interaction. [Test history and limits](docs/TEST_RESULTS.txt) · [Clean-source readiness review](docs/RELEASE_AUDIT.md). GitHub Actions bootstraps and tests Windows and macOS; CI is not MacBook validation.
 
 The [Windows repository](https://github.com/VaspariRohith/Rosense) and [Mac beta repository](https://github.com/VaspariRohith/Rosense-Mac) share the same cross-platform source. Scheduled workflows fast-forward pushed changes and test before synchronizing, without creating automation-authored commits. Schedules may be delayed; divergent histories stop synchronization for maintainer review. Local uncommitted edits and running apps are not updated automatically. See [updating](docs/USER_GUIDE.md#update-or-remove-rosense).
 

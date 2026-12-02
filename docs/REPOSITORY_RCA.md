@@ -17,6 +17,7 @@ the public GitHub handle/no-reply address, and changes synchronization to
 `git merge --ff-only`. It now stops on divergent histories instead of creating a
 merge commit. The bot can run CI or push an existing commit without becoming its
 author. Contributor listings are cached by GitHub and may refresh later.
+[GitHub documents contributor identification and caching here](https://docs.github.com/en/rest/repos/repos#list-repository-contributors).
 
 ## Personal information found
 
@@ -49,3 +50,12 @@ The source-folder cleanup is checked again with the complete regression suite,
 helper-launch integration checks, fresh bootstrap and both native CI platforms.
 Passing CI is not a claim of broad MacBook/controller testing: Mac remains early
 beta and Surfshark automatic connection remains known unreliable.
+
+## Retained Actions metadata
+
+Eight historical Actions runs per repository still exposed old commit identity
+metadata after the branch rewrite. Their logs were backed up privately and those
+run records removed as part of the privacy cleanup. The earlier notifications
+may therefore point at removed historical runs. Fresh checks on cleaned commits
+provide the current test evidence. This does not recall email already delivered
+or purge GitHub's unreachable commit cache.
