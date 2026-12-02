@@ -47,7 +47,7 @@ class TestControllerModels(unittest.TestCase):
         backend.SDL_GetGamepadAxis.side_effect = lambda pad, axis: 16384 if axis == 0 else 0
         with patch('rosense.controller.sdl.monotonic', return_value=1):
             frame = backend.poll()
-            self.assertTrue(frame.neutral())
+            self.assertFalse(frame.neutral())  # Horizontal tilt now scrolls and must block arming.
             self.assertEqual(frame.left_x, .5)
         backend.SDL_GamepadConnected.return_value = False
         self.assertIsNone(backend.poll())

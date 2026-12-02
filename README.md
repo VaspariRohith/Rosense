@@ -6,7 +6,7 @@
 
 # Vibe coding, now with a gamepad.
 
-**Turn your DualSense into a remote for your PC or Mac.** Kick back, move the cursor, scroll through ideas, dictate your next prompt and jump between apps—without reaching for a keyboard and mouse for every little action.
+**Turn your PS5 controller into an advanced voice-controlled productivity tool for vibe coding.** Kick back, move the cursor, scroll through ideas, dictate your next prompt and jump between apps—without reaching for a keyboard and mouse for every little action.
 
 RoSense brings the fun of a controller to the things you do between gaming sessions. Browse from the couch. Talk through an idea. Capture a UI bug and paste it into your AI chat. Keep the flow going.
 
@@ -68,10 +68,10 @@ Choose a controller finish and see button presses, stick motion and touch contac
 | **Touchpad · two-finger tap/click** | Right-click. |
 | **Touchpad · two fingers moving together** | Scroll vertically or horizontally. |
 | **Touchpad · pinch / spread** | Zoom out / in using app zoom shortcuts. |
-| **Left stick · up/down** | Scroll. Tilt farther to move faster. |
+| **Left stick · up/down/left/right** | Scroll vertically or sideways. Tilt diagonally for both axes; farther for faster scrolling. |
 | **Right stick** | Move the pointer, including screenshot corners. |
 
-PS, Options, mute, Edge paddles/Fn and left-stick horizontal motion have no RoSense action. PS may still invoke Steam through Steam's own settings. [Full mappings and timing](docs/USER_GUIDE.md#every-controller-button).
+PS, Options, mute and Edge paddles/Fn have no RoSense action. PS may still invoke Steam through Steam's own settings. [Full mappings and timing](docs/USER_GUIDE.md#every-controller-button).
 
 ## Try it: vibe code from your controller
 
@@ -146,7 +146,7 @@ python -m unittest discover -s tests -v
 python tools/check_publication.py --history
 ```
 
-The suite contains 295 automated tests; physical-controller and app testing remain separate. Both repositories share source and synchronize by fast-forwarding existing commits. Local edits and running apps do not update automatically.
+The suite contains 302 automated tests; physical-controller and app testing remain separate. Both repositories share source and synchronize by fast-forwarding existing commits. Local edits and running apps do not update automatically.
 
 **Older checkout?** History was cleaned for privacy. Use a fresh clone rather than merging old history; preserve local preferences privately. [Privacy and updates](docs/PRIVACY_AND_SECURITY.md).
 

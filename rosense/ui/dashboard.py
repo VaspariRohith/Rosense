@@ -250,6 +250,11 @@ def build_interface(app):
                               font=(font, 9, 'bold'), pady=6)
     app.state_badge.pack(side='right')
 
+    ttk.Label(outer,
+              text='Turn your PS5 controller into an advanced voice-controlled productivity tool for vibe coding.',
+              style='Muted.TLabel', foreground=ACCENT,
+              wraplength=round(880*dpi_scale)).pack(anchor='w', fill='x', pady=(0, 12))
+
     notebook = ttk.Notebook(outer)
     notebook.pack(fill='both', expand=True)
     dashboard = ttk.Frame(notebook)

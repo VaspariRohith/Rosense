@@ -355,3 +355,12 @@ PASS: Additional full bootstrap under a Unicode path, including ASCII-safe JSON
 - Select the explicit universal macOS xcframework slice, not every Apple platform.
 - Two regression cases added; total suite 287.
 - Check GitHub Actions for native bootstrap results after this follow-up commit.
+
+Two-axis left-stick scrolling and app tagline:
+- 302 tests pass locally, including seven new two-axis scrolling regressions.
+- Verify left/right signs, diagonal combinations, independent axis rates, tilt
+  acceleration, deadzone/center stop, reconnect rearming and blocked input modes.
+- Existing Windows/macOS scroll-adapter routing coverage remains passing.
+- App header and in-app guide describe the new behavior; isolated UI captures
+  use mocked input, with no controller/microphone access.
+- Hardware check: try a wide spreadsheet or horizontally overflowing document.

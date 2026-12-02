@@ -38,13 +38,13 @@ class TestVisualState(unittest.TestCase):
         self.assertGreater(x, 0)
         self.assertEqual(x,y)
 
-    def test_horizontal_left_stick_has_no_new_input_mapping(self):
+    def test_horizontal_left_stick_scrolls_without_mouse_or_keyboard_input(self):
         events = []
         engine = Engine(lambda *event: events.append(event))
         engine.step(Frame(), 0)
         engine.step(Frame(left_x=1), .1)
         engine.step(Frame(left_x=-1), .2)
-        self.assertEqual(events, [])
+        self.assertEqual(events, [('scroll', 120, 0), ('scroll', -120, 0)])
 
 
 class TestPhotoAnimation(unittest.TestCase):

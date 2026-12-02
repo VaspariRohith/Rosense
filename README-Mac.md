@@ -2,7 +2,7 @@
 
 # Your Mac. Your controller. A different kind of flow.
 
-**Lean back and keep creating.** Turn your DualSense into a desktop remote: move the pointer, scroll through ideas, switch apps, dictate prompts and speak simple commands. Give vibe coding a little of that gamepad feeling.
+**Lean back and keep creating.** Turn your DualSense into a desktop remote: move the pointer, scroll through ideas, switch apps, dictate prompts and speak simple commands. Scroll up/down or sideways with the left stick. Give vibe coding a little of that gamepad feeling.
 
 **Mac · EARLY BETA.** Roughly tested so far; bugs and incomplete behaviors are expected. We need more MacBook, macOS and controller testing. [Known issues](docs/KNOWN_ISSUES.md).
 

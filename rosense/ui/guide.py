@@ -125,7 +125,7 @@ class ShortcutGuide(ttk.Frame):
 
         self.section('STICKS & TOUCHPAD')
         for key, title, detail in (
-                ('LEFT STICK', 'Scroll up / down', 'Tilt farther to scroll faster.'),
+                ('LEFT STICK', 'Scroll in any direction', 'Up / down or left / right. Diagonal: both axes. Tilt farther for faster scrolling.'),
                 ('RIGHT STICK', 'Move pointer', 'Also positions screenshot corners.'),
                 ('TOUCHPAD', 'Point / click / drag', 'One finger: move. Tap or click: left-click. Hold click and move: drag.'),
                 ('2 FINGERS', 'Right-click / scroll / zoom', 'Tap or click: right-click. Move together: scroll. Spread / pinch: zoom.')):

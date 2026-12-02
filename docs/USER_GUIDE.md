@@ -173,7 +173,8 @@ Options is the small right button; PS is the central logo button.
 | <img src="images/dpad_right.png" width="24" height="24" alt="D-pad Right"> **D-pad Right — one press** | Minimize after the 600 ms recognition window. | Command+M. Two presses still minimize once. |
 | **D-pad Right — three quick presses** | Close the original foreground window normally. All three within 600 ms, with release between presses. | Command+Q requests app quit, possibly affecting all its windows. Save prompts still apply. |
 | **Left stick up/down** | Vertical scroll; tilt farther for faster scroll. | Same intent. |
-| **Left stick sideways** | Visual movement only; no horizontal-scroll mapping. | Same. |
+| **Left stick left/right** | Horizontal scroll. Right tilt scrolls right; left tilt scrolls left. | Same intent; target app must support sideways scrolling. |
+| **Left stick diagonal** | Scroll both axes together. Centering either axis stops only that axis. | Same. |
 | **Right stick** | Move pointer, including screenshot corners. | Same intent. |
 | **One finger on touchpad** | Relative pointer; light tap left-click if enabled. | Same intent. |
 | **Physical touchpad click** | Left click without/together with one touch; hold and move to drag. | Same intent. |

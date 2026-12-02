@@ -27,10 +27,11 @@ class Frame:
     left: bool = False
     right: bool = False
     create: bool = False  # SDL BACK: small Create button left of the touchpad.
-    left_x: float = 0  # Visual telemetry only. Horizontal left-stick motion has no mapping.
+    left_x: float = 0
 
     def neutral(self):
-        return (self.r2 < .15 and self.l2 < .15 and abs(self.left_y) <= STICK_DEADZONE
+        return (self.r2 < .15 and self.l2 < .15
+                and abs(self.left_x) <= STICK_DEADZONE and abs(self.left_y) <= STICK_DEADZONE
                 and hypot(self.right_x, self.right_y) <= .15
                 and not any((self.cross,self.circle,self.l3,self.r3,self.click,self.fingers,
                              self.l1,self.r1,self.square,self.triangle,self.up,self.down,self.left,self.right,self.create)))
@@ -99,8 +100,8 @@ class Engine:
         self.pointer_remainder = [0.,0.]
         self.scroll_remainder = [0.,0.]
         self.stick_scroll_at = None
-        self.stick_scroll_direction = 0
-        self.stick_scroll_remainder = 0.
+        self.stick_scroll_direction = [0, 0]
+        self.stick_scroll_remainder = [0., 0.]
         self.mode = 'IDLE'
         self.snip_ready_at = None
         self.snip_deadline = None
@@ -467,30 +468,41 @@ class Engine:
         self.prev = f
 
     def scroll_stick(self, frame, now):
-        magnitude = abs(frame.left_y)
-        if (magnitude <= STICK_DEADZONE or frame.l3 or self.trigger
+        if (max(abs(frame.left_x), abs(frame.left_y)) <= STICK_DEADZONE or frame.l3 or self.trigger
                 or self.trigger_blocked or not self.modifiers_clear()):
             self.stick_scroll_at = None
-            self.stick_scroll_direction = 0
-            self.stick_scroll_remainder = 0.
+            self.stick_scroll_direction = [0, 0]
+            self.stick_scroll_remainder = [0., 0.]
             return
 
-        direction = 1 if frame.left_y < 0 else -1
         previous_time = self.stick_scroll_at
         self.stick_scroll_at = now
-        if direction != self.stick_scroll_direction:
-            self.stick_scroll_direction = direction
-            self.stick_scroll_remainder = 0.
-            self.emit('scroll', 0, direction * WHEEL_DETENT)
-            return
-
-        travel = (magnitude - STICK_DEADZONE) / (1 - STICK_DEADZONE)
-        detents_per_second = 2 + 14 * travel**2
-        self.stick_scroll_remainder += min(now - previous_time, .05) * detents_per_second
-        detents = int(self.stick_scroll_remainder)
-        if detents:
-            self.stick_scroll_remainder -= detents
-            self.emit('scroll', 0, direction * detents * WHEEL_DETENT)
+        elapsed = 0 if previous_time is None else max(0, min(now - previous_time, .05))
+        scroll = [0, 0]
+        # Positive horizontal wheel units move right; positive vertical units move up.
+        # Separate deadzones/rates let diagonal movement scroll both axes without
+        # resetting one axis when the other changes direction or returns to center.
+        for axis, value in enumerate((frame.left_x, -frame.left_y)):
+            magnitude = abs(value)
+            if magnitude <= STICK_DEADZONE:
+                self.stick_scroll_direction[axis] = 0
+                self.stick_scroll_remainder[axis] = 0.
+                continue
+            direction = 1 if value > 0 else -1
+            if direction != self.stick_scroll_direction[axis]:
+                self.stick_scroll_direction[axis] = direction
+                self.stick_scroll_remainder[axis] = 0.
+                scroll[axis] = direction * WHEEL_DETENT
+                continue
+            travel = (magnitude - STICK_DEADZONE) / (1 - STICK_DEADZONE)
+            detents_per_second = 2 + 14 * travel**2
+            self.stick_scroll_remainder[axis] += elapsed * detents_per_second
+            detents = int(self.stick_scroll_remainder[axis])
+            if detents:
+                self.stick_scroll_remainder[axis] -= detents
+                scroll[axis] = direction * detents * WHEEL_DETENT
+        if any(scroll):
+            self.emit('scroll', *scroll)
 
     def relative(self,kind,dx,dy,remainder):
         remainder[0] += dx; remainder[1] += dy
