@@ -41,24 +41,20 @@ fallback when IDs are unavailable. It does not identify shell color.
 Physical shell finish and current LED RGB are not reported through RoSense's
 SDL backend. The blue lighting in a product photo is part of that photo.
 
-Archived images that show an angled view, scene or exploded controller are
-labelled as archival references. They show a separate animated control diagram
-below the image. The catalog is a
-verified snapshot, not a claim to cover every regional or promotional release.
-Concord and Hogwarts Legacy artwork could not be verified through the available
-sources and is not included. See [ARTWORK.md](ARTWORK.md) for the complete list.
+All 45 skins now show one complete front-facing controller. Touch contacts,
+colored button presses and moving stick caps appear directly on the skin.
+There are no separate control panels or scene-photo layouts. The older limited
+editions have replacement front product artwork and per-skin calibration where
+needed. Both Astro Bot variants show just the controller, without packaging or
+outboard mascots. See [ARTWORK.md](ARTWORK.md) for the full catalog and sources.
 
-Setup installs Pillow 13.0.0 and downloads optional official Sony product images
-into a local cache. This configured Windows checkout already has them. Normal
-launching and finish selection work offline. If images are unavailable, an
-original vector illustration and controller icon remain available. See
-[ARTWORK.md](ARTWORK.md) for sources and attribution. Sony photos and generated
-photo icons are excluded from Git and source archives.
-
-Close any running copy and reopen `Launch.bat` to load this update. Verify the
-window and icon at your display scale, and try each finish. The appearance
-update has automated and hidden-window checks, with desktop visual inspection
-and physical-controller testing left to the user.
+Setup installs Pillow 13.0.0 and caches optional product artwork from attributed
+PlayStation/retailer sources. Original downloads stay unchanged; reviewed crops
+and vector silhouettes produce local controller cutouts. No additional runtime
+dependency is required. This Windows checkout already has all 45 prepared skins.
+Normal launch and finish selection work offline; unavailable artwork uses the
+single-controller illustration. Images and derived icons stay out of Git/source
+archives. Close the running app and reopen `Launch.bat` to load the update.
 
 ## Controls
 

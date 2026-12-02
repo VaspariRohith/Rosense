@@ -2,6 +2,7 @@ import hashlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from PIL import Image,ImageDraw
 from unittest.mock import Mock, patch
 
 import controller_art as art
@@ -9,6 +10,8 @@ import controller_art as art
 
 class TestControllerArtwork(unittest.TestCase):
     def setUp(self):
+        art.load_photo.cache_clear()
+        self.addCleanup(art.load_photo.cache_clear)
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -65,6 +68,9 @@ class TestControllerArtwork(unittest.TestCase):
             self.assertEqual(art.artwork_path('Test').read_bytes(), data)
             art.download_artwork()
             network.assert_called_once()
+            request=network.call_args.args[0]
+            self.assertEqual(request.full_url,'https://example.com/test.png')
+            self.assertIn('RoSense',request.get_header('User-agent'))
 
     def test_each_model_remembers_its_own_finish(self):
         art.save_finish('Chroma Teal')
@@ -84,7 +90,7 @@ class TestControllerArtwork(unittest.TestCase):
         self.assertEqual(art.selected_finish('dualsense'), 'Chroma Pearl')
 
     def test_one_missing_asset_does_not_stop_other_downloads(self):
-        data = b'verified bytes'
+        data = (Path(__file__).resolve().parents[1] / 'assets/controller-32.png').read_bytes()
         finishes = {
             'Missing': {'asset':'missing', 'url':'https://example.com/missing', 'sha256':'0'*64},
             'Available': {'asset':'available', 'url':'https://example.com/available',
@@ -104,10 +110,32 @@ class TestControllerArtwork(unittest.TestCase):
             self.assertEqual(name, entry['name'])
             self.assertIn(entry['model'], art.MODELS)
             self.assertEqual(len(entry['sha256']), 64)
-            self.assertTrue(entry['source'].startswith(('https://www.playstation.com/', 'https://direct.playstation.com/', 'https://blog.playstation.com/', 'https://blog.ja.playstation.com/', 'https://www.youtube.com/watch?v=')))
-            self.assertTrue(entry['url'].startswith(('https://gmedia.playstation.com/', 'https://blog.playstation.com/tachyon/', 'https://blog.ja.playstation.com/tachyon/', 'https://i.ytimg.com/')))
+            self.assertTrue(entry['source'].startswith(('https://www.playstation.com/', 'https://direct.playstation.com/', 'https://blog.playstation.com/', 'https://blog.ja.playstation.com/', 'https://www.gamestop.com/', 'https://vexcards.nl/')))
+            self.assertTrue(entry['url'].startswith(('https://gmedia.playstation.com/', 'https://blog.playstation.com/tachyon/', 'https://blog.ja.playstation.com/tachyon/', 'https://media.gamestop.com/', 'https://cdn.shopify.com/')))
+            self.assertEqual(entry['layout'],'front')
         self.assertTrue(art.finishes_for('dualsense'))
         self.assertTrue(art.finishes_for('edge'))
+
+    def test_silhouette_removes_background_without_erasing_white_shell_or_print(self):
+        source=Image.new('RGBA',(100,80),'white')
+        ImageDraw.Draw(source).ellipse((42,32,58,48),fill='#123456')
+        original=source.tobytes()
+        entry={'clip':[(.5,.1),(.9,.5),(.5,.9),(.1,.5)]}
+        controller=art.prepare_controller(source,entry)
+        self.assertEqual(controller.getpixel((0,0))[3],0)
+        self.assertEqual(controller.getpixel((controller.width//2,10)),(255,255,255,255))
+        self.assertEqual(controller.getpixel((controller.width//2,controller.height//2)),(18,52,86,255))
+        self.assertEqual(source.tobytes(),original)
+
+    def test_opaque_scene_cannot_silently_become_a_controller_skin(self):
+        with self.assertRaisesRegex(ValueError,'isolated cutout'):
+            art.prepare_controller(Image.new('RGBA',(100,80),'white'),{})
+
+    def test_crop_and_clip_changes_invalidate_prepared_artwork_cache(self):
+        old=art.prepared_path('Chroma Pearl')
+        entry=dict(art.FINISHES['Chroma Pearl'],clip=[(0,0),(1,0),(.5,1)])
+        with patch.dict(art.FINISHES,{'Chroma Pearl':entry}):
+            self.assertNotEqual(art.prepared_path('Chroma Pearl'),old)
 
 
 if __name__ == '__main__':
