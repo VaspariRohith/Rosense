@@ -85,22 +85,35 @@ class TestPhotoAnimation(unittest.TestCase):
         diff = ImageChops.difference(neutral.convert('RGB'),pressed.convert('RGB')).crop(region)
         self.assertGreater(sum(max(p)>10 for p in diff.get_flattened_data()), diff.width*diff.height*.3)
 
-    def test_archival_preview_has_animated_controls_below_the_reference(self):
-        renderer = PhotoControllerRenderer(self.source,(400,290),'preview')
-        neutral = renderer.render(Frame()).copy()
-        pressed = renderer.render(Frame(cross=True,right_y=-1))
-        diff = ImageChops.difference(neutral.convert('RGB'),pressed.convert('RGB'))
-        self.assertIsNone(diff.crop((0,0,400,180)).getbbox())
-        self.assertIsNotNone(diff.crop((0,180,400,290)).getbbox())
+    def test_scene_layout_is_rejected_instead_of_adding_a_separate_control_diagram(self):
+        with self.assertRaisesRegex(ValueError,'one front-view controller'):
+            PhotoControllerRenderer(self.source,(400,290),'preview')
+
+    def test_contacts_and_press_use_the_same_calibrated_touchpad_surface(self):
+        geometry={'touchpad':[(.3,.10),(.7,.10),(.65,.35),(.35,.35)]}
+        renderer=PhotoControllerRenderer(self.source,(400,290),geometry=geometry)
+        neutral=renderer.render(Frame()).copy()
+        pressed=renderer.render(Frame(click=True))
+        x,y=renderer.touch_point(.5,.5)
+        self.assertNotEqual(neutral.getpixel((round(x),round(y))),pressed.getpixel((round(x),round(y))))
+        self.assertEqual(renderer.touch_point(-1,-1),(.3*renderer.size[0],.1*renderer.size[1]))
+        self.assertEqual(renderer.touch_point(2,2),(.65*renderer.size[0],.35*renderer.size[1]))
+
+    def test_calibrated_button_press_changes_the_real_button_location(self):
+        geometry={'buttons':{'triangle':(.8,.23)}}
+        renderer=PhotoControllerRenderer(self.source,(400,290),geometry=geometry)
+        neutral=renderer.render(Frame()).copy()
+        pressed=renderer.render(Frame(triangle=True))
+        x,y=round(.8*neutral.width),round(.23*neutral.height)
+        self.assertNotEqual(neutral.getpixel((x,y)),pressed.getpixel((x,y)))
 
     def test_unchanged_frames_reuse_the_bitmap(self):
         first = self.renderer.render(Frame())
         self.assertIs(first,self.renderer.render(Frame()))
 
     def test_initial_unmapped_widget_size_can_render_without_errors(self):
-        for layout in ('front','preview'):
-            renderer = PhotoControllerRenderer(self.source,(1,1),layout)
-            self.assertEqual(renderer.render(Frame(l1=True,triangle=True,left_x=1)).size,(1,1))
+        renderer = PhotoControllerRenderer(self.source,(1,1),'front')
+        self.assertEqual(renderer.render(Frame(l1=True,triangle=True,left_x=1)).size,(1,1))
 
 
 if __name__ == '__main__':

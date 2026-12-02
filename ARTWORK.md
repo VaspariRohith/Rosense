@@ -1,10 +1,15 @@
 # Controller artwork
 
-The window uses optional front-view DualSense product images fetched directly
-from Sony's PlayStation media CDN during setup. They are stored in `.artwork/`,
-excluded from Git and source archives, and are not covered by this project's
-MIT license. Copyright and trademarks remain with Sony Interactive Entertainment.
-RoSense is an independent project.
+Every finish uses one complete front-facing controller, with live touch markers,
+button surfaces and stick motion directly on that controller. There are no scene
+photos, video thumbnails, exploded views or separate control diagrams.
+
+Product artwork comes from attributed PlayStation and retailer product pages.
+Sources, crops, reviewed silhouette polygons, calibration and SHA-256 digests are
+recorded in `controller_catalog.json`. Original downloads and prepared cutouts
+stay in `.artwork/`, excluded from Git and source archives. Product imagery and
+trademarks belong to their respective owners and are not covered by the project's
+MIT license. RoSense is an independent project.
 
 Catalog verified December 1, 2026. The 45 entries include 42 DualSense
 references and 3 DualSense Edge references. This snapshot covers verified
@@ -17,9 +22,9 @@ and alternative reference pages were inaccessible, so they are not included.
 | DualSense | Chroma Pearl | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/chroma-pearl/) |
 | DualSense | Classic White | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/) |
 | DualSense | 007 First Light Limited Edition | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/007-first-light-limited-edition/) |
-| DualSense | 30th Anniversary | [Sony source](https://www.playstation.com/en-gb/30th-anniversary-collection/) |
-| DualSense | ASTRO BOT Joyful Limited Edition | [Sony source](https://www.playstation.com/en-gb/games/astro-bot/) |
-| DualSense | ASTRO BOT Limited Edition | [Sony source](https://blog.playstation.com/2024/07/29/first-look-astro-bot-limited-edition-dualsense-wireless-controller/) |
+| DualSense | 30th Anniversary | [Product listing](https://vexcards.nl/en/products/sony-dualsense-ps5-controller-30th-anniversary) |
+| DualSense | ASTRO BOT Joyful Limited Edition | [Product listing](https://www.gamestop.com/gaming-accessories/controllers/playstation-5/products/sony-astro-bot-dualsense-wireless-controller-for-playstation-5---joyful-edition/433406.html) |
+| DualSense | ASTRO BOT Limited Edition | [Product listing](https://www.gamestop.com/gaming-accessories/controllers/playstation-5/products/sony-dualsense-wireless-controller-for-playstation-5---astro-bot-limited-edition/20015021.html) |
 | DualSense | Chroma Indigo | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/chroma-indigo/) |
 | DualSense | Chroma Teal | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/chroma-teal/) |
 | DualSense | Cobalt Blue | [Sony source](https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-cobalt-blue) |
@@ -28,21 +33,21 @@ and alternative reference pages were inaccessible, so they are not included.
 | DualSense | Emerald Green | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/emerald-green/) |
 | DualSense | Final Fantasy XVI | [Sony source](https://blog.ja.playstation.com/2023/04/27/20230427-ff16/) |
 | DualSense | Flare Orange | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/flare-orange/) |
-| DualSense | Fortnite | [Sony source](https://blog.playstation.com/2024/09/24/introducing-dualsense-wireless-controller-fortnite-limited-edition/) |
+| DualSense | Fortnite | [Product listing](https://www.gamestop.com/gaming-accessories/controllers/playstation-5/products/sony-dualsense-wireless-controller-for-playstation-5---fortnite-limited-edition/416490.html) |
 | DualSense | Galactic Purple | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/galactic-purple/) |
 | DualSense | Ghost of Yōtei Black | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/astro-bot-joyful-limited-edition/) |
 | DualSense | Ghost of Yōtei Gold | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/) |
 | DualSense | God of War 20th Anniversary Limited Edition | [Sony source](https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-god-of-war-20th-anniversary-limited-edition) |
-| DualSense | God of War Ragnarök | [Sony source](https://www.youtube.com/watch?v=uvZZvTRFbTs) |
+| DualSense | God of War Ragnarök | [Product listing](https://www.gamestop.com/gaming-accessories/controllers/playstation-5/products/sony-dualsense-wireless-controller-for-playstation-5---god-of-war-ragnarok-limited-edition/357147.html) |
 | DualSense | Gran Turismo Limited Edition | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/gran-turismo-limited-edition/) |
 | DualSense | Grand Theft Auto VI Black Limited Edition | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/grand-theft-auto-vi-black-limited-edition/) |
 | DualSense | Grand Theft Auto VI White Limited Edition | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/grand-theft-auto-vi-white-limited-edition/) |
 | DualSense | Graphite Grey | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/graphite-grey/) |
 | DualSense | Grey Camouflage | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/gray-camouflage/) |
-| DualSense | Helldivers 2 | [Sony source](https://blog.playstation.com/2024/12/12/new-helldivers-2-update-omens-of-tyranny-live-now-features-the-return-of-the-illuminate-faction/) |
+| DualSense | Helldivers 2 | [Product listing](https://www.gamestop.com/gaming-accessories/controllers/playstation-5/products/sony-dualsense-wireless-controller-for-playstation-5---helldivers-2/444260.html) |
 | DualSense | Icon Blue Special Edition | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/icon-blue-special-edition/) |
 | DualSense | LISA Limited Edition | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/lisa-limited-edition/) |
-| DualSense | LeBron James | [Sony source](https://blog.playstation.com/2023/06/26/lebron-james-limited-edition-ps5-accessories-launch-in-select-markets-on-july-27/) |
+| DualSense | LeBron James | [Sony source](https://www.playstation.com/en-nz/accessories/) |
 | DualSense | Marathon Limited Edition | [Sony source](https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-marathon-limited-edition) |
 | DualSense | Marvel’s Spider-Man 2 | [Sony source](https://blog.playstation.com/2023/07/20/first-look-ps5-console-marvels-spider-man-2-limited-edition-bundle/) |
 | DualSense | Marvel’s Wolverine Adamantium Limited Edition | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/marvels-wolverine-adamantium-limited-edition/) |
@@ -56,24 +61,37 @@ and alternative reference pages were inaccessible, so they are not included.
 | DualSense | Techno Red | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-wireless-controller/buy-now/product/techno-red/) |
 | DualSense | The Last of Us | [Sony source](https://blog.playstation.com/?p=402444) |
 | DualSense | Volcanic Red | [Sony source](https://direct.playstation.com/en-gb/buy-accessories/dualsense-wireless-controller-volcanic-red) |
-| DualSense Edge | Edge · Classic White | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-edge-wireless-controller/buy-now/) |
-| DualSense Edge | Edge · 30th Anniversary | [Sony source](https://www.playstation.com/en-gb/30th-anniversary-collection/) |
-| DualSense Edge | Edge · Midnight Black | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-edge-wireless-controller/buy-now/product/midnight-black/) |
+| DualSense Edge | Classic White | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-edge-wireless-controller/buy-now/) |
+| DualSense Edge | 30th Anniversary | [Product listing](https://www.gamestop.com/gaming-accessories/controllers/playstation-5/products/sony-dualsense-edge-30th-anniversary-limited-edition-wireless-controller-for-playstation-5/20018944.html) |
+| DualSense Edge | Midnight Black | [Sony source](https://www.playstation.com/en-gb/accessories/dualsense-edge-wireless-controller/buy-now/product/midnight-black/) |
 
-Archived scenes, angled views, exploded views, and the Sony Ragnarok video
-thumbnail use a labelled reference preview with a separate animated control
-diagram below the image. Front-view photos use local runtime composites that
-tint and depress button surfaces and move cropped stick-cap textures. The
-downloaded reference files stay unchanged. Runtime derivatives are not published
-in Git. Touchpad contacts retain their dot markers.
+The December 1 skin audit replaced 11 former reference layouts and corrected
+Astro Bot Joyful's outboard mascot. All 45 catalog entries now use `front` layout.
+The 12 affected camera poses have calibrated controls and touchpad quadrilaterals.
+A single projection places touch contacts and the pressed touchpad surface on
+the same physical pad. The renderer rejects legacy reference/diagram layouts.
 
-The exact image URLs, model, layout, fallback color and SHA-256 digests are
-recorded in `controller_catalog.json`. The loader is `controller_art.py`.
-If downloading fails or an image changes, setup keeps the built-in illustration.
-Run `python controller_art.py` to retry. The application does not fetch images
-during startup, controller polling, or finish selection. Cached photographs
-work offline. Pillow supplies high-quality resizing. The built-in canvas
-illustration and original icon also work without Pillow or downloaded images.
+Transparent product cutouts are used directly. For white studio product images,
+reviewed SVG-compatible silhouette polygons preserve the complete controller and
+its interior white shell/printing while excluding backdrops, packaging, mascots
+and ground shadows. These geometric masks render with Pillow; no segmentation
+model, OpenCV or NumPy dependency is added to the application. Original reference
+files remain unchanged. Prepared PNGs are cached by source digest, crop/clip and
+preparation version, then retained in memory for quick finish changes.
+
+Run `python controller_art.py` to download and prepare artwork, or rerun Setup.
+The application makes no network requests during startup, polling or skin
+selection. This configured Windows checkout already has all 45 prepared skins.
+If a download fails or an image changes, its skin uses the single-controller
+illustration rather than displaying a raw photograph or a lower control panel.
+Pillow is installed by Setup and provides resizing and compositing.
+
+Validation: 45/45 images fetched and hash-verified in a fresh cache; all 45 real
+Tk controller views checked offscreen for one controller image with both touch
+markers projected onto its pad; all skins visually reviewed in rendered contact
+sheets. Button/stick feedback and source preservation have regression coverage.
+No visible desktop automation, controller input injection or hardware test was
+used. The catalog is a verified snapshot, not every possible regional release.
 
 `tools/build_icon.py` generates the original fallback controller mark using
 only the Python standard library. Those original PNG/ICO assets are in `assets/`.

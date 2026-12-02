@@ -115,7 +115,8 @@ class ControllerView(tk.Canvas):
     def draw_photo(self, scale, points):
         from PIL import ImageTk
         self.renderer = PhotoControllerRenderer(self.photo, (490*scale, 290*scale),
-                                                FINISHES[self.finish]['layout'])
+                                                FINISHES[self.finish]['layout'],
+                                                FINISHES[self.finish].get('geometry'))
         photo = self.renderer.render(self.frame)
         self.tk_photo = ImageTk.PhotoImage(photo, master=self)
         self._display_image = photo
@@ -133,10 +134,9 @@ class ControllerView(tk.Canvas):
         if frame is None:
             return
         x, y, w, h = self.photo_box
-        preview = FINISHES[self.finish]['layout'] == 'preview'
         for _, px, py in frame.fingers:
-            cx = x + ((.35 + px*.30) if preview else (.32 + px*.36))*w
-            cy = y + ((.655 + py*.05) if preview else (.025 + py*.27))*h
+            dx,dy = self.renderer.touch_point(px,py)
+            cx,cy = x+dx,y+dy
             radius = max(3, 4*self._scale)
             self.create_oval(cx-radius, cy-radius, cx+radius, cy+radius,
                              fill=ACCENT, outline='', tags='motion')
@@ -409,10 +409,8 @@ def update_artwork_caption(app):
     view = app.controller_view
     if view.photo is None:
         text = 'Illustrated fallback. Run Setup to refresh product images.'
-    elif FINISHES[view.finish]['layout'] == 'preview':
-        text = 'Archival reference artwork · animated controls below the image'
     else:
-        text = 'Sony product image · selected finish, not detected shell or LED color'
+        text = 'Interactive controller skin · selected finish, not detected shell or LED color'
     app.artwork_caption.set(text)
 
 

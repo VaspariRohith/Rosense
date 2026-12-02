@@ -37,15 +37,19 @@ tab, automatic model identification, and 45-template finish catalog. Each model
 remembers its own selected finish. All standard controls retain the existing
 productivity mappings on Edge. Additional Edge controls have no new assignments.
 Face buttons have colored depressed surfaces, stick caps follow both axes,
-L3/R3 compress/tint, and L1/R1 visibly depress. Archival references have a
-separate animated diagram. The same feedback runs on Windows and macOS.
+L3/R3 compress/tint, and L1/R1 visibly depress. All 45 skins now use one complete
+front-facing controller, with touch and controls directly on its artwork. No
+reference photos or separate control diagrams remain. Both Astro Bot variants
+exclude mascots/packaging. Camera-specific calibration keeps controls aligned.
+The same feedback runs on Windows and macOS.
 Two-finger pinch is enabled by default and uses Command+Plus/Minus to zoom in
 supporting apps. Move fingers apart to zoom in and together to zoom out. Lift
 both fingers between zooming and scrolling. Preferences offers a pinch toggle
 and sensitivity slider. This is stepped application zoom, not native continuous
 trackpad magnification, and still needs testing on the MacBook.
-Setup installs Pillow 13.0.0 and caches optional Sony product photos directly
-from their media CDN. Cached images work offline. The built-in illustration
+Setup installs Pillow 13.0.0 and caches optional product artwork from attributed
+PlayStation and retailer sources. Reviewed vector silhouettes prepare local
+controller cutouts without adding runtime dependencies. Cached images work offline. The built-in illustration
 remains available if downloading fails. Sources and attribution are in
 [ARTWORK.md](ARTWORK.md). Photos and locally generated photo icons are excluded
 from the source archive and repositories.

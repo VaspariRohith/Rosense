@@ -48,43 +48,32 @@ class PhotoControllerRenderer:
     Pillow is loaded only when photographic artwork is available. Compositing
     uses twice the display resolution so small controls keep smooth edges.
     """
-    def __init__(self, photo, size, layout='front'):
+    def __init__(self, photo, size, layout='front', geometry=None):
         from PIL import Image, ImageDraw, ImageFont
         self.Image, self.Draw = Image, ImageDraw.Draw
         self.layout = layout
         width, height = (max(1, round(n)) for n in size)
-        self.preview = layout == 'preview'
-        if self.preview:
-            self.size = (width, height)
-            base = Image.new('RGBA', (width*2, height*2))
-            reference = photo.copy()
-            reference.thumbnail((width*2, round(height*1.2)), Image.Resampling.LANCZOS)
-            base.alpha_composite(reference, ((base.width-reference.width)//2, 0))
-        else:
-            base = photo.copy()
-            base.thumbnail((width*2, height*2), Image.Resampling.LANCZOS)
-            self.size = (max(1, base.width//2), max(1, base.height//2))
-            base = base.resize((self.size[0]*2, self.size[1]*2), Image.Resampling.LANCZOS)
+        if layout != 'front':
+            raise ValueError('Artwork must be one front-view controller')
+        base = photo.copy()
+        base.thumbnail((width*2, height*2), Image.Resampling.LANCZOS)
+        self.size = (max(1, base.width//2), max(1, base.height//2))
+        base = base.resize((self.size[0]*2, self.size[1]*2), Image.Resampling.LANCZOS)
         self.base = base
         self.w, self.h = base.size
         self.depth = max(2, round(self.w*.004))
         self.font = ImageFont.load_default(size=max(12, round(self.w*.023)))
-        self.positions = ({'triangle': (.86,.79), 'square': (.825,.85),
-                           'circle': (.895,.85), 'cross': (.86,.91),
-                           'up': (.14,.79), 'down': (.14,.91),
-                           'left': (.105,.85), 'right': (.175,.85),
-                           'l3': (.36,.85), 'r3': (.62,.85),
-                           'l1': (.14,.68), 'r1': (.86,.68)} if self.preview else
-                          {'triangle': (.80,.16), 'square': (.73,.255),
+        self.positions = {'triangle': (.80,.16), 'square': (.73,.255),
                            'circle': (.875,.255), 'cross': (.80,.355),
                            'up': (.20,.18), 'down': (.20,.32),
                            'left': (.145,.255), 'right': (.255,.255),
                            'l3': (.34,.45), 'r3': (.655,.45),
-                           'l1': (.20,.025), 'r1': (.80,.025)})
-        self.stick_radius = max(2, round(self.w*(.034 if self.preview else .055)))
-        self.face_radius = max(4, round(self.w*(.020 if self.preview else .031)))
-        if self.preview:
-            self._build_diagram()
+                           'l1': (.20,.025), 'r1': (.80,.025)}
+        geometry = geometry or {}
+        self.positions.update(geometry.get('buttons',{}))
+        self.touchpad = geometry.get('touchpad',[(.30,.02),(.70,.02),(.67,.30),(.33,.30)])
+        self.stick_radius = max(2, round(self.w*geometry.get('stick_radius',.055)))
+        self.face_radius = max(4, round(self.w*geometry.get('face_radius',.031)))
         self.sticks = {name: self._stick_cap(name) for name in ('l3', 'r3')}
         self.signature = None
         self.last_image = None
@@ -93,21 +82,14 @@ class PhotoControllerRenderer:
         x, y = self.positions[name]
         return round(x*self.w), round(y*self.h)
 
-    def _build_diagram(self):
-        draw = self.Draw(self.base)
-        draw.rounded_rectangle((0, round(self.h*.64), self.w, self.h),
-                               radius=14, fill='#14222e')
-        draw.rounded_rectangle((self.w*.35,self.h*.655,self.w*.65,self.h*.705),
-                               radius=5, fill='#435765')
-        r = self.stick_radius
-        for name in ('l3', 'r3'):
-            x, y = self.center(name)
-            draw.ellipse((x-r-7,y-r-7,x+r+7,y+r+7), fill='#0a141d')
-            draw.ellipse((x-r,y-r,x+r,y+r), fill='#596c7c', outline='#92a3af', width=2)
-            inset = min(5,r-1)
-            draw.ellipse((x-r+inset,y-r+inset,x+r-inset,y+r-inset), outline='#354a5a', width=2)
-        for name in tuple(FACE_COLORS) + ('up', 'down', 'left', 'right'):
-            self._button(self.base, name, False)
+    def touch_point(self, x, y):
+        """Project a contact onto this skin's physical touchpad, in display pixels."""
+        x, y = min(1,max(0,x)), min(1,max(0,y))
+        a,b,c,d = self.touchpad
+        top = tuple(a[i]*(1-x)+b[i]*x for i in range(2))
+        bottom = tuple(d[i]*(1-x)+c[i]*x for i in range(2))
+        return ((top[0]*(1-y)+bottom[0]*y)*self.size[0],
+                (top[1]*(1-y)+bottom[1]*y)*self.size[1])
 
     def _mask(self, name, size):
         mask = self.Image.new('L', size)
@@ -155,10 +137,7 @@ class PhotoControllerRenderer:
                 width, height = height, width
         left, top = x-width//2, y-height//2
         mask = self._mask(name, (width,height))
-        if self.preview:
-            cap = self.Image.new('RGBA', (width,height), '#425665')
-        else:
-            cap = self.base.crop((left,top,left+width,top+height))
+        cap = self.base.crop((left,top,left+width,top+height))
         if pressed:
             color = FACE_COLORS.get(name, '#79e4c1')
             cap = self.Image.blend(cap, self.Image.new('RGBA', cap.size, color), .72)
@@ -182,7 +161,7 @@ class PhotoControllerRenderer:
         return cap, mask
 
     def _stick(self, image, name, dx, dy, pressed):
-        travel = self.w*(.017 if self.preview else .021)
+        travel = self.w*.021
         ox, oy = stick_offset(dx,dy,travel)
         if not (ox or oy or pressed):
             return
@@ -228,12 +207,7 @@ class PhotoControllerRenderer:
         if frame and frame.click:
             mask = self.Image.new('L',image.size)
             draw = self.Draw(mask)
-            if self.preview:
-                draw.rounded_rectangle((self.w*.35,self.h*.655,self.w*.65,self.h*.705),
-                                       radius=5, fill=100)
-            else:
-                draw.polygon([(self.w*.30,self.h*.02),(self.w*.70,self.h*.02),
-                              (self.w*.67,self.h*.30),(self.w*.33,self.h*.30)], fill=100)
+            draw.polygon([(x*self.w,y*self.h) for x,y in self.touchpad], fill=100)
             image.paste('#79e4c1',(0,0,self.w,self.h),mask)
         for name in tuple(FACE_COLORS) + ('up','down','left','right'):
             if frame and getattr(frame,name):

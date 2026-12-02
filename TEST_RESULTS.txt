@@ -239,3 +239,16 @@ PASS: Startup preview and native Task Scheduler object construction; no task
 PASS: Installed ChatGPT manifest verified and local launch target migrated.
 NOT PERFORMED: UAC approval, actual administrator launch, Task Manager input,
       ChatGPT cold launch or startup task registration. User will verify.
+
+2026-12-01: Complete front-controller skin audit
+PASS: All 45 catalog skins use a single front controller, including all Edge skins.
+PASS: 45/45 original source downloads and prepared cutouts in a fresh cache;
+      all downloaded SHA-256 digests match the pinned catalog.
+PASS: All 45 real Tk views offscreen: one controller bitmap, two touch contacts
+      on that controller's pad, button press and stick-motion compositing.
+PASS: 12 changed poses calibrated, including both Astro Bot versions. All 45
+      rendered skins visually inspected; legacy split-panel renderer removed.
+PASS: 202 unit tests, including white detail/source preservation, cache revision,
+      legacy-layout rejection and shared touch/press projection.
+No input mappings changed. No visible windows, desktop automation or controller
+input injection used. Physical controller and Mac hardware checks remain manual.
