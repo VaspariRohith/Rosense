@@ -244,9 +244,13 @@ class TestCaptureAndTransport(unittest.TestCase):
             first, second = socket.socketpair()
             peer = Peer(first)
             try:
-                second.sendall(payload)
+                # macOS socketpair buffers can be smaller than the invalid frame.
+                # Interleave a bounded writer with reads instead of filling a
+                # blocking socket before the reader is allowed to run.
+                second.settimeout(1)
                 with self.assertRaises(ValueError):
-                    for unused in range(4):
+                    for offset in range(0, len(payload), 1024):
+                        second.sendall(payload[offset:offset+1024])
                         peer.poll()
             finally:
                 peer.close()

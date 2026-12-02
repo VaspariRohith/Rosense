@@ -87,3 +87,10 @@ a missing Mac binary. The suite now contains 287 tests.
 
 The upstream layout is documented in [SDL's pinned release workflow](https://github.com/libsdl-org/SDL/blob/release-3.4.20/.github/workflows/release.yml).
 Native CI is rerun after this fix; current job results remain the source of truth.
+
+The Mac rerun also exposed a test-only socket deadlock: an oversized-message
+fixture wrote 40 KB to a blocking socketpair before allowing its reader to run.
+macOS has a smaller socketpair buffer than the Windows test environment. The
+fixture now interleaves bounded writes and reads, with a writer timeout. The
+production transport was already nonblocking. CI has a ten-minute job limit
+and lets the two OS results finish independently.
