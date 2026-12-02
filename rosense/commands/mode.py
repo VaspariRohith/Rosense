@@ -6,6 +6,8 @@ import socket
 import subprocess
 import sys
 from time import monotonic
+from math import ceil
+from rosense.services.diagnostics import log
 
 from rosense.commands.protocol import Peer
 from rosense.commands.parser import CommandError, parse
@@ -74,14 +76,18 @@ class CommandMode:
         if action == 'cancel':
             self.cancel()
         elif action == 'start':
+            if self.session is not None:
+                self.notice = 'A command is active. Press L2 to finish speaking, or L3 to cancel.'
+                return
             if now < self.cooldown:
                 self.engine.mode = 'IDLE'
-                self.notice = 'Please wait for the previous dictation session to finish before another command.'
+                self.notice = f'Clearing cancelled voice input ({ceil(self.cooldown-now)}s). Wait before dictating; L2 starts a new command when ready.'
                 return
             self.launch()
             self.serial += 1
             self.session = self.serial
             self.phase = 'preparing'
+            log.info('Command session %s: preparing', self.session)
             self.notice = 'Opening private command buffer. Wait for the listening signal before speaking.'
             self.pending = {'action': 'begin', 'session': self.session,
                             'origin': self.applications.capture_window()}
@@ -89,6 +95,7 @@ class CommandMode:
         elif action == 'finish' and self.phase == 'listening':
             self.release()
             self.phase = 'transcribing'
+            log.info('Command session %s: transcribing', self.session)
             self.deadline = now+18
             self.notice = 'Waiting for command transcription. L3 cancels.'
             self.peer.send({'action': 'finish', 'session': self.session})
@@ -107,8 +114,10 @@ class CommandMode:
             self.engine.last_dictation_down = monotonic()
         self.keys = ()
 
-    def cancel(self):
+    def cancel(self, quarantine=None):
         session = self.session
+        voice_pending = bool(self.keys) or self.phase in ('ready', 'listening', 'transcribing')
+        voice_pending = voice_pending or quarantine is True
         self.session = None  # Invalidate before any asynchronous late result.
         self.pending = None
         self.phase = 'idle'
@@ -118,12 +127,14 @@ class CommandMode:
         finally:
             if self.peer and self.authenticated and session is not None:
                 try:
-                    self.peer.send({'action': 'cancel', 'session': session})
+                    self.peer.send({'action': 'cancel', 'session': session, 'quarantine': voice_pending})
                 except (OSError, ValueError):
                     pass
             if session is not None:
-                self.cooldown = monotonic()+15
-                self.notice = 'Desktop command cancelled. Late command results will not execute.'
+                self.cooldown = monotonic()+15 if voice_pending else 0
+                self.notice = ('Voice command cancelled. Clearing late text (15s); wait before dictating.'
+                               if voice_pending else 'Desktop action cancelled. Release controls, then double-tap L2 for a new command.')
+                log.info('Command session %s: cancelled; voice quarantine=%s', session, voice_pending)
             if self.engine.mode == 'COMMAND':
                 self.engine.mode = 'IDLE'
                 self.engine.armed = False
@@ -172,9 +183,13 @@ class CommandMode:
             self.phase = 'executing'
             self.deadline = monotonic()+45
             self.notice = 'Running desktop command. L3 cancels pending steps.'
+            log.info('Command session %s: executing', self.session)
         elif event == 'cancel_requested':
-            self.cancel()
+            self.cancel(quarantine=message.get('quarantine'))
         elif event == 'done':
+            category = message.get('error_category')
+            category = category if category in ('CommandError', 'UnexpectedActionError') else 'none'
+            log.info('Command session %s: completed; action error category=%s', self.session, category)
             self.release()
             self.session = None
             self.phase = 'idle'
@@ -182,6 +197,9 @@ class CommandMode:
             self.engine.mode = 'IDLE'
             self.engine.armed = False
             self.notice = str(message.get('message', 'Command finished.'))[:350]
+            retry_after = message.get('retry_after', 0)
+            if type(retry_after) in (int, float) and 0 < retry_after <= 15:
+                self.cooldown = monotonic()+retry_after
 
     def poll(self):
         try:
@@ -208,6 +226,12 @@ class CommandMode:
                     if self.phase == 'panel':
                         self.deadline = None
             now = monotonic()
+            if self.phase == 'idle' and self.cooldown:
+                if now < self.cooldown:
+                    self.notice = f'Clearing cancelled voice input ({ceil(self.cooldown-now)}s). Wait before dictating; a new command will be ready shortly.'
+                else:
+                    self.cooldown = 0
+                    self.notice = 'Ready for a new command. Double-tap L2 to speak.'
             if self.phase == 'ready':
                 # Do not turn an earlier R2 hold into Wispr's native double-press.
                 last = self.engine.last_dictation_down
@@ -218,12 +242,14 @@ class CommandMode:
                     for key in self.keys:
                         self.engine.key(key, True)
                     self.phase = 'listening'
+                    log.info('Command session %s: listening', self.session)
                     self.notice = 'Desktop command: listening. Speak, then press L2 once. L3 cancels.'
                     self.deadline = now+32
                     self.peer.send({'action': 'listening', 'session': self.session})
             if self.deadline is not None and now > self.deadline:
                 raise CommandError('Command timed out. No further action will run. Check Wispr and try again.')
         except (OSError, ConnectionError, ValueError) as error:
+            log.warning('Command helper reset: phase=%s; error category=%s', self.phase, type(error).__name__)
             self.close()
             self.notice = str(error) if isinstance(error, CommandError) else 'Command helper closed. L2 double-tap to retry.'
 

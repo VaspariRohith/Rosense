@@ -146,7 +146,7 @@ python -m unittest discover -s tests -v
 python tools/check_publication.py --history
 ```
 
-The suite contains 302 automated tests; physical-controller and app testing remain separate. Both repositories share source and synchronize by fast-forwarding existing commits. Local edits and running apps do not update automatically.
+The suite contains 318 automated tests; physical-controller and app testing remain separate. Both repositories share source and synchronize by fast-forwarding existing commits. Local edits and running apps do not update automatically.
 
 **Older checkout?** History was cleaned for privacy. Use a fresh clone rather than merging old history; preserve local preferences privately. [Privacy and updates](docs/PRIVACY_AND_SECURITY.md).
 

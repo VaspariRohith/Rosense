@@ -143,6 +143,7 @@ class Applications:
             'GetClassNameW': ([W.HWND, W.LPWSTR, ctypes.c_int], ctypes.c_int),
             'ShowWindowAsync': ([W.HWND, ctypes.c_int], W.BOOL),
             'SetForegroundWindow': ([W.HWND], W.BOOL),
+            'AllowSetForegroundWindow': ([W.DWORD], W.BOOL),
             'IsIconic': ([W.HWND], W.BOOL),
             'GetWindowThreadProcessId': ([W.HWND, ctypes.POINTER(W.DWORD)], W.DWORD),
             'GetForegroundWindow': ([], W.HWND),

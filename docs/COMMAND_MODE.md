@@ -194,3 +194,12 @@ Existing Pillow/SDL dependencies retain their attribution. No Dragonfly/Caster
 code or model was copied: the small vocabulary did not require their full stacks.
 The added command layer performs no AI inference/GPU work. Wispr's resource and
 network use remain separate. See [COMMAND_TESTING.md](COMMAND_TESTING.md).
+
+## Recovery and foreground handoff
+
+App-action cancellation no longer imposes the voice-transcription guard. A new
+voice request is retained for up to five seconds while a previous worker stops.
+Voice cancellation retains its 15-second protection and now displays a countdown.
+The helper keeps foreground eligibility until target activation, with bounded
+focus retries and verification. See [the recovery RCA](COMMAND_RECOVERY_RCA.md)
+for evidence, limitations and manual retesting.

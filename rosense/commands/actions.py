@@ -128,15 +128,33 @@ class DesktopActions:
 
     def focus_window(self, window):
         self.check()
+        owner = self.windows.capture_window()
+        if owner == window:
+            return
         if sys.platform == 'darwin':
-            subprocess.run(['osascript', '-e',
+            result = subprocess.run(['osascript', '-e',
                 'on run argv\ntell application "System Events" to set frontmost of first application process whose unix id is (item 1 of argv as integer) to true\nend run',
                 str(window)], capture_output=True, timeout=3)
+            if result.returncode:
+                raise CommandError('macOS blocked app activation. Check Accessibility/Automation permissions and retry.')
         else:
             if not self.windows.user32.IsWindow(window[0]):
                 raise CommandError('The original window has closed.')
-            self.windows.user32.ShowWindowAsync(window[0], 9)
-            self.windows.user32.SetForegroundWindow(window[0])
+            if self.windows.user32.IsIconic(window[0]):
+                self.windows.user32.ShowWindowAsync(window[0], 9)
+            self.windows.user32.AllowSetForegroundWindow(window[1])
+        for attempt in range(3):
+            self.check()
+            current = self.windows.capture_window()
+            if current == window:
+                return
+            if current is not None and current != owner:
+                raise CommandError('Focus changed while selecting the app. No follow-up keys were sent; retry from the intended app.')
+            if sys.platform == 'win32':
+                self.windows.user32.SetForegroundWindow(window[0])
+            self.wait(.12)
+        if self.windows.capture_window() != window:
+            raise CommandError('The system blocked foreground activation. Click the target app, then retry; no follow-up keys were sent.')
 
     def find(self, entry):
         if sys.platform == 'darwin':
@@ -175,6 +193,7 @@ class DesktopActions:
         end = monotonic()+10
         stable = None
         stable_at = None
+        focus_requested = found
         while monotonic() < end:
             self.check()
             window = self.windows.capture_window()
@@ -184,7 +203,14 @@ class DesktopActions:
                 elif monotonic()-stable_at >= .7:
                     return window
             else:
+                if stable is not None:
+                    raise CommandError('App focus changed before it was ready. No follow-up keys were sent.')
                 stable = None
+                if sys.platform == 'win32' and focus_requested is None:
+                    candidate = self.find(entry)
+                    if candidate:
+                        self.focus_window(candidate)
+                        focus_requested = candidate
             self.wait(.1)
         raise CommandError('App launch requested, but focus could not be verified. No follow-up keys were sent.')
 

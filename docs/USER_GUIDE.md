@@ -138,7 +138,7 @@ dictation method/shortcuts; re-enable afterward.
 | Control/area | How to use it |
 | --- | --- |
 | Beta notices | Check platform-specific and experimental feature status in [Known issues](KNOWN_ISSUES.md). |
-| Status line | Preparing, Listening, waiting for transcript, action progress or an error/result. Wait for Listening before speaking. |
+| Status line | Preparing, Listening, transcription, action progress or a result. A queued command shows a bounded previous-action wait; cancelled voice input shows a countdown. Wait for Listening before speaking. |
 | Private text box | Receives command transcription instead of your document. Also accepts typed test commands. Return does not execute it. |
 | Finish speaking | Same recording-finish request as L2 once; enabled while listening. |
 | Preview typed command | Parses/displays the action without running it. It changes to Run typed command after a valid preview. |
@@ -316,3 +316,16 @@ Mac beta, controller variants and different app versions particularly need teste
 Help make controller-first desktop use feel more natural. Share what worked,
 what interrupted your flow and what you would like to do next. [Manual acceptance tests](COMMAND_TESTING.md) and
 [test history](TEST_RESULTS.txt) distinguish automated checks from hardware reports.
+
+## Command recovery and app focus
+
+If you cancel during an app action, a new L2 command can start after the old
+worker stops. The panel retains one replacement request and shows a wait of up
+to five seconds; if the worker is still stopping, it returns a clear retry result.
+Cancelled voice recording/transcription still needs a 15-second late-text guard,
+with a countdown. Wait for Ready before dictating again.
+
+“Open Notepad” should select the existing window, restoring it if minimized.
+RoSense verifies foreground focus before follow-up keys. If the OS blocks focus
+or you switch to another app during the handoff, it stops and reports that result.
+[Root-cause analysis and retest steps](COMMAND_RECOVERY_RCA.md).

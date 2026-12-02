@@ -364,3 +364,12 @@ Two-axis left-stick scrolling and app tagline:
 - App header and in-app guide describe the new behavior; isolated UI captures
   use mocked input, with no controller/microphone access.
 - Hardware check: try a wide spreadsheet or horizontally overflowing document.
+
+Command recovery / foreground handoff:
+- 318 tests pass locally. Sixteen new regressions cover phase-specific voice
+  guards, countdown expiry, worker replacement/timeout/cancel, stale results,
+  active-session protection and bounded app focus/launch behavior.
+- Reproduction cases failed against the previous implementation.
+- A real normal-permission helper authenticated while hidden and exited on EOF;
+  no show/begin/action message, controller access or microphone input was sent.
+- User must retest L2/Wispr and existing/minimized/cold Notepad focus after restart.

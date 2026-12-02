@@ -9,6 +9,7 @@ import socket
 import sys
 import threading
 from time import monotonic
+from math import ceil
 import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog
 
@@ -31,6 +32,8 @@ class CommandWindow:
         self.desktop = DesktopActions(self.preferences)
         self.results = queue.Queue()
         self.worker = None
+        self.pending_begin = None
+        self.worker_deadline = None
         self.catalogue_worker = None
         self.origin = None
         self.closed = False
@@ -49,10 +52,10 @@ class CommandWindow:
         frame = ttk.Frame(root, padding=22)
         frame.pack(fill='both', expand=True)
         ttk.Label(frame, text='Desktop command', font=('Segoe UI', 19, 'bold')).pack(anchor='w')
-        style.configure('Beta.TLabel', foreground='#f2c879')
-        ttk.Label(frame, text=('Mac beta: early testing; Surfshark connection is unsupported.'
+        style.configure('Beta.TLabel', foreground='#f2c879' if sys.platform == 'darwin' else '#9caebc')
+        ttk.Label(frame, text=('Mac beta · double-tap L2 to speak a desktop command.'
                   if sys.platform == 'darwin' else
-                  'Surfshark controls are experimental. Automatic connection is not reliable.'),
+                  'L2 twice: start · L2 once: finish · L3: cancel · R2: ordinary dictation'),
                   style='Beta.TLabel', wraplength=580).pack(anchor='w', pady=(8, 0))
         self.status = tk.StringVar(value='Ready')
         ttk.Label(frame, textvariable=self.status, wraplength=580).pack(anchor='w', pady=(8, 10))
@@ -113,16 +116,27 @@ class CommandWindow:
 
     def begin(self, message):
         if self.quarantine_until and monotonic() < self.quarantine_until:
+            remaining = ceil(self.quarantine_until-monotonic())
             self.peer.send({'event': 'done', 'session': message['session'],
-                            'message': 'Wait for the cancelled transcription to clear, then retry.'})
+                            'message': f'Clearing cancelled voice input ({remaining}s). Wait before dictating.',
+                            'retry_after': remaining})
             return
         self.cancel(notify=False)
         settings_window = getattr(self, 'settings_window', None)
         if settings_window is not None and settings_window.winfo_exists():
             settings_window.destroy()
         if self.worker and self.worker.is_alive():
-            self.status.set('Previous action is still stopping. Try again shortly.')
-            self.peer.send({'event': 'done', 'session': message['session'], 'message': self.status.get()})
+            # Invalidate old results immediately; keep this new request until its
+            # cancelled predecessor exits instead of silently dropping it.
+            self.capture.begin(message['session'], monotonic())
+            self.capture.phase = 'waiting_worker'
+            self.pending_begin = dict(message)
+            self.worker_deadline = monotonic()+5
+            self.status.set('Stopping the previous action (5s maximum). Your new command will start next.')
+            self.run_button.configure(state='disabled')
+            self.finish_button.configure(state='disabled')
+            self.settings_button.configure(state='disabled')
+            self.show()
             return
         self.capture.begin(message['session'], monotonic())
         self.origin = message.get('origin')
@@ -138,6 +152,21 @@ class CommandWindow:
         self.focus_deadline = monotonic()+8
         self.focus_candidate_at = None
 
+    def advance_pending(self, now):
+        if not getattr(self, 'pending_begin', None):
+            return
+        if not self.worker or not self.worker.is_alive():
+            message = self.pending_begin
+            self.pending_begin = None
+            self.worker_deadline = None
+            self.begin(message)
+        elif now >= self.worker_deadline:
+            self.pending_begin = None
+            self.worker_deadline = None
+            self.done('Previous action is still stopping. No new microphone shortcut was sent. Double-tap L2 to retry.')
+        else:
+            self.status.set(f'Stopping the previous action ({ceil(self.worker_deadline-now)}s maximum). Your new command starts next. L3 cancels.')
+
     def request_finish(self):
         if self.capture.phase == 'listening':
             self.text.focus_set()
@@ -146,8 +175,9 @@ class CommandWindow:
     def request_cancel(self):
         if self.capture.phase == 'quarantine':
             return 'break'
-        self.send('cancel_requested')
-        self.cancel(quarantine=True)
+        quarantine = self.capture.phase in ('waiting', 'listening', 'transcribing', 'quarantine')
+        self.send('cancel_requested', quarantine=quarantine)
+        self.cancel(quarantine=quarantine)
         return 'break'
 
     def provider_foreground(self):
@@ -172,7 +202,10 @@ class CommandWindow:
     def cancel(self, notify=False, quarantine=False):
         voice = self.capture.phase in ('preparing', 'waiting', 'listening', 'transcribing', 'quarantine')
         self.desktop.cancelled.set()
+        self.pending_begin = None
+        self.worker_deadline = None
         self.capture.cancel()
+        self.run_button.configure(text='Preview typed command', command=self.preview)
         self.text.configure(state='normal')
         self.text.delete('1.0', 'end')
         if quarantine and voice:
@@ -200,10 +233,10 @@ class CommandWindow:
         self.finish_button.configure(state='disabled')
         self.status.set('Waiting for Wispr transcription · L3 cancels. Stay in this command window.')
 
-    def done(self, message):
+    def done(self, message, error_category=None):
         self.capture.phase = 'done'
-        self.send('done', message=message)
-        self.status.set(message)
+        self.send('done', message=message, error_category=error_category)
+        self.status.set(message+'\nDouble-tap L2 for another command; use R2 for text in the target app.')
         self.root.attributes('-topmost', False)
         self.text.configure(state='normal')
         self.settings_button.configure(state='normal')
@@ -221,18 +254,23 @@ class CommandWindow:
         self.run_button.configure(state='disabled')
         self.settings_button.configure(state='disabled')
         self.root.attributes('-topmost', False)
-        self.root.withdraw()  # Native actions focus the actual target app.
+        # Keep our foreground eligibility until the action transfers focus.
+        # Hiding first can make Windows reject SetForegroundWindow. Once the
+        # target is selected this normal window stays behind it and hides later.
         session = self.capture.session
         self.desktop.cancelled = threading.Event()
         def work():
+            error_category = None
             try:
                 result = self.desktop.execute(command, self.origin)
             except CommandError as error:
                 result = str(error)
+                error_category = 'CommandError'
             except Exception:
                 # Do not expose/log transcripts, app inventories, file paths or API errors.
                 result = 'The application action failed. Check the target app and try again.'
-            self.results.put((session, result))
+                error_category = 'UnexpectedActionError'
+            self.results.put((session, result, error_category))
         self.worker = threading.Thread(target=work, daemon=True)
         self.worker.start()
 
@@ -349,7 +387,7 @@ class CommandWindow:
             elif action == 'finish':
                 self.finish()
             elif action == 'cancel':
-                self.cancel(quarantine=True)
+                self.cancel(quarantine=message.get('quarantine', True))
 
     def tick(self):
         if self.closed:
@@ -358,6 +396,7 @@ class CommandWindow:
             for message in self.peer.poll():
                 self.handle(message)
             now = monotonic()
+            self.advance_pending(now)
             if self.capture.phase == 'preparing':
                 if self.focused():
                     self.focus_candidate_at = self.focus_candidate_at or now
@@ -385,7 +424,9 @@ class CommandWindow:
                 elif self.capture.expired(now):
                     self.request_cancel()
             while not self.results.empty():
-                session, result = self.results.get_nowait()
+                record = self.results.get_nowait()
+                session, result = record[:2]
+                error_category = record[2] if len(record) > 2 else None
                 if session == 'catalogue':
                     self.status.set(result)
                     feedback = getattr(self, 'settings_feedback', None)
@@ -393,11 +434,14 @@ class CommandWindow:
                         feedback.set(result)
                 elif session is not None and session == self.capture.session:
                     # Report through main dashboard without stealing target app focus.
-                    self.done(result)
+                    self.done(result, error_category=error_category)
             if self.hidden_at and now >= self.hidden_at:
                 self.cancel()
             if self.quarantine_until and now >= self.quarantine_until:
                 self.cancel()
+                self.status.set('Ready. Double-tap L2 to speak a new command.')
+            elif self.quarantine_until:
+                self.status.set(f'Cancelled voice input · clearing late text ({ceil(self.quarantine_until-now)}s). Wait before dictating again.')
             self.root.after(30, self.tick)
         except (OSError, ConnectionError, ValueError, tk.TclError):
             self.close()
