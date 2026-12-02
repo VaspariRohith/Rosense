@@ -92,7 +92,7 @@ RoSense handles navigation and dictation; your chosen AI assistant handles the c
 
 **R2 writes text. L2 ×2 asks your desktop to do something.**
 
-Double-tap **L2** → wait for **Listening** → say one command → press **L2 once** to finish. Keep the command panel focused until transcription completes. **L3 cancels.**
+Double-tap **L2** → wait for **Listening** → say one command → press **L2 once** to finish. After completion, a fresh L2 double-tap starts the next command, even if a finger is resting on the touchpad. Keep the command panel focused until transcription completes. **L3 cancels.**
 
 | Say this | Try this result |
 | :--- | :--- |
@@ -109,7 +109,7 @@ Double-tap **L2** → wait for **Listening** → say one command → press **L2 
 
 **Try a complete flow:** say **“Open Notepad”** with L2, then hold **R2** and dictate **“Three ideas for my next project…”** Release R2 and watch the text appear. You have just launched an app and written a note from your controller.
 
-Installed apps can be launched by name. **Commands → Settings** lets you add aliases for portable apps or files. These are defined commands, not an autonomous desktop agent; app dialogs and versions can affect results. [More examples](docs/USER_GUIDE.md#voice-command-reference).
+Installed apps can be launched by name. **Commands → Open command panel → Settings** lets you add aliases for portable apps or files. These are defined commands, not an autonomous desktop agent; app dialogs and versions can affect results. [More examples](docs/USER_GUIDE.md#voice-command-reference).
 
 ## Get started
 
@@ -124,7 +124,7 @@ You need a **DualSense or DualSense Edge**, **64-bit Python 3.12+ with Tk**, and
 1. Connect your controller. For Bluetooth pairing, hold **Create + PS** until the lights flash, then select Wireless Controller.
 2. Click **Enable productivity mode**. Release all controls and lift your fingers until **READY** appears.
 3. In **Preferences**, match the dictation shortcut to your provider. Wispr defaults: **Ctrl+Win** on Windows, **Control+Option** on Mac.
-4. In **Commands → Settings**, match the command shortcut to the provider's **normal hold-to-talk** shortcut too. This is separate from the R2 profile.
+4. In **Commands → Open command panel → Settings**, match the command shortcut to the provider's **normal hold-to-talk** shortcut too. This is separate from the R2 profile.
 5. Try the Notepad flow above. Stop external hands-free dictation before entering command mode or closing RoSense.
 
 No signed installer/app bundle yet; this is a source-based preview. Setup installs dependencies and downloads the verified SDL runtime and optional artwork. [Detailed setup](docs/USER_GUIDE.md#install-and-start).
@@ -146,7 +146,7 @@ python -m unittest discover -s tests -v
 python tools/check_publication.py --history
 ```
 
-The suite contains 318 automated tests; physical-controller and app testing remain separate. Both repositories share source and synchronize by fast-forwarding existing commits. Local edits and running apps do not update automatically.
+The suite contains 331 automated tests; physical-controller and app testing remain separate. Both repositories share source and synchronize by fast-forwarding existing commits. Local edits and running apps do not update automatically.
 
 **Older checkout?** History was cleaned for privacy. Use a fresh clone rather than merging old history; preserve local preferences privately. [Privacy and updates](docs/PRIVACY_AND_SECURITY.md).
 

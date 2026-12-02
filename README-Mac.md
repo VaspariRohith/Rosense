@@ -35,7 +35,7 @@
 4. Setup downloads/verifies the official universal SDL 3.4.20 framework, installs requirements and runs tests. Optional controller skins download during setup.
 5. Grant Accessibility to the launching Terminal/Python under **System Settings → Privacy & Security → Accessibility**. Restart afterward. Some app operations may also request Automation permission for System Events. If macOS requests controller access, approve it.
 6. Pair DualSense over Bluetooth (hold Create + PS until flashing), unplug USB and click **Enable productivity mode**. Release controls/lift fingers to arm.
-7. Match Wispr Flow's normal hold-to-talk shortcut to **Control+Option** by default. Command capture has its own matching shortcut under Commands → Settings. Stop external hands-free before commands or exit.
+7. Match Wispr Flow's normal hold-to-talk shortcut to **Control+Option** by default. Command capture has its own matching shortcut under Commands → Open command panel → Settings. Stop external hands-free before commands or exit.
 
 If using a different Python environment later, rerun setup from that environment. RoSense's `.python-path.macos` points to the interpreter chosen during setup. Python/Tk and macOS permissions are prerequisites; there is no signed Mac app bundle/installer yet.
 

@@ -91,3 +91,29 @@ and [scoped foreground permission](https://learn.microsoft.com/en-us/windows/win
    late-text guard, followed by Ready. Wait for it before dictating again.
 6. During an app handoff, intentionally select a different app. RoSense should
    stop rather than send follow-up keys into that app.
+
+## Follow-up: repeat-command responsiveness
+
+There was no deliberate cooldown after successful execution. However, completion
+disarmed the entire controller and required *every* input to be neutral again.
+Resting a finger on the touchpad, holding a stick off-center, or pressing the next
+L2 gesture before that neutral frame could therefore block another command.
+
+Completion now enables command-only rearming: a **fresh** L2 double-tap can start
+the next capture immediately. Held clicks, buttons, pointer motion and scrolling
+remain suppressed until neutral. Startup/reconnect/disable/permission-loss
+rearming remains strict. The COMMAND READY status explains this partial state.
+
+| RoSense wait | Before | Now | Purpose |
+| --- | --- | --- | --- |
+| Unchanged transcript after finish/update | 1.2 s | 0.5 s | Allow the provider's final words to settle; every update restarts it. |
+| Verified app foreground stability | 0.7 s | 0.15 s | Confirm the target before follow-up keys, which also check focus themselves. |
+| Successful result-card display | 7 s | 0.8 s | Visual feedback only; it was never an execution cooldown. Errors remain for 5 s. |
+| After-success command rearming | All controls neutral | Fresh L2 accepted immediately | Avoid making a resting finger block the next command. |
+
+Speech-provider processing, app startup and OS focus restrictions still add their
+own latency. The cancelled-voice guard remains 15 seconds, and the brief native
+hands-free protection remains: neither is a general after-success cooldown.
+Thirteen additional tests cover rapid repeat gestures, held inputs, startup and
+disconnect safety, typed requests, transcript stability and result-card reuse.
+The complete suite now contains 331 tests.

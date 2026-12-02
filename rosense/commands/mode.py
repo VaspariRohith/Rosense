@@ -138,6 +138,7 @@ class CommandMode:
             if self.engine.mode == 'COMMAND':
                 self.engine.mode = 'IDLE'
                 self.engine.armed = False
+                self.engine.command_rearm = False
 
     def helper_foreground(self):
         window = self.applications.capture_window()
@@ -157,7 +158,9 @@ class CommandMode:
             self.deadline = monotonic()+15 if self.pending else None
             return
         if event == 'typed_requested':
-            if self.session is not None or not self.engine.armed or not self.helper_foreground():
+            if (self.session is not None
+                    or not (self.engine.armed or self.engine.command_rearm)
+                    or not self.helper_foreground()):
                 self.notice = 'Enable productivity mode, connect the controller and finish the current command first.'
                 return
             text = message.get('command')
@@ -194,12 +197,12 @@ class CommandMode:
             self.session = None
             self.phase = 'idle'
             self.deadline = None
-            self.engine.mode = 'IDLE'
-            self.engine.armed = False
+            self.engine.command_completed()
             self.notice = str(message.get('message', 'Command finished.'))[:350]
             retry_after = message.get('retry_after', 0)
             if type(retry_after) in (int, float) and 0 < retry_after <= 15:
                 self.cooldown = monotonic()+retry_after
+                self.engine.armed = self.engine.command_rearm = False
 
     def poll(self):
         try:
@@ -254,6 +257,7 @@ class CommandMode:
             self.notice = str(error) if isinstance(error, CommandError) else 'Command helper closed. L2 double-tap to retry.'
 
     def close(self):
+        self.engine.command_rearm = False
         connected = self.peer is not None and self.authenticated
         try:
             self.cancel()

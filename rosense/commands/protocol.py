@@ -3,6 +3,7 @@ import json
 import socket
 
 MAX_MESSAGE = 16_384
+TRANSCRIPT_SETTLE_SECONDS = .5
 
 
 class Peer:
@@ -88,7 +89,7 @@ class Capture:
 
     def ready(self, now):
         return (self.phase == 'transcribing' and bool(self.text.strip()) and
-                now-self.finished_at >= 1 and now-self.changed_at >= 1.2)
+                now-self.finished_at >= .2 and now-self.changed_at >= TRANSCRIPT_SETTLE_SECONDS)
 
     def expired(self, now):
         return ((self.phase in ('preparing', 'listening') and now-self.started_at > 30)

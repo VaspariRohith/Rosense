@@ -29,7 +29,7 @@ suppressed during command capture/action execution. Stop external Wispr
 hands-free before a command; RoSense cannot read Wispr's microphone state.
 
 After stopping, stay in the command box while transcription finishes. Text must
-remain stable for 1.2 seconds after release before execution. Listening expires
+remain stable for 0.5 seconds after release before execution. Listening expires
 after 30 seconds; blank transcription expires after 15 seconds. Actions have a
 separate bounded timeout. Unexpected focus changes cancel capture or stop
 follow-up input. Command sessions never run arbitrary Python or shell commands.
@@ -203,3 +203,13 @@ Voice cancellation retains its 15-second protection and now displays a countdown
 The helper keeps foreground eligibility until target activation, with bounded
 focus retries and verification. See [the recovery RCA](COMMAND_RECOVERY_RCA.md)
 for evidence, limitations and manual retesting.
+
+## Rapid repeat commands
+
+A completed session immediately allows a fresh L2 double-tap, including when a
+finger is resting on the controller. Other held controls stay suppressed until
+neutral; disconnect, disable and permission loss still require normal rearming.
+Transcript settling is now 0.5 seconds of unchanged text, reset on every update.
+Verified foreground settling is 0.15 seconds. A successful result card dismisses
+after 0.8 seconds; errors stay visible for five seconds. The cancelled-voice
+quarantine and provider double-press protection are unchanged.

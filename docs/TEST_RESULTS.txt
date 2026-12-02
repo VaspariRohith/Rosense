@@ -373,3 +373,13 @@ Command recovery / foreground handoff:
 - A real normal-permission helper authenticated while hidden and exited on EOF;
   no show/begin/action message, controller access or microphone input was sent.
 - User must retest L2/Wispr and existing/minimized/cold Notepad focus after restart.
+
+Rapid repeat commands and navigation layout:
+- 331 tests: thirteen added repeat-command/timing regressions.
+- Fresh L2 gestures work after completion without requiring touchpad/stick neutral;
+  held non-command inputs remain suppressed, and fresh gestures are still required.
+- Startup, reconnect, helper-close and cancellation safeguards remain covered.
+- Transcript quiet window 1.2 -> 0.5 seconds; verified focus settle 0.7 -> 0.15.
+- Success card 7 -> 0.8 seconds; errors remain visible for 5 seconds.
+- Commands is a dedicated tab beside Preferences; status is inside the controller card.
+- Isolated Windows captures inspected without controller/microphone/desktop input.

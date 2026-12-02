@@ -83,6 +83,7 @@ class Engine:
     def reset(self):
         self.notice = ''
         self.armed = False
+        self.command_rearm = False
         self.prev = Frame()
         self.trigger = False
         self.trigger_blocked = False
@@ -412,9 +413,27 @@ class Engine:
         if errors: raise errors[0]
         self.reset()
 
+    def command_completed(self):
+        """Allow a fresh L2 command without replaying controls held during the last one."""
+        self.mode = 'IDLE'
+        self.armed = self.prev.neutral() and not self.held_keys and not self.held_mouse
+        self.command_rearm = not self.armed and not self.held_keys and not self.held_mouse
+        self.l2_pressed = self.prev.l2 > self.release_threshold
+        self.command_first_tap = self.command_press_at = None
+        self.command_press_valid = False
+
     def step(self, f, now):
         if not self.armed:
-            if f.neutral(): self.armed = True
+            if f.neutral():
+                self.armed = True
+                self.command_rearm = False
+            elif self.command_rearm:
+                # Only L2/L3 work in this state. Navigation and held buttons
+                # still require neutral input, so a new target gets no stray clicks.
+                if f.l3 and not self.prev.l3:
+                    self.cancel()
+                    return
+                self.command_input(f, now)
             self.prev = f
             return
         p = self.prev

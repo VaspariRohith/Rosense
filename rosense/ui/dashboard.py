@@ -255,10 +255,6 @@ def build_interface(app):
     app.toggle = ttk.Button(header, text='Enable productivity mode', style='Enable.TButton',
                             command=app.switch)
     app.toggle.pack(side='right', padx=(18, 0))
-    ttk.Button(header, text='Commands', command=app.show_commands).pack(side='right')
-    app.state_badge = tk.Label(header, text='  DISABLED  ', bg=LINE, fg=MUTED,
-                              font=(font, 9, 'bold'), pady=6)
-    app.state_badge.pack(side='right')
 
     ttk.Label(outer,
               text='Turn your PS5 controller into an advanced voice-controlled productivity tool for vibe coding.',
@@ -269,8 +265,35 @@ def build_interface(app):
     notebook.pack(fill='both', expand=True)
     dashboard = ttk.Frame(notebook)
     preferences = ttk.Frame(notebook)
+    commands = ttk.Frame(notebook)
     notebook.add(dashboard, text='Controller')
     notebook.add(preferences, text='Preferences')
+    notebook.add(commands, text='Commands')
+
+    command_card = ttk.Frame(commands, style='Card.TFrame', padding=28)
+    command_card.pack(fill='both', expand=True)
+    ttk.Label(command_card, text='Speak an action. Keep your flow.',
+              style='Section.TLabel').pack(anchor='w', pady=(0, 10))
+    ttk.Label(command_card,
+              text='L2 twice: start a command  →  speak  →  L2 once: finish\n'
+                   'Wait for Listening before speaking. L3 cancels; R2 is ordinary text dictation.',
+              style='CardMuted.TLabel', wraplength=round(790*dpi_scale)).pack(anchor='w', pady=(0, 20))
+    ttk.Button(command_card, text='Open command panel', command=app.show_commands,
+               style='Enable.TButton').pack(anchor='w', pady=(0, 24))
+    for phrase, result in (('Open Notepad', 'Open or focus your note app.'),
+                           ('Open a new tab in Notepad', 'Add a tab to your current note workflow.'),
+                           ('Open a new tab in the same browser', 'Keep browsing without reaching for the keyboard.'),
+                           ('Search for design inspiration', 'Find your next idea on the web.')):
+        ttk.Label(command_card, text='“'+phrase+'”', style='Card.TLabel',
+                  font=(font, 12, 'bold')).pack(anchor='w', pady=(8, 3))
+        ttk.Label(command_card, text=result, style='CardMuted.TLabel').pack(anchor='w')
+    ttk.Label(command_card, text='Live command status', style='Section.TLabel').pack(anchor='w', pady=(28, 8))
+    ttk.Label(command_card, textvariable=app.diagnostics, style='CardMuted.TLabel',
+              wraplength=round(790*dpi_scale)).pack(anchor='w')
+    ttk.Label(command_card,
+              text='Enable productivity mode and connect your controller first.\n'
+                   'Configure voice shortcuts in Preferences and Command settings.',
+              style='CardMuted.TLabel').pack(anchor='w', pady=(24, 0))
     dashboard.columnconfigure(0, weight=3)
     dashboard.columnconfigure(1, weight=2)
     dashboard.rowconfigure(0, weight=1)
@@ -281,8 +304,11 @@ def build_interface(app):
     heading.pack(fill='x')
     app.model_title = tk.StringVar(value='DualSense')
     ttk.Label(heading, textvariable=app.model_title, style='Section.TLabel').pack(side='left')
+    app.state_badge = tk.Label(heading, text='  DISABLED  ', bg=INSET, fg=MUTED,
+                              font=(font, 9, 'bold'), padx=8, pady=6)
+    app.state_badge.pack(side='right', padx=(12, 0))
     ttk.Label(heading, text=app.access_mode,
-              style='CardMuted.TLabel').pack(side='right')
+              style='CardMuted.TLabel').pack(side='right', padx=(8, 0))
     app.controller_view = ControllerView(hero)
     app.controller_view.pack(fill='both', expand=True, pady=(4, 0))
     model_row = ttk.Frame(hero, style='Card.TFrame')
@@ -474,7 +500,10 @@ def refresh_interface(app, frame=None, force=False):
     app.model_combo.config(state='disabled' if connected_model else 'readonly')
     active = app.enabled and frame is not None
     ready = active and app.engine.armed
+    command_ready = active and getattr(app.engine, 'command_rearm', False)
     text, color = ('READY', ACCENT) if ready else ('CONNECTING', AMBER) if app.enabled else ('DISABLED', MUTED)
+    if command_ready and not ready:
+        text, color = 'COMMAND READY', ACCENT
     if active and getattr(app, 'access_blocked', False):
         text, color = 'PAUSED', AMBER
     app.state_badge.config(text=f'  {text}  ', fg=color)
@@ -503,12 +532,16 @@ def refresh_interface(app, frame=None, force=False):
         activity = 'Ready when you are'
     elif not active:
         activity = 'Waiting for your controller'
-    elif not ready:
+    elif command_ready and not ready and app.engine.mode == 'IDLE':
+        activity = 'Next command ready · double-tap L2'
+    elif not ready and not command_ready:
         activity = 'Lift fingers and release controls to begin'
     app.activity.set(activity)
     app.controller_hint.set('Touchpad: point, tap/click, scroll, pinch to zoom.' if active else
                             'Pair over Bluetooth and release all controls to connect.' if app.enabled else
                             'Enable productivity mode to connect and see live input.')
+    if command_ready and not ready:
+        app.controller_hint.set('L2 is ready for your next command. Release held controls to resume navigation.')
     app.controller_view.update_frame(app.controller_view.visual_state.snapshot(now))
     value = frame.r2 if active else 0
     app.trigger_value.config(text=f'{value:.0%}')

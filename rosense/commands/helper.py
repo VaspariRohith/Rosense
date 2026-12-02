@@ -163,7 +163,8 @@ class CommandWindow:
         elif now >= self.worker_deadline:
             self.pending_begin = None
             self.worker_deadline = None
-            self.done('Previous action is still stopping. No new microphone shortcut was sent. Double-tap L2 to retry.')
+            self.done('Previous action is still stopping. No new microphone shortcut was sent. Double-tap L2 to retry.',
+                      error_category='CommandError')
         else:
             self.status.set(f'Stopping the previous action ({ceil(self.worker_deadline-now)}s maximum). Your new command starts next. L3 cancels.')
 
@@ -241,7 +242,7 @@ class CommandWindow:
         self.text.configure(state='normal')
         self.settings_button.configure(state='normal')
         self.run_button.configure(state='normal')
-        self.hidden_at = monotonic()+7
+        self.hidden_at = monotonic()+(5 if error_category else .8)
 
     def execute(self, command):
         if self.worker and self.worker.is_alive():

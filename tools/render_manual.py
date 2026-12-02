@@ -43,7 +43,9 @@ def capture(root,name):
     root.attributes('-alpha',0.0)  # Invisible preview; no foreground or input capture.
     root.geometry(f'{width}x{height}+100+100')
     root.deiconify()
-    user.SetWindowPos(hwnd,None,100,100,width,height,0x0010|0x0004)
+    # geometry() sizes Tk's client area; do not shrink it again to an outer
+    # window size, which clips the footer when the layout grows.
+    user.SetWindowPos(hwnd,None,100,100,0,0,0x0010|0x0004|0x0001)
     for _ in range(4): root.update()
     picture=ImageGrab.grab(window=hwnd)  # Mandatory own HWND; no screen fallback.
     if len(picture.getcolors(picture.width*picture.height) or []) < 30:
@@ -84,6 +86,8 @@ with tempfile.TemporaryDirectory() as temp:
         notebook=next(widget for widget in descendants(root) if isinstance(widget,ttk.Notebook))
         notebook.select(1)
         capture(root,'preferences.png')
+        notebook.select(2)
+        capture(root,'commands-tab.png')
         assert app.sdl is None and not app.enabled and output.call_count==0
     finally: app.close()
 

@@ -200,7 +200,7 @@ class DesktopActions:
             if self.matches(window, entry):
                 if window != stable:
                     stable, stable_at = window, monotonic()
-                elif monotonic()-stable_at >= .7:
+                elif monotonic()-stable_at >= .15:
                     return window
             else:
                 if stable is not None:
@@ -211,7 +211,7 @@ class DesktopActions:
                     if candidate:
                         self.focus_window(candidate)
                         focus_requested = candidate
-            self.wait(.1)
+            self.wait(.05)
         raise CommandError('App launch requested, but focus could not be verified. No follow-up keys were sent.')
 
     def guard(self, window):

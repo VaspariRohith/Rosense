@@ -84,9 +84,9 @@ assume Windows screenshots or passing CI prove that a feature works on your Mac.
 | Area or button | What it means / how to use it |
 | --- | --- |
 | RoSense header/icon | Identifies the app. A selected cached controller skin can also change the local icon. |
-| DISABLED / CONNECTING / READY / PAUSED badge | DISABLED: no remapping. CONNECTING: waiting for controller/neutral input. READY: controller armed. PAUSED: Windows permission boundary. |
+| Status badge inside the DualSense card | DISABLED: no remapping. CONNECTING: waiting for connection/neutral input. READY: navigation armed. COMMAND READY: L2 can start another command while held controls remain suppressed. PAUSED: Windows permission boundary. |
 | Enable/Disable productivity mode | Opens/closes controller access and starts/stops mappings. Disable before changing dictation activation settings. |
-| Commands button | Opens a private typed-command panel when enabled and connected. Opening it alone does not start the microphone or execute text. |
+| Commands tab, beside Preferences | Voice-command instructions, examples and live status. Open command panel launches the private typed-preview/settings window when enabled and connected; opening it alone does not start the microphone or run text. |
 | Controller tile, left | Live button/stick/touch feedback after connection. Face surfaces change color, sticks move and touch contacts show positions. |
 | Windows · Standard / Administrator, or macOS · BETA | Input permission/platform mode. Standard Windows cannot control elevated apps; Mac needs Accessibility. |
 | Controller model | Browse DualSense/Edge designs when disconnected. A connected detected model locks this selector. It does not remap buttons. |
@@ -130,6 +130,15 @@ Dictation profiles, provider shortcuts, trigger threshold, finish and command
 settings persist locally. Pointer/scroll/tap/pinch controls are session settings.
 Do not assume every preference is saved. Disable productivity mode to edit the
 dictation method/shortcuts; re-enable afterward.
+
+### Commands tab
+
+![Commands tab with voice instructions, examples and live status](images/commands-tab.png)
+
+Commands sits beside Controller and Preferences. Use L2 to give voice commands
+from any app, or choose **Open command panel** for a typed preview and settings.
+After completion, a fresh L2 double-tap is accepted without lifting a resting
+finger first. Held navigation/buttons still wait for release to avoid stray input.
 
 ### Desktop command panel
 
@@ -199,7 +208,7 @@ Once the app is focused and controls are released, use R2 for ordinary text.
 
 Command mode uses the provider's **normal hold-to-talk** shortcut, not Wispr's
 experimental command beta or a toggle-only shortcut. Configure it separately in
-Commands → Settings. Stop any external hands-free session first: RoSense cannot
+Commands → Open command panel → Settings. Stop any external hands-free session first: RoSense cannot
 read the provider's microphone state. Do not assume arbitrary conversational
 instructions will work; the following vocabulary is intentionally defined.
 
@@ -230,7 +239,7 @@ first to separate command parsing from speech/provider issues.
 
 ### Aliases and new applications
 
-Commands → Settings lets you:
+Commands → Open command panel → Settings lets you:
 
 - Set the command hold shortcut and default browser (e.g. Microsoft Edge).
 - Add an application alias for a local exe, launcher-created lnk or Mac app bundle.
